@@ -1,0 +1,58 @@
+// FAQ content. Answers lead with the answer (GEO: easy for AI assistants to quote).
+// `fill: true` marks answers the Mill 17 team still needs to supply; those render with a
+// visible [fill in] note and are left OUT of the FAQPage structured data until answered.
+import { site, venuePricing, barTerms, caterers, fmtUSD } from './site';
+
+export interface Faq { q: string; a: string; group: string; fill?: boolean }
+
+export const faqs: Faq[] = [
+  // The venue
+  { group: 'The venue', q: 'How many guests can Mill 17 hold?',
+    a: `Mill 17 hosts ${site.capacity.min} to ${site.capacity.max} guests in its climate-controlled Grand Hall, with ceremonies on the riverside grounds along the Kalamazoo River.` },
+  { group: 'The venue', q: 'Where is Mill 17?',
+    a: `Mill 17 is at ${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}, in downtown Plainwell on the Kalamazoo River, between Kalamazoo and Grand Rapids.` },
+  { group: 'The venue', q: 'When does Mill 17 open?',
+    a: 'Mill 17 is under construction and is booking weddings for 2027 and 2028. Opening date: [fill in].', fill: true },
+  { group: 'The venue', q: 'Is there a place to get ready on site?',
+    a: 'Yes. Mill 17 has two private getting-ready suites, one for each side of the wedding party, included with every venue rental.' },
+  { group: 'The venue', q: 'Is there parking?',
+    a: 'Yes. Complimentary on-site parking is included with every rental.' },
+  { group: 'The venue', q: 'Is the venue accessible?',
+    a: 'Accessibility details (entrances, restrooms, elevator): [fill in].', fill: true },
+
+  // Pricing & booking
+  { group: 'Pricing & booking', q: 'How much does it cost to get married at Mill 17?',
+    a: `Venue rental for 2027–2028 ranges from ${fmtUSD(venuePricing.from)} to ${fmtUSD(venuePricing.to)}. Prime season (April–December) is $9,000 on Sundays, $9,500 on Fridays and $10,500 on Saturdays. Off season (January–March) is $8,000, $8,500 and $9,500. Catering and bar are priced separately.` },
+  { group: 'Pricing & booking', q: "What's included in the venue rental?",
+    a: 'Exclusive access from 9 AM, two getting-ready suites, guest and specialty tables, chairs, floor-length linens in black, white or ivory, professional setup and teardown, the riverside ceremony site, on-site parking and basic audiovisual support.' },
+  { group: 'Pricing & booking', q: "What isn't included?",
+    a: 'Catering, bar service, décor, florals, photography, music and officiant are booked separately. Catering comes from one of five approved caterers; bar service is managed in-house.' },
+  { group: 'Pricing & booking', q: 'How do we reserve a date?',
+    a: `Check open dates on the Availability page, then schedule a private tour. Deposit and payment schedule: [fill in].`, fill: true },
+  { group: 'Pricing & booking', q: 'Can we tour the venue?',
+    a: `Yes. Schedule a private tour online or call ${site.phone}.` },
+
+  // Food & drink
+  { group: 'Food & drink', q: 'Can we bring our own caterer?',
+    a: `No. Couples choose from five approved caterers: ${caterers.map(c => c.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` },
+  { group: 'Food & drink', q: 'How does the bar work?',
+    a: `Bar service is managed in-house, with packages from $23 to $33 per person. A ${barTerms.serviceFee} service fee and ${barTerms.salesTax} sales tax apply, with a ${fmtUSD(barTerms.minimum)} minimum bar spend.` },
+  { group: 'Food & drink', q: 'Can we bring our own alcohol?',
+    a: 'Outside alcohol policy: [fill in].', fill: true },
+
+  // The day
+  { group: 'The day', q: 'Can we have our ceremony outside?',
+    a: 'Yes. The riverside ceremony grounds on the Kalamazoo River are available at no additional site fee. Rain plan: [fill in].', fill: true },
+  { group: 'The day', q: 'What time can we arrive, and when does the event end?',
+    a: 'Couples have exclusive access from 9 AM. End time: [fill in].', fill: true },
+  { group: 'The day', q: 'Can we choose our own photographer, DJ and florist?',
+    a: 'Yes. You are free to choose your own music, décor, photography and planning professionals.' },
+  { group: 'The day', q: 'Are there décor restrictions?',
+    a: 'Rules for candles, confetti, sparklers and wall hangings: [fill in].', fill: true },
+  { group: 'The day', q: 'Can we hold our rehearsal at Mill 17?',
+    a: 'Rehearsal availability and timing: [fill in].', fill: true },
+  { group: 'The day', q: 'Are there hotels nearby?',
+    a: 'Nearby lodging and room blocks: [fill in].', fill: true },
+];
+
+export const faqPreview = [faqs[6], faqs[11], faqs[13], faqs[16]];

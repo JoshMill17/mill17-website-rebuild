@@ -1,0 +1,16 @@
+---
+import { site } from '../data/site';
+---
+<div class="tour-bar">
+  <a href={`tel:${site.phoneE164}`} class="call" aria-label={`Call ${site.phone}`}>Call</a>
+  <a href={site.tourUrl} rel="noopener" class="go" data-track="tour_click">Schedule a Tour</a>
+</div>
+<style>
+  .tour-bar { display: none; }
+  @media (max-width: 860px) {
+    .tour-bar { display: grid; grid-template-columns: 1fr 3fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; box-shadow: 0 -4px 18px rgba(0,0,0,.12); padding-bottom: env(safe-area-inset-bottom); background: var(--charcoal); }
+    a { display: flex; align-items: center; justify-content: center; min-height: 56px; font-size: 13px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; }
+    .call { background: var(--loam); color: var(--linen); }
+    .go { background: var(--charcoal); color: var(--ivory); }
+  }
+</style>

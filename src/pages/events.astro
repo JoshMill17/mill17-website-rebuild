@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Figure from '../components/Figure.astro';
+import Fill from '../components/Fill.astro';
+import { site } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema } from '../data/schema';
+const kinds = [
+  { t: 'Engagement parties', d: 'Celebrate the yes in the Grand Hall or Token & Tap.', i: images.candles },
+  { t: 'Bridal showers', d: 'Brunch in a bright suite, with mimosas and room to mingle.', i: images.suite },
+  { t: 'Quinceañeras', d: 'A grand entrance, a full dance floor and space for the whole family.', i: images.hallChandeliers },
+  { t: 'Bar & bat mitzvahs', d: 'Ceremony, dinner and an arcade after-party under one roof.', i: images.arcade },
+  { t: 'Corporate events', d: 'Holiday parties, dinners and team gatherings for up to 320.', i: images.hallReception },
+  { t: 'Milestone celebrations', d: 'Anniversaries, retirements and big birthdays.', i: images.table },
+];
+---
+<Base
+  title="Private Event Venue in Plainwell, MI | Parties & Corporate | Mill 17"
+  description="Host engagement parties, showers, quinceañeras, bar and bat mitzvahs and corporate events for up to 320 guests at Mill 17, a riverfront venue in Plainwell, MI."
+  schema={[breadcrumbSchema([{ name: 'Celebrations & Corporate', path: '/events' }])]}
+>
+  <PageHero eyebrow="Celebrations & corporate" title="Not just weddings" image={images.hallChandeliers}
+    intro={`The same Grand Hall, riverside setting and in-house bar, for every celebration worth gathering for. Up to ${site.capacity.max} guests.`}>
+    <div class="actions"><a class="btn btn-primary" href="/contact">Plan an event</a></div>
+  </PageHero>
+  <section class="section">
+    <div class="wrap grid g3">
+      {kinds.map(k => <div><Figure image={k.i} ratio="3/2" /><h2 class="h3" style="margin:20px 0 8px">{k.t}</h2><p>{k.d}</p></div>)}
+    </div>
+    <p class="wrap caption" style="margin-top:32px"><Fill text="Non-wedding pricing and weekday rates: [fill in]." /></p>
+  </section>
+</Base>

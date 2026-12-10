@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Figure from '../components/Figure.astro';
+import Fill from '../components/Fill.astro';
+import { site, venuePricing, included, barPackages, barTerms, caterers, enhancements, fmtUSD } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema } from '../data/schema';
+
+const offerSchema = {
+  '@context': 'https://schema.org', '@type': 'OfferCatalog', name: 'Mill 17 2027–2028 venue rental',
+  itemListElement: venuePricing.seasons.flatMap(s => (['friday', 'saturday', 'sunday'] as const).map(d => ({
+    '@type': 'Offer', name: `${s.name} ${d[0].toUpperCase() + d.slice(1)} venue rental (${s.months})`,
+    price: s[d], priceCurrency: 'USD', seller: { '@id': `${site.url}/#venue` },
+  }))),
+};
+const img = { arcade: images.arcade, candles: images.candles, table: images.table, pizza: images.pizza } as const;
+---
+<Base
+  title="Wedding Venue Pricing 2027–2028 | Mill 17, Plainwell MI"
+  description="Mill 17 venue rental runs $8,000–$10,500 for 2027–2028, with tables, chairs, linens, two suites and the riverside ceremony site included. Bar from $23/guest."
+  schema={[breadcrumbSchema([{ name: 'Pricing', path: '/pricing' }]), offerSchema]}
+>
+  <PageHero eyebrow="Pricing · Updated December 2026" title="Wedding pricing, published plainly"
+    intro={`Venue rental for 2027–2028 ranges from ${fmtUSD(venuePricing.from)} to ${fmtUSD(venuePricing.to)}, depending on season and day. Catering and bar are priced separately. Everything is below.`}>
+    <div class="actions"><a class="btn btn-primary" href="#estimate">Estimate your total</a><a class="link" href="/availability">Check availability</a></div>
+  </PageHero>
+
+  <nav class="subnav" aria-label="Pricing sections">
+    <div class="wrap"><a href="#venue">Venue rental</a><a href="#bar">Bar</a><a href="#catering">Catering</a><a href="#enhancements">Enhancements</a><a href="#estimate">Estimator</a></div>
+  </nav>
+
+  <!-- Venue -->
+  <section id="venue" class="section anchor">
+    <div class="wrap split" style="align-items:start">
+      <div>
+        <p class="eyebrow">Venue rental</p>
+        <h2>2027–2028 rates</h2>
+        <p class="intro" style="margin-top:24px">One wedding a day, with exclusive access from 9 AM.</p>
+        <table class="table rates">
+          <thead><tr><th scope="col">Season</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+          <tbody>{venuePricing.seasons.map(s => (
+            <tr><th scope="row"><strong>{s.name}</strong><br /><span class="caption">{s.months}</span></th>
+              <td class="num">{fmtUSD(s.friday)}</td><td class="num">{fmtUSD(s.saturday)}</td><td class="num">{fmtUSD(s.sunday)}</td></tr>))}
+          </tbody>
+        </table>
+        <p class="caption" style="margin-top:16px"><Fill text="Deposit and payment schedule: [fill in]. Weekday and holiday rates: [fill in]." /></p>
+      </div>
+      <div class="card">
+        <h3>What's included</h3>
+        <ul class="check">{included.map(x => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bar -->
+  <section id="bar" class="section dark anchor">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Bar service</p>
+        <h2>Four bar packages, managed in-house</h2>
+        <p class="intro" style="margin-top:24px">Priced per guest. Our team runs the bar, so there's one less vendor to coordinate.</p>
+      </div>
+      <div class="grid g4 bars">
+        {barPackages.map(b => (
+          <div class="bar-card">
+            <h3>{b.name}</h3>
+            <p class="bar-price">${b.price}<span> / guest</span></p>
+            <p>{b.detail}</p>
+          </div>
+        ))}
+      </div>
+      <div class="terms">
+        <p>{barTerms.serviceFee} service fee and {barTerms.salesTax} sales tax apply. {fmtUSD(barTerms.minimum)} minimum bar spend.</p>
+        <p>Also available: {barTerms.extras.join(', ').toLowerCase()}.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catering -->
+  <section id="catering" class="section anchor">
+    <div class="wrap split">
+      <Figure image={images.table} ratio="4/3" />
+      <div>
+        <p class="eyebrow">Catering</p>
+        <h2>Five exclusive caterers</h2>
+        <p class="intro" style="margin-top:24px">Choose from five trusted catering partners. Each one knows the kitchen, the hall and the timeline. Outside caterers are not permitted.</p>
+        <ul class="caterers">{caterers.map(c => <li><a href={c.url} rel="noopener">{c.name}</a></li>)}</ul>
+        <p class="caption">Catering is contracted directly with your caterer. Typical per-guest range: <Fill text="[fill in]" /></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enhancements -->
+  <section id="enhancements" class="section linen anchor">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow">Enhancements</p>
+        <h2>Make it <span class="accent">unmistakably yours</span></h2>
+      </div>
+      <div class="grid g4">
+        {enhancements.map(e => (
+          <div class="enh">
+            <Figure image={img[e.image as keyof typeof img]} ratio="1/1" />
+            <h3>{e.name}</h3>
+            <p>{e.detail}</p>
+            <p class="caption"><Fill text="Price: [fill in]" /></p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Estimator -->
+  <section id="estimate" class="section anchor">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow">Plan your budget</p>
+        <h2>Estimate your venue and bar total</h2>
+        <p class="intro measure" style="margin-top:24px;margin-inline:auto">A quick, honest starting number. Catering, décor and enhancements are extra.</p>
+      </div>
+      <form class="estimator" data-estimator onsubmit="return false">
+        <fieldset>
+          <legend class="eyebrow">Season</legend>
+          {venuePricing.seasons.map((s, i) => <label class="opt"><input type="radio" name="season" value={i} checked={i === 0} /> <span>{s.name}<small>{s.months}</small></span></label>)}
+        </fieldset>
+        <fieldset>
+          <legend class="eyebrow">Day</legend>
+          {['friday', 'saturday', 'sunday'].map(d => <label class="opt"><input type="radio" name="day" value={d} checked={d === 'saturday'} /> <span>{d[0].toUpperCase() + d.slice(1)}</span></label>)}
+        </fieldset>
+        <fieldset>
+          <legend class="eyebrow">Guests: <output name="guestsOut">180</output></legend>
+          <input type="range" name="guests" min={site.capacity.min} max={site.capacity.max} step="10" value="180" aria-label="Guest count" />
+          <legend class="eyebrow" style="margin-top:24px">Bar package</legend>
+          <select name="bar" aria-label="Bar package">
+            {barPackages.map((b, i) => <option value={b.price} selected={i === 1}>{b.name} (${b.price}/guest)</option>)}
+            <option value="0">No bar package</option>
+          </select>
+        </fieldset>
+        <div class="result dark" aria-live="polite">
+          <p class="eyebrow">Estimated total</p>
+          <p class="total" data-total>$0</p>
+          <dl>
+            <div><dt>Venue rental</dt><dd data-venue></dd></div>
+            <div><dt>Bar (incl. 20% service, 6% tax)</dt><dd data-bar></dd></div>
+          </dl>
+          <p class="caption">Estimate only. Bar total reflects the {fmtUSD(barTerms.minimum)} minimum spend. Final pricing in your contract.</p>
+          <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Schedule a Tour</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ seasons: venuePricing.seasons, minimum: barTerms.minimum }}>
+  const f = document.querySelector('[data-estimator]');
+  const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+  function calc() {
+    const s = seasons[+f.season.value], day = f.day.value, guests = +f.guests.value, pp = +f.bar.value;
+    const venue = s[day];
+    let bar = pp ? Math.max(guests * pp, minimum) * 1.2 * 1.06 : 0;
+    f.guestsOut.value = guests;
+    f.querySelector('[data-venue]').textContent = usd(venue);
+    f.querySelector('[data-bar]').textContent = pp ? usd(bar) : '—';
+    f.querySelector('[data-total]').textContent = usd(venue + bar);
+  }
+  f.addEventListener('input', calc); calc();
+</script>
+
+<style>
+  .subnav { position: sticky; top: var(--top-h, 72px); z-index: 20; background: var(--ivory); border-bottom: 1px solid var(--rule); }
+  .subnav .wrap { display: flex; gap: var(--s4); overflow-x: auto; scrollbar-width: none; }
+  .subnav a { flex: none; padding: 16px 0; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--loam); }
+  .subnav a:hover { color: var(--brass-deep); }
+  
+  .anchor { scroll-margin-top: calc(var(--top-h, 72px) + 56px); }
+  .rates { margin-top: var(--s4); }
+  .rates th[scope='row'] { text-align: left; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 16px; color: var(--ink); border-bottom: 1px solid var(--rule); }
+  .card { background: var(--linen); padding: clamp(24px, 4vw, 48px); }
+  .card h3 { margin-bottom: var(--s2); }
+  .check { list-style: none; margin: 0; padding: 0; }
+  .check li { padding: 10px 0 10px 28px; border-bottom: 1px solid var(--rule); position: relative; font-size: 16px; }
+  .check li:last-child { border: 0; }
+  .check li::before { content: ''; position: absolute; left: 2px; top: 19px; width: 11px; height: 5px; border-left: 1.5px solid var(--sage); border-bottom: 1.5px solid var(--sage); transform: rotate(-45deg); }
+
+  .bars { gap: 1px; background: #4a4e43; border: 1px solid #4a4e43; }
+  .bar-card { background: var(--charcoal); padding: var(--s4); }
+  .bar-price { font-family: var(--serif); font-size: 52px; line-height: 1; color: var(--brass); margin: var(--s2) 0; }
+  .bar-price span { font-family: var(--sans); font-size: 14px; color: var(--willow); }
+  .bar-card p:last-child { font-size: 16px; margin: 0; }
+  .terms { margin-top: var(--s4); color: var(--willow); font-size: 15px; }
+  .terms p { margin: 4px 0; }
+
+  .caterers { list-style: none; margin: var(--s3) 0; padding: 0; counter-reset: c; }
+  .caterers li { counter-increment: c; border-bottom: 1px solid var(--rule); }
+  .caterers a { display: flex; gap: 16px; align-items: baseline; padding: 14px 0; text-decoration: none; font-family: var(--serif); font-size: 24px; color: var(--charcoal); }
+  .caterers a::before { content: '0' counter(c); font-family: var(--sans); font-size: 12px; letter-spacing: .14em; color: var(--brass-deep); }
+  .caterers a:hover { color: var(--brass-deep); }
+
+  .enh h3 { margin: var(--s3) 0 8px; font-size: 24px; }
+  .enh p { font-size: 16px; color: var(--ink-soft); margin-bottom: 8px; }
+
+  .estimator { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.4fr; gap: var(--s4); align-items: start; }
+  @media (max-width: 1080px) { .estimator { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .estimator { grid-template-columns: 1fr; } }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--rule); margin-bottom: 8px; cursor: pointer; }
+  .opt:has(input:checked) { border-color: var(--charcoal); background: var(--linen); }
+  .opt input { accent-color: var(--charcoal); margin-top: 6px; }
+  .opt small { display: block; font-size: 13px; color: var(--ink-soft); }
+  input[type='range'] { width: 100%; accent-color: var(--brass-deep); }
+  select { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--rule); background: var(--ivory); border-radius: 2px; }
+  .result { padding: var(--s4); }
+  .total { font-family: var(--serif); font-size: 60px; line-height: 1; color: var(--brass); margin: 0 0 var(--s3); }
+  .result dl { margin: 0 0 var(--s2); }
+  .result dl div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid #4a4e43; font-size: 15px; }
+  .result dd { margin: 0; color: var(--ivory); }
+  .result .btn { width: 100%; margin-top: var(--s2); }
+</style>

@@ -1,0 +1,93 @@
+---
+import { site } from '../data/site';
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const nav = [
+  { href: '/our-space', label: 'The Venue' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/availability', label: 'Availability' },
+  { href: '/gallery', label: 'Gallery' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Contact' },
+];
+const path = Astro.url.pathname.replace(/\.html$/, '');
+---
+<header class:list={['site-header', { overlay }]} data-header>
+  <div class="bar wrap">
+    <a href="/" class="brand" aria-label={`${site.name}, home`}>
+      <img class="logo-dark" src="/images/mill17-logo-dark.png" alt="" width="84" height="96" />
+      <img class="logo-light" src="/images/mill17-logo-light.png" alt="" width="84" height="96" />
+    </a>
+    <nav aria-label="Main">
+      <ul class="links">
+        {nav.map(n => <li><a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn-primary tour" href={site.tourUrl} rel="noopener" data-track="tour_click">Book a Tour</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" data-menu>
+      <span class="sr-only">Menu</span><i></i><i></i><i></i>
+    </button>
+  </div>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" hidden>
+    <ul>
+      {nav.map(n => <li><a href={n.href}>{n.label}</a></li>)}
+    </ul>
+    <p class="caption">{site.phone} · {site.email}</p>
+  </nav>
+</header>
+
+<style>
+  .site-header { background: var(--ivory); border-bottom: 1px solid transparent; transition: background .3s, border-color .3s, box-shadow .3s; }
+  .site-header.scrolled { border-color: var(--rule); box-shadow: 0 2px 16px rgba(47,50,42,.06); }
+  .bar { display: flex; align-items: center; gap: var(--s4); height: 88px; transition: height .3s; }
+  .scrolled .bar { height: 72px; }
+  .brand img { height: 64px; width: auto; transition: height .3s; }
+  .scrolled .brand img { height: 52px; }
+  .logo-light { display: none; }
+  nav { margin-left: auto; }
+  .links { display: flex; gap: clamp(16px, 2.2vw, 32px); list-style: none; margin: 0; padding: 0; }
+  .links a { font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; color: var(--loam); padding: 6px 0; border-bottom: 1px solid transparent; }
+  .links a:hover, .links a[aria-current='page'] { border-color: var(--brass-deep); color: var(--charcoal); }
+
+  /* Overlay variant: transparent over the home hero until scrolled */
+  .overlay { background: transparent; }
+  .overlay:not(.scrolled) .logo-dark { display: none; }
+  .overlay:not(.scrolled) .logo-light { display: block; }
+  .overlay:not(.scrolled) .links a { color: var(--linen); }
+  .overlay:not(.scrolled) .links a:hover, .overlay:not(.scrolled) .links a[aria-current='page'] { border-color: var(--brass); color: var(--ivory); }
+  .overlay:not(.scrolled) .tour { background: var(--brass); color: var(--charcoal); }
+  .overlay:not(.scrolled) .menu-btn i { background: var(--ivory); }
+  .overlay.scrolled { background: var(--ivory); }
+  .overlay.open { background: var(--ivory); }
+  .overlay.open .logo-dark { display: block; } .overlay.open .logo-light { display: none; }
+  .overlay.open .menu-btn i { background: var(--charcoal); }
+
+  .menu-btn { display: none; margin-left: auto; width: 44px; height: 44px; background: none; border: 0; cursor: pointer; padding: 10px; }
+  .menu-btn i { display: block; height: 1.5px; background: var(--charcoal); margin: 6px 0; transition: transform .25s, opacity .25s; }
+  .menu-btn[aria-expanded='true'] i:nth-child(2) { transform: translateY(7.5px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] i:nth-child(3) { opacity: 0; }
+  .menu-btn[aria-expanded='true'] i:nth-child(4) { transform: translateY(-7.5px) rotate(-45deg); }
+  .mobile-nav { background: var(--ivory); border-top: 1px solid var(--rule); padding: var(--s3) 24px var(--s4); }
+  .mobile-nav ul { list-style: none; margin: 0 0 var(--s3); padding: 0; }
+  .mobile-nav a { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.6; text-decoration: none; color: var(--charcoal); }
+
+  @media (max-width: 1080px) {
+    nav:not(.mobile-nav), .tour { display: none; }
+    .menu-btn { display: block; }
+    .bar { height: 68px; } .brand img { height: 48px; }
+    .scrolled .bar { height: 60px; } .scrolled .brand img { height: 42px; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector('[data-header]') as HTMLElement;
+  const btn = header.querySelector('[data-menu]') as HTMLButtonElement;
+  const panel = header.querySelector('#mobile-nav') as HTMLElement;
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open; header.classList.toggle('open', open);
+  });
+</script>

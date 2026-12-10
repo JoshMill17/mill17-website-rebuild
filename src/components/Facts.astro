@@ -1,0 +1,27 @@
+---
+// "At a glance" fact band. Plain text on purpose: search engines and AI assistants quote it.
+import { site, venuePricing, fmtUSD } from '../data/site';
+interface Props { tone?: 'dark' | 'light' }
+const { tone = 'dark' } = Astro.props;
+const facts = [
+  { n: String(site.capacity.max), l: 'Guests in the Grand Hall' },
+  { n: fmtUSD(venuePricing.from), l: 'Venue rental from' },
+  { n: site.accessFrom, l: 'Exclusive access from' },
+  { n: '2', l: 'Private getting-ready suites' },
+];
+---
+<section class:list={['facts', tone === 'dark' ? 'dark' : 'linen']} aria-label="Mill 17 at a glance">
+  <dl class="wrap">
+    {facts.map(f => <div><dt>{f.l}</dt><dd>{f.n}</dd></div>)}
+  </dl>
+</section>
+<style>
+  .facts { padding: var(--s8) 0; }
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); margin-block: 0; }
+  dl > div { display: flex; flex-direction: column-reverse; align-items: center; text-align: center; padding: 0 var(--s3); border-left: 1px solid rgba(201,161,90,.45); }
+  dl > div:first-child { border-left: 0; }
+  dd { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(36px, 4vw, 52px); line-height: 1.1; color: var(--brass); }
+  .linen dd { color: var(--charcoal); }
+  dt { margin-top: 6px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; }
+  @media (max-width: 760px) { dl { grid-template-columns: 1fr 1fr; row-gap: var(--s6); } dl > div:nth-child(3) { border-left: 0; } }
+</style>

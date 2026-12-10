@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Figure from '../components/Figure.astro';
+import Facts from '../components/Facts.astro';
+import Fill from '../components/Fill.astro';
+import { site, included } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema } from '../data/schema';
+
+const rooms = [
+  { id: 'grand-hall', eyebrow: 'Reception', title: 'The Grand Hall', image: images.hallReception, second: images.hallChandeliers,
+    body: [`The heart of Mill 17: exposed timber columns, original brick walls, tall factory windows and crystal chandeliers. The hall is climate-controlled and seats ${site.capacity.min} to ${site.capacity.max} guests for dinner and dancing.`,
+      'Guest tables, specialty tables, chairs and floor-length linens in black, white or ivory are included, and our team handles setup and teardown.'],
+    facts: [`${site.capacity.min}–${site.capacity.max} guests`, 'Climate-controlled', 'Basic A/V included', 'Dance floor: [fill in]'] },
+  { id: 'riverside', eyebrow: 'Ceremony', title: 'Riverside Ceremony', image: images.ceremony, second: images.indoorCeremony,
+    body: ['Exchange vows on the bank of the Kalamazoo River, steps from the reception. The riverside ceremony site is included with every rental at no additional site fee.',
+      'Prefer to stay indoors? The Grand Hall can host the ceremony too. Rain plan: [fill in].'],
+    facts: ['No additional site fee', 'Riverfront setting', 'Indoor option'] },
+  { id: 'suites', eyebrow: 'Getting ready', title: 'Two Private Suites', image: images.suite, second: images.candles,
+    body: ['Two bright getting-ready suites, one for each side of the wedding party, with vanity mirrors, seating and natural light. They are yours from 9 AM.',
+      'Add continental breakfast and mimosas so everyone is fed and relaxed before photos.'],
+    facts: ['Two suites included', 'Access from 9 AM', 'Breakfast add-on'] },
+  { id: 'token-and-tap', eyebrow: 'After-party', title: 'Token & Tap Retro Arcade', image: images.arcade, second: images.pizza,
+    body: ['A private bar-cade with retro arcade games, unique to Mill 17. Open it during cocktail hour or turn it into the after-party.',
+      'Pair it with the late-night gourmet pizza station to keep the energy going.'],
+    facts: ['Private bar-cade', 'Cocktail hour or after-party', 'Optional enhancement'] },
+];
+---
+<Base
+  title="The Venue | Grand Hall, Riverside Ceremony & Suites | Mill 17"
+  description="Tour Mill 17: a climate-controlled Grand Hall for up to 320 guests, a riverside ceremony site on the Kalamazoo River, two suites and a private arcade bar."
+  schema={[breadcrumbSchema([{ name: 'The Venue', path: '/our-space' }])]}
+>
+  <PageHero eyebrow="The venue" title="Brick, timber and the river, all in one place" image={images.fountain}
+    intro="Mill 17 is a restored brick mill in downtown Plainwell, Michigan, with a Grand Hall, a riverside ceremony site and two private suites. Here's the whole day, space by space." />
+
+  <nav class="subnav" aria-label="Spaces">
+    <div class="wrap">{rooms.map(r => <a href={`#${r.id}`}>{r.title}</a>)}</div>
+  </nav>
+
+  {rooms.map((r, i) => (
+    <section id={r.id} class:list={['section room', { linen: i % 2 === 1 }]}>
+      <div class:list={['wrap split', { flip: i % 2 === 1 }]}>
+        <div class="imgs">
+          <Figure image={r.image} ratio="5/4" />
+          <Figure image={r.second} ratio="1/1" class="inset" />
+        </div>
+        <div class="measure">
+          <p class="eyebrow">{r.eyebrow}</p>
+          <h2>{r.title}</h2>
+          {r.body.map(p => <Fill as="p" text={p} class="body" />)}
+          <ul class="chips">{r.facts.map(f => <li><Fill text={f} /></li>)}</ul>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <Facts />
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Included with every rental</p>
+        <h2>The essentials, <span class="accent">already handled</span></h2>
+        <p class="intro" style="margin-top:24px">No surprise rental invoices. Here's what comes with the venue.</p>
+        <div class="actions"><a class="btn btn-primary" href="/pricing">See pricing</a><a class="link" href={site.tourUrl} rel="noopener">Schedule a tour</a></div>
+      </div>
+      <ul class="included">{included.map(x => <li>{x}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section linen">
+    <div class="wrap center">
+      <p class="eyebrow">See it moving</p>
+      <h2>Take the video tour</h2>
+      <div class="video">
+        <iframe src="https://player.vimeo.com/video/1149088967?dnt=1&title=0&byline=0&portrait=0" title="Mill 17 venue video tour" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p class="caption">Video shows renderings of the finished venue. <Fill text="[verify]" /></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .subnav { position: sticky; top: var(--top-h, 72px); z-index: 20; background: var(--ivory); border-bottom: 1px solid var(--rule); }
+  .subnav .wrap { display: flex; gap: var(--s4); overflow-x: auto; scrollbar-width: none; }
+  .subnav a { flex: none; padding: 16px 0; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--loam); }
+  .subnav a:hover { color: var(--brass-deep); }
+  
+  .room { scroll-margin-top: calc(var(--top-h, 72px) + 56px); }
+  .imgs { position: relative; padding-bottom: 14%; }
+  .imgs :global(.inset) { position: absolute; width: 38%; right: -4%; bottom: 0; border: 10px solid var(--ivory); }
+  .linen .imgs :global(.inset) { border-color: var(--linen); }
+  .flip .imgs :global(.inset) { right: auto; left: -4%; }
+  @media (max-width: 860px) { .imgs :global(.inset) { right: 0 !important; left: auto !important; } }
+  h2 { margin-bottom: var(--s3); }
+  .chips { list-style: none; padding: 0; margin: var(--s3) 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { font-size: 13px; letter-spacing: .08em; border: 1px solid var(--willow); padding: 6px 12px; border-radius: 2px; }
+  .included { list-style: none; margin: 0; padding: 0; columns: 1; }
+  .included li { padding: 14px 0 14px 32px; border-bottom: 1px solid var(--rule); position: relative; }
+  .included li::before { content: ''; position: absolute; left: 4px; top: 24px; width: 12px; height: 6px; border-left: 1.5px solid var(--sage); border-bottom: 1.5px solid var(--sage); transform: rotate(-45deg); }
+  .video { position: relative; aspect-ratio: 16/9; max-width: 960px; margin: var(--s6) auto var(--s2); background: var(--charcoal) url('/images/mill17-grand-hall-chandeliers.jpg') center/cover; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>

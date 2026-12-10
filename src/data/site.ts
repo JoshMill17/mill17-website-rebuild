@@ -1,0 +1,113 @@
+// Single source of truth for venue facts.
+// Every page, the "At a glance" block, the FAQ and the structured data read from here,
+// so a fact changes in one place and stays consistent everywhere (key for SEO and AI search).
+//
+// Values set to `null` are facts only the Mill 17 team can supply. They render as
+// visible [fill in] markers on the site (see components/Fill.astro).
+
+export const site = {
+  name: 'Mill 17 Weddings & Events',
+  shortName: 'Mill 17',
+  url: 'https://www.mill17events.com',
+  tagline: 'Where history meets modern elegance.',
+  description:
+    'Historic riverfront wedding and event venue in a restored brick mill on the Kalamazoo River in Plainwell, Michigan. Grand Hall for up to 320 guests, riverside ceremony site and two getting-ready suites.',
+
+  // Contact: one format, used everywhere (NAP consistency)
+  phone: '(269) 359-0286',
+  phoneE164: '+12693590286',
+  email: 'info@mill17events.com',
+  address: {
+    street: '140 W. Allegan St.',
+    city: 'Plainwell',
+    region: 'MI',
+    postalCode: '49080',
+    country: 'US',
+  },
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=140+W+Allegan+St+Plainwell+MI+49080',
+  geo: null as null | { lat: number; lng: number }, // [fill in] from Google Maps
+  tourUrl: 'https://mill17.hbportal.co/schedule/6aeca2647ef52e5726923c76',
+  social: {
+    instagram: 'https://www.instagram.com/mill17events.mi/',
+    facebook: 'https://www.facebook.com/Mill17Events',
+    pinterest: null as string | null,
+    theKnot: null as string | null,
+    weddingWire: null as string | null,
+  },
+
+  // Venue facts (from the live Pricing page, Dec 2026)
+  capacity: { min: 100, max: 320 },
+  accessFrom: '9 AM',
+  endTime: null as string | null, // [fill in]
+  opening: null as string | null, // [fill in] e.g. "Spring 2027"
+  bookingYears: '2027 & 2028',
+  pricesUpdated: 'December 2026',
+
+  history: {
+    built: null as string | null, // [fill in] year the mill was built
+    produced: null as string | null, // [fill in] what the mill made
+    whySeventeen: null as string | null, // [fill in]
+  },
+};
+
+export const venuePricing = {
+  label: '2027–2028 venue rental',
+  seasons: [
+    { name: 'Prime season', months: 'April – December', friday: 9500, saturday: 10500, sunday: 9000 },
+    { name: 'Off season', months: 'January – March', friday: 8500, saturday: 9500, sunday: 8000 },
+  ],
+  from: 8000,
+  to: 10500,
+};
+
+export const included = [
+  'Exclusive venue access beginning at 9 AM',
+  'Two private getting-ready suites',
+  'Guest tables, specialty tables and chairs',
+  'Floor-length linens in black, white or ivory',
+  'Professional setup and teardown',
+  'Climate-controlled Grand Hall',
+  'Riverside ceremony grounds at no additional site fee',
+  'Complimentary on-site parking',
+  'Basic audiovisual support',
+];
+
+export const barPackages = [
+  { name: 'Beer & Wine', price: 23, detail: 'A selection of beer and wine. Add two specialty drinks for $2 per person.' },
+  { name: 'House Bar', price: 27, detail: 'Beer, wine and house spirits.' },
+  { name: 'Mid-Level Bar', price: 29, detail: 'Beer, wine and premium spirits.' },
+  { name: 'Elevated Bar', price: 33, detail: 'Beer, wine and top-shelf spirits.' },
+];
+export const barTerms = {
+  serviceFee: '20%',
+  salesTax: '6%',
+  minimum: 2500,
+  extras: ['Champagne toasts', 'Specialty drinks', 'Mocktails', 'Non-alcoholic beverages'],
+};
+
+export const caterers = [
+  { name: 'Distinctive Catering', url: 'https://distinctivecatering.com/' },
+  { name: 'KJ Catering', url: 'https://kjcatering.net/' },
+  { name: 'All In Hospitality', url: 'https://www.allinhospitality.com/' },
+  { name: 'Millennium Catering & Events', url: 'https://www.eventsbymillennium.com/' },
+  { name: 'Radisson Catering', url: 'https://www.radissoncatering.com/' },
+];
+
+export const enhancements = [
+  { name: 'Token & Tap Retro Arcade', detail: 'A private bar-cade with retro arcade games, for cocktail hour or an elevated after-party.', image: 'arcade' },
+  { name: 'Continental Breakfast & Mimosas', detail: 'Light bites and celebratory drinks in your private suites while you get ready.', image: 'candles' },
+  { name: 'Walk-Away Service', detail: 'End the night stress-free while our team carefully packs your décor.', image: 'table' },
+  { name: 'Late-Night Gourmet Pizza Station', detail: 'Keep the energy going with locally sourced gourmet pizzas.', image: 'pizza' },
+];
+
+export const openHouse = {
+  name: 'Bridal Open House',
+  date: 'Sunday, December 20, 2026',
+  time: '3:00 – 6:00 PM',
+  start: '2026-12-20T15:00:00-05:00',
+  end: '2026-12-20T18:00:00-05:00',
+  // After this moment the site switches to the post-event version automatically (at build time).
+  endsAt: new Date('2026-12-20T18:00:00-05:00'),
+};
+
+export const fmtUSD = (n: number) => '$' + n.toLocaleString('en-US');

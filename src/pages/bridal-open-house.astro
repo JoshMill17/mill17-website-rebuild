@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import { site, openHouse } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema, openHouseSchema } from '../data/schema';
+const past = new Date() >= openHouse.endsAt;
+---
+<Base
+  title="Bridal Open House, Dec 20, 2026 | Mill 17, Plainwell MI"
+  description="Engaged? Tour Mill 17 on Sunday, Dec 20, 2026, 3–6 PM. Taste samples from three caterers, explore the venue and meet the team. RSVP required."
+  schema={[breadcrumbSchema([{ name: 'Bridal Open House', path: '/bridal-open-house' }]), ...(past ? [] : [openHouseSchema()])]}
+>
+  <section class="hero dark">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">{past ? 'Thank you for coming' : "You're invited"}</p>
+        <h1>Bridal Open House</h1>
+        <p class="when">{openHouse.date}<br /><span class="accent">{openHouse.time}</span></p>
+        <p class="intro">{past
+          ? "Thank you to every couple who joined us. Missed it? Schedule a private tour any time."
+          : 'Be among the first to see Mill 17. Taste samples from three of our catering partners, walk the venue at your own pace and start planning your day.'}</p>
+        <div class="actions">
+          {past
+            ? <a class="btn btn-primary" href={site.tourUrl} rel="noopener">Schedule a Tour</a>
+            : <a class="btn btn-primary" href="#rsvp">RSVP now</a>}
+        </div>
+      </div>
+      <Figure image={images.hallChandeliers} ratio="4/5" eager />
+    </div>
+  </section>
+
+  {!past && (
+    <section class="section">
+      <div class="wrap grid g3 what">
+        <div><p class="eyebrow">Taste</p><h2 class="h3">Samples from three caterers</h2><p>Meet three of our five exclusive catering partners and try their food.</p></div>
+        <div><p class="eyebrow">Explore</p><h2 class="h3">Self-guided tours</h2><p>See the Grand Hall, the suites and the riverfront. The venue is still under construction, so you'll see it take shape.</p></div>
+        <div><p class="eyebrow">Plan</p><h2 class="h3">Meet the team</h2><p>Ask about dates, pricing and packages for 2027 and 2028.</p></div>
+      </div>
+    </section>
+  )}
+
+  {!past && (
+    <section id="rsvp" class="section linen">
+      <div class="narrow center">
+        <p class="eyebrow">RSVP required · Engaged couples only</p>
+        <h2>Save your spot</h2>
+        <p class="intro" style="margin:24px auto 0;max-width:560px">Please RSVP so we can plan food for everyone. Questions? Call <a href={`tel:${site.phoneE164}`}>{site.phone}</a>.</p>
+        <div class="actions"><a class="btn btn-primary" href={`mailto:${site.email}?subject=Bridal%20Open%20House%20RSVP`}>RSVP by email</a></div>
+        <p class="caption" style="margin-top:16px">At launch, this button points to the live RSVP form.</p>
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .hero { padding: clamp(64px, 9vw, 120px) 0; }
+  .when { font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); line-height: 1.25; color: var(--ivory); margin: var(--s3) 0; }
+  .what h2 { margin-bottom: 8px; }
+</style>

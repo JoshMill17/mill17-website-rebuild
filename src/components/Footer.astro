@@ -1,0 +1,63 @@
+---
+import { site } from '../data/site';
+interface Props { poc?: boolean }
+const { poc = true } = Astro.props;
+const explore = [
+  ['The Venue', '/our-space'], ['Pricing', '/pricing'], ['Availability', '/availability'], ['Gallery', '/gallery'],
+  ['FAQ', '/faq'], ['Vendors', '/vendors'], ['Plan Your Visit', '/visit'], ['Celebrations', '/events'], ['Journal', '/journal'],
+];
+const social = [
+  ['Instagram', site.social.instagram], ['Facebook', site.social.facebook], ['Pinterest', site.social.pinterest],
+  ['The Knot', site.social.theKnot], ['WeddingWire', site.social.weddingWire],
+].filter(([, url]) => url) as [string, string][];
+---
+<footer class="loam">
+  <div class="wrap cols">
+    <div class="about">
+      <img src="/images/mill17-logo-light.png" alt={site.name} width="84" height="96" loading="lazy" />
+      <p>A historic riverfront wedding and event venue in Plainwell, Michigan.</p>
+    </div>
+    <div>
+      <h2 class="eyebrow">Visit</h2>
+      <address>
+        {site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}<br />
+        <a class="u" href={site.mapsUrl} rel="noopener">Get directions</a><br />Tours by appointment
+      </address>
+    </div>
+    <div>
+      <h2 class="eyebrow">Contact</h2>
+      <p><a href={`tel:${site.phoneE164}`}>{site.phone}</a><br />
+      <a href={`mailto:${site.email}`}>{site.email}</a><br />
+      <a class="u" href={site.tourUrl} rel="noopener" data-track="tour_click">Book a tour</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <h2 class="eyebrow">Explore</h2>
+      <ul>{explore.map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul>
+    </nav>
+  </div>
+  <div class="wrap legal">
+    <span>© 2026 {site.name}</span>
+    <span class="social">{social.map(([l, u]) => <a href={u} rel="noopener">{l}</a>)}</span>
+  </div>
+  {poc && <p class="wrap poc">Proof of concept for the Mill 17 website rebuild. Not the live site. Images marked "Artist's rendering" show the planned finished venue.</p>}
+</footer>
+
+<style>
+  footer { padding: var(--s12) 0 calc(var(--s4) + 64px); font-size: 16px; }
+  @media (min-width: 861px) { footer { padding-bottom: var(--s4); } }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: var(--s6); }
+  @media (max-width: 960px) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .about img { height: 96px; width: auto; margin-bottom: var(--s3); }
+  .about p { max-width: 280px; }
+  address { font-style: normal; line-height: 1.9; }
+  footer p { line-height: 1.9; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--ivory); text-decoration: underline; }
+  .u { border-bottom: 1px solid var(--brass); }
+  .u:hover { text-decoration: none !important; }
+  ul { list-style: none; margin: 0; padding: 0; columns: 2; line-height: 1.9; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); border-top: 1px solid #59604f; margin-top: var(--s8); padding-top: var(--s3); font-size: 14px; color: var(--willow); }
+  .social { display: flex; gap: var(--s3); }
+  .poc { font-size: 13px; color: var(--willow); margin-top: var(--s2); }
+</style>

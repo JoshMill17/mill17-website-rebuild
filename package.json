@@ -1,0 +1,22 @@
+{
+  "name": "mill17-website-rebuild",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Proof-of-concept rebuild of mill17events.com based on the Website Elevation Guide (Dec 2026).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "og": "node scripts/og-image.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@fontsource/cormorant-garamond": "^5.1.0",
+    "@fontsource/jost": "^5.1.0",
+    "astro": "^5.1.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

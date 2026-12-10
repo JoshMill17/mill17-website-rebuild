@@ -1,0 +1,20 @@
+---
+// Image with an honesty label for renderings and enhanced photos.
+import { kindLabel, type SiteImage } from '../data/images';
+interface Props { image: SiteImage; ratio?: string; position?: string; eager?: boolean; class?: string; caption?: string; label?: boolean }
+const { image, ratio, position = 'center', eager = false, class: cls, caption, label = true } = Astro.props;
+const chip = label ? kindLabel[image.kind] : null;
+---
+<figure class:list={['fig', cls]} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+  <img src={image.src} alt={image.alt} width={image.w} height={image.h}
+       loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined}
+       style={`object-position:${position}`} />
+  {chip && <span class="chip">{chip}</span>}
+  {caption && <figcaption class="caption">{caption}</figcaption>}
+</figure>
+<style>
+  .fig { position: relative; margin: 0; overflow: hidden; }
+  .fig[style*='aspect-ratio'] img { width: 100%; height: 100%; object-fit: cover; }
+  .chip { position: absolute; right: 12px; bottom: 12px; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; background: rgba(47,50,42,.72); color: var(--linen); padding: 5px 10px; border-radius: 2px; backdrop-filter: blur(4px); pointer-events: none; }
+  figcaption { margin-top: 10px; }
+</style>

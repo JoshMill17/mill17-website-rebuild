@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Fill from '../components/Fill.astro';
+import { site } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema } from '../data/schema';
+const drives = [
+  ['Kalamazoo', '[fill in] min'], ['Grand Rapids', '[fill in] min'], ['Battle Creek', '[fill in] min'],
+  ['Holland', '[fill in] min'], ['Lansing', '[fill in] min'], ['Chicago', '[fill in] hr'],
+];
+---
+<Base
+  title="Plan Your Visit | Directions, Parking & Hotels | Mill 17"
+  description="Directions to Mill 17 at 140 W. Allegan St. in downtown Plainwell, MI, between Kalamazoo and Grand Rapids. Free on-site parking, nearby hotels and airports."
+  schema={[breadcrumbSchema([{ name: 'Plan Your Visit', path: '/visit' }])]}
+>
+  <PageHero eyebrow="Plan your visit" title="Getting to Mill 17" image={images.exterior}
+    intro={`Mill 17 sits on the Kalamazoo River in downtown Plainwell, Michigan, just off US-131 between Kalamazoo and Grand Rapids.`}>
+    <div class="actions"><a class="btn btn-primary" href={site.mapsUrl} rel="noopener">Get directions</a></div>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap grid g3 info">
+      <div>
+        <p class="eyebrow">Address</p>
+        <h2 class="h3">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</h2>
+        <p>Free on-site parking is included for every event. <Fill text="Accessible entrance and drop-off: [fill in]." /></p>
+      </div>
+      <div>
+        <p class="eyebrow">Drive times</p>
+        <table class="table"><tbody>{drives.map(([c, t]) => <tr><td>{c}</td><td style="text-align:right"><Fill text={t} /></td></tr>)}</tbody></table>
+      </div>
+      <div>
+        <p class="eyebrow">Flying in</p>
+        <p><strong>Kalamazoo/Battle Creek International (AZO)</strong> <Fill text="[fill in] min" /></p>
+        <p><strong>Gerald R. Ford International, Grand Rapids (GRR)</strong> <Fill text="[fill in] min" /></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section linen">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Where to stay</p>
+        <h2>Hotels and room blocks</h2>
+        <p class="intro" style="margin-top:24px"><Fill text="List 3–5 nearby hotels with distance and any room-block rates: [fill in]." /></p>
+      </div>
+      <div>
+        <p class="eyebrow">Make a weekend of it</p>
+        <h2>Around Plainwell</h2>
+        <p class="intro" style="margin-top:24px"><Fill text="Local favorites for out-of-town guests (coffee, dinner, the riverwalk): [fill in]." /></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .info h2 { margin-bottom: var(--s2); }
+</style>

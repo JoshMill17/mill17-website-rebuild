@@ -1,0 +1,78 @@
+---
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/jost/300.css';
+import '@fontsource/jost/400.css';
+import '@fontsource/jost/500.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TourBar from '../components/TourBar.astro';
+import Notice from '../components/Notice.astro';
+import { site } from '../data/site';
+import { venueSchema } from '../data/schema';
+
+interface Props {
+  title: string;            // full <title>
+  description: string;      // meta description, ~140-155 chars
+  image?: string;           // social share image path
+  schema?: object[];        // extra JSON-LD blocks
+  heroOverlay?: boolean;    // header sits over a full-bleed hero image
+  noindex?: boolean;
+}
+const { title, description, image = '/og/mill17-og.jpg', schema = [], heroOverlay = false, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
+// Proof of concept: keep it out of search engines so it can't compete with the live site.
+// Set PUBLIC_POC=false at launch.
+const isPOC = import.meta.env.PUBLIC_POC !== 'false';
+const blocks = [venueSchema(), ...schema];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {(isPOC || noindex) && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="theme-color" content="#2f322a" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(image, site.url).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preload" as="image" href="/images/mill17-exterior-riverfront-sunset.jpg" fetchpriority="high" />
+  {blocks.map(b => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class:list={["top", { "top-overlay": heroOverlay }]}>
+    <Notice />
+    <Header overlay={heroOverlay} />
+  </div>
+  <main id="main"><slot /></main>
+  <Footer poc={isPOC} />
+  <TourBar />
+</body>
+</html>
+
+<script>
+  // Expose the sticky header height (incl. announcement bar) so sub-navs can stick right under it.
+  const top = document.querySelector('.top') as HTMLElement;
+  new ResizeObserver(() => document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px')).observe(top);
+</script>
+
+<style>
+  .top { position: sticky; top: 0; z-index: 50; }
+  .top-overlay { position: fixed; left: 0; right: 0; }
+</style>

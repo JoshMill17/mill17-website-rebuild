@@ -1,0 +1,53 @@
+---
+// Journal article layout, used by the Markdown posts in src/pages/journal/.
+import Base from './Base.astro';
+import Figure from '../components/Figure.astro';
+import { site } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema, venueId } from '../data/schema';
+const { frontmatter } = Astro.props;
+const image = images[frontmatter.image as keyof typeof images];
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const article = {
+  '@context': 'https://schema.org', '@type': 'Article', headline: frontmatter.title, description: frontmatter.description,
+  datePublished: frontmatter.date, dateModified: frontmatter.updated ?? frontmatter.date,
+  image: new URL(image.src, site.url).href, author: { '@id': venueId, '@type': 'Organization', name: site.name },
+  publisher: { '@id': venueId, '@type': 'Organization', name: site.name }, mainEntityOfPage: new URL(path, site.url).href,
+};
+const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+---
+<Base title={`${frontmatter.title} | Mill 17 Journal`} description={frontmatter.description}
+  schema={[breadcrumbSchema([{ name: 'Journal', path: '/journal' }, { name: frontmatter.title, path }]), article]}>
+  <article>
+    <header class="narrow head">
+      <p class="eyebrow"><a href="/journal">Journal</a> · {frontmatter.category}</p>
+      <h1>{frontmatter.title}</h1>
+      <p class="intro">{frontmatter.description}</p>
+      <p class="caption">Updated {fmt(frontmatter.updated ?? frontmatter.date)} · By the Mill 17 team</p>
+    </header>
+    <div class="wrap"><Figure image={image} ratio="21/9" eager /></div>
+    <div class="narrow prose"><slot /></div>
+    <aside class="narrow cta dark">
+      <h2 class="h3">See Mill 17 in person</h2>
+      <p>Schedule a private tour of the Grand Hall and riverside ceremony site.</p>
+      <a class="btn btn-primary" href={site.tourUrl} rel="noopener">Schedule a Tour</a>
+    </aside>
+  </article>
+</Base>
+<style>
+  .head { padding: clamp(48px, 8vw, 96px) 0 var(--s6); }
+  .head .eyebrow a { text-decoration: none; }
+  .head .intro { margin-top: var(--s3); }
+  .prose { max-width: 720px; padding: var(--s8) 0; }
+  .prose :global(h2) { font-size: clamp(28px, 3vw, 36px); margin: var(--s6) 0 var(--s2); }
+  .prose :global(h3) { margin: var(--s4) 0 var(--s1); font-size: 24px; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.2em; }
+  .prose :global(li) { margin-bottom: 6px; }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin: var(--s3) 0; font-size: 16px; }
+  .prose :global(th) { text-align: left; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass-deep); border-bottom: 1.5px solid var(--charcoal); padding: 8px 10px; font-weight: 500; }
+  .prose :global(td) { border-bottom: 1px solid var(--rule); padding: 10px; }
+  .prose :global(a) { color: var(--charcoal); text-decoration-color: var(--brass-deep); text-underline-offset: 3px; }
+  .prose :global(blockquote) { margin: var(--s4) 0; padding-left: var(--s3); border-left: 2px solid var(--brass); font-family: var(--serif); font-size: 24px; font-style: italic; color: var(--sage); }
+  .cta { max-width: 720px; padding: var(--s4); margin-bottom: var(--section); }
+  .cta h2 { margin-bottom: 8px; }
+</style>

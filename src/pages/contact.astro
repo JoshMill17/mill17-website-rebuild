@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Fill from '../components/Fill.astro';
+import { site } from '../data/site';
+import { breadcrumbSchema } from '../data/schema';
+const types = ['Wedding', 'Engagement party', 'Bridal shower', 'Quinceañera', 'Bar or bat mitzvah', 'Corporate event', 'Other celebration'];
+---
+<Base
+  title="Contact Mill 17 | Wedding Venue in Plainwell, MI"
+  description="Contact Mill 17 Weddings & Events at 140 W. Allegan St., Plainwell, MI 49080. Call (269) 359-0286, email info@mill17events.com or schedule a private tour."
+  schema={[breadcrumbSchema([{ name: 'Contact', path: '/contact' }])]}
+>
+  <PageHero eyebrow="Contact" title="Let's talk about your day"
+    intro="The fastest way to know if Mill 17 is right is to see it. Schedule a private tour, or send a note and we'll get back to you." />
+
+  <section class="section">
+    <div class="wrap split" style="align-items:start">
+      <form class="inquiry" data-form novalidate>
+        <h2 class="h3">Send an inquiry</h2>
+        <div class="row">
+          <label>Your name<input name="name" autocomplete="name" required /></label>
+          <label>Partner's name<input name="partner" /></label>
+        </div>
+        <div class="row">
+          <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+          <label>Phone<input type="tel" name="phone" autocomplete="tel" /></label>
+        </div>
+        <div class="row">
+          <label>Event type<select name="type">{types.map(t => <option>{t}</option>)}</select></label>
+          <label>Preferred date<input type="date" name="date" min="2027-01-01" /></label>
+        </div>
+        <div class="row">
+          <label>Estimated guests<input type="number" name="guests" min="20" max="320" step="10" placeholder="150" /></label>
+          <label>How did you hear about us?<select name="source"><option>Instagram</option><option>Facebook</option><option>Google</option><option>ChatGPT or another AI assistant</option><option>The Knot / WeddingWire</option><option>Friend or family</option><option>Bridal show or open house</option><option>Other</option></select></label>
+        </div>
+        <label>Tell us about your day<textarea name="message" rows="5"></textarea></label>
+        <button class="btn btn-primary" type="submit">Send inquiry</button>
+        <p class="caption">Proof of concept: this form doesn't send yet. At launch it connects to HoneyBook.</p>
+        <div class="thanks" data-thanks hidden tabindex="-1">
+          <h3>Thank you. We'll be in touch soon.</h3>
+          <p>Want to move faster? <a href={site.tourUrl} rel="noopener">Pick a tour time now.</a></p>
+        </div>
+      </form>
+
+      <aside class="side">
+        <div class="block dark">
+          <p class="eyebrow">See it in person</p>
+          <h2 class="h3">Schedule a private tour</h2>
+          <p>Pick a time that works for you, right from the calendar.</p>
+          <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Choose a time</a>
+        </div>
+        <div class="block">
+          <p class="eyebrow">Visit</p>
+          <address>{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</address>
+          <p><a class="link" href={site.mapsUrl} rel="noopener">Get directions</a></p>
+          <p class="eyebrow" style="margin-top:32px">Call or email</p>
+          <p><a href={`tel:${site.phoneE164}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p class="caption"><Fill text="Office hours: [fill in]" /></p>
+        </div>
+        <div class="map">
+          <iframe title="Map to Mill 17, 140 W. Allegan St., Plainwell, MI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=140+W+Allegan+St,+Plainwell,+MI+49080&output=embed"></iframe>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<script>
+  const f = document.querySelector('[data-form]') as HTMLFormElement;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    const t = f.querySelector('[data-thanks]') as HTMLElement; t.hidden = false; t.focus();
+  });
+</script>
+<style>
+  .inquiry { display: grid; gap: var(--s3); }
+  .inquiry h2 { margin-bottom: 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  label { display: grid; gap: 8px; font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--loam); }
+  input, select, textarea { font: inherit; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--ink); padding: 12px 14px; border: 1px solid var(--willow); border-radius: 2px; background: #fffdf9; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brass-deep); outline-offset: 0; border-color: transparent; }
+  .inquiry .btn { justify-self: start; }
+  .thanks { background: var(--linen); padding: var(--s3); }
+  .side { display: grid; gap: var(--s3); }
+  .block { padding: var(--s4); border: 1px solid var(--rule); }
+  .block.dark { border: 0; }
+  address { font-style: normal; font-family: var(--serif); font-size: 26px; line-height: 1.3; color: var(--charcoal); margin-bottom: var(--s2); }
+  .map { aspect-ratio: 4/3; background: var(--linen); }
+  .map iframe { width: 100%; height: 100%; border: 0; filter: grayscale(.4) sepia(.15); }
+</style>

@@ -1,0 +1,10 @@
+---
+// Renders text, turning any "[fill in…]" or "[verify…]" token into a visible marker.
+// These mark facts the Mill 17 team must supply before launch.
+interface Props { text: string; as?: string; class?: string }
+const { text, as: Tag = 'span', class: cls } = Astro.props;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const html = esc(text).replace(/\[(fill in|verify)([^\]]*)\]/gi, (_m, k, rest) =>
+  `<mark class="fill" title="To be supplied by the Mill 17 team">${k}${rest}</mark>`);
+---
+<Tag class={cls} set:html={html} />

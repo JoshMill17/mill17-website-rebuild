@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Figure from '../../components/Figure.astro';
+import { images } from '../../data/images';
+import { breadcrumbSchema } from '../../data/schema';
+const posts = Object.values(import.meta.glob('./*.md', { eager: true })) as any[];
+posts.sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
+const ideas = ['Real weddings at Mill 17 (after opening)', 'Our five caterers, compared', 'A wedding-day timeline for Mill 17', 'Winter weddings in West Michigan', 'The story of the mill'];
+---
+<Base title="Wedding Planning Journal | Mill 17, Plainwell MI"
+  description="Planning guides from Mill 17: venue costs near Kalamazoo, riverside ceremonies, timelines, caterers and real weddings at our Plainwell venue."
+  schema={[breadcrumbSchema([{ name: 'Journal', path: '/journal' }])]}>
+  <PageHero eyebrow="Journal" title="Planning notes from the mill"
+    intro="Straight answers and practical guides for couples planning a West Michigan wedding." />
+  <section class="section">
+    <div class="wrap grid g2">
+      {posts.map(p => (
+        <a class="post" href={p.url}>
+          <Figure image={images[p.frontmatter.image as keyof typeof images]} ratio="3/2" />
+          <p class="eyebrow" style="margin-top:24px">{p.frontmatter.category}</p>
+          <h2 class="h3">{p.frontmatter.title}</h2>
+          <p>{p.frontmatter.description}</p>
+          <span class="link">Read</span>
+        </a>
+      ))}
+    </div>
+    <div class="wrap ideas">
+      <p class="eyebrow">Coming next</p>
+      <ul>{ideas.map(i => <li>{i}</li>)}</ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .post { text-decoration: none; display: block; }
+  .post h2 { margin-bottom: 12px; }
+  .post p:not(.eyebrow) { color: var(--ink-soft); }
+  .ideas { margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+  .ideas ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ideas li { border: 1px dashed var(--willow); padding: 6px 14px; font-size: 14px; color: var(--ink-soft); }
+</style>

@@ -1,0 +1,26 @@
+---
+import Fill from './Fill.astro';
+import type { Faq } from '../data/faq';
+interface Props { items: Faq[]; open?: number }
+const { items, open = -1 } = Astro.props;
+---
+<div class="faq">
+  {items.map((f, i) => (
+    <details open={i === open}>
+      <summary><h3 class="q">{f.q}</h3><span class="plus" aria-hidden="true"></span></summary>
+      <Fill as="p" text={f.a} />
+    </details>
+  ))}
+</div>
+<style>
+  .faq { border-top: 1px solid var(--rule); }
+  details { border-bottom: 1px solid var(--rule); }
+  summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 22px 0; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .q { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2vw, 26px); line-height: 1.25; color: var(--charcoal); }
+  .plus { flex: none; width: 18px; height: 18px; position: relative; }
+  .plus::before, .plus::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--brass-deep); transition: transform .25s; }
+  .plus::after { transform: rotate(90deg); }
+  details[open] .plus::after { transform: rotate(0); }
+  details p { max-width: 720px; padding-bottom: 24px; margin: 0; color: var(--ink-soft); }
+</style>

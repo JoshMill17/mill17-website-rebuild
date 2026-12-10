@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../data/site';
+import { faqs } from '../data/faq';
+import { breadcrumbSchema, faqSchema } from '../data/schema';
+const groups = [...new Set(faqs.map(f => f.group))];
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+<Base
+  title="Wedding Venue FAQ | Mill 17, Plainwell MI"
+  description="Answers about Mill 17: capacity (up to 320), pricing ($8,000–$10,500), caterers, bar, ceremony site, parking, getting-ready suites and how to book a tour."
+  schema={[breadcrumbSchema([{ name: 'FAQ', path: '/faq' }]), faqSchema(faqs)]}
+>
+  <PageHero eyebrow="FAQ · Updated December 2026" title="Questions, answered"
+    intro={`Everything couples ask us most. Don't see yours? Call ${site.phone} or email ${site.email}.`} />
+  <section class="section">
+    <div class="wrap layout">
+      <nav class="toc" aria-label="FAQ topics">
+        <p class="eyebrow">Topics</p>
+        <ul>{groups.map(g => <li><a href={`#${slug(g)}`}>{g}</a></li>)}</ul>
+        <a class="btn btn-primary" href={site.tourUrl} rel="noopener">Schedule a Tour</a>
+      </nav>
+      <div>
+        {groups.map(g => (
+          <section id={slug(g)} class="group">
+            <h2 class="h3">{g}</h2>
+            <FaqList items={faqs.filter(f => f.group === g)} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: 240px 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .toc { position: sticky; top: 120px; }
+  .toc ul { list-style: none; padding: 0; margin: 0 0 var(--s4); }
+  .toc a:not(.btn) { display: block; padding: 8px 0; text-decoration: none; font-family: var(--serif); font-size: 22px; color: var(--charcoal); }
+  .toc a:not(.btn):hover { color: var(--brass-deep); }
+  .group { scroll-margin-top: 120px; margin-bottom: var(--s8); }
+  .group h2 { margin-bottom: var(--s2); color: var(--sage); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .toc { position: static; } .toc ul { display: flex; flex-wrap: wrap; gap: 4px 20px; } }
+</style>

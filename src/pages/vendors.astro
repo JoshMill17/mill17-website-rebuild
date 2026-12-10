@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Fill from '../components/Fill.astro';
+import { caterers } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema } from '../data/schema';
+const categories = ['Photography', 'Videography', 'DJ & live music', 'Florals & décor', 'Planning & coordination', 'Hair & makeup', 'Cake & desserts', 'Rentals & lighting'];
+---
+<Base
+  title="Preferred Wedding Vendors & Caterers | Mill 17, Plainwell MI"
+  description="Mill 17's five exclusive caterers and recommended West Michigan photographers, DJs, florists and planners who know the venue."
+  schema={[breadcrumbSchema([{ name: 'Preferred Vendors', path: '/vendors' }])]}
+>
+  <PageHero eyebrow="Preferred vendors" title="The team behind the day" image={images.table}
+    intro="Catering comes from one of our five exclusive partners. For everything else, you're free to choose, and these are the people we'd call first." />
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Exclusive catering</p><h2>Our five catering partners</h2></div>
+      <div class="grid g3 vendors">
+        {caterers.map(c => (
+          <a class="vendor" href={c.url} rel="noopener">
+            <p class="eyebrow">Caterer</p>
+            <h3>{c.name}</h3>
+            <span class="link">Visit website</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section linen">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Recommended</p><h2>Vendors who know Mill 17</h2>
+        <p class="intro" style="margin-top:24px">Each listing links to the vendor. Ask them to link back to Mill 17; those links help both of you show up in search.</p></div>
+      <div class="grid g4">
+        {categories.map(c => <div class="cat"><h3 class="h4">{c}</h3><Fill as="p" text="[fill in] 2–3 vendors" /></div>)}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .vendor { display: block; padding: var(--s4); border: 1px solid var(--rule); text-decoration: none; transition: border-color .2s, background .2s; }
+  .vendor:hover { border-color: var(--charcoal); background: #fffdf9; }
+  .vendor h3 { margin-bottom: var(--s3); }
+  .cat { background: var(--ivory); padding: var(--s3); }
+  .cat h3 { margin-bottom: 8px; }
+</style>
