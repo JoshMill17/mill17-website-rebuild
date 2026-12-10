@@ -1,0 +1,35 @@
+# Cloudflare Pages redirects. Format: <from> <to> <status>
+#
+# 1) Legacy Wix URLs (www.mill17events.com, inventoried Dec 10, 2026)
+#    These pages keep the SAME path on the new site, so they need no redirect:
+#      /  /pricing  /availability  /contact  /bridal-open-house
+#    The rest are permanently redirected to their closest equivalent:
+/home               /                    301
+/copy-of-pricing    /bridal-open-house   301
+/win-a-wedding      /pricing             301
+/official-rules     /pricing             301
+
+# 2) Friendly aliases for URLs people (and AI assistants) tend to guess
+/about              /our-space           301
+/about-us           /our-space           301
+/venue              /our-space           301
+/the-venue          /our-space           301
+/spaces             /our-space           301
+/faqs               /faq                 301
+/photos             /gallery             301
+/blog               /journal             301
+/preferred-vendors  /vendors             301
+/directions         /visit               301
+/plan-your-visit    /visit               301
+/celebrations       /events              301
+/corporate          /events              301
+/open-house         /bridal-open-house   301
+/contact-us         /contact             301
+
+# 3) Tour shortcut (external booking calendar; 302 so it can change later)
+/tour               https://mill17.hbportal.co/schedule/6aeca2647ef52e5726923c76   302
+/book-a-tour        https://mill17.hbportal.co/schedule/6aeca2647ef52e5726923c76   302
+
+# 4) AT LAUNCH ONLY: once www.mill17events.com points here, uncomment so the preview
+#    address forwards to the real domain (keeps one canonical home for search engines).
+# https://mill17-website-rebuild.pages.dev/*  https://www.mill17events.com/:splat  301
