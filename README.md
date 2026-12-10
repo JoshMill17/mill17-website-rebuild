@@ -58,4 +58,17 @@ Striped gold markers flag facts only the Mill 17 team can supply. Search the cod
 5. Add 301 redirects for any changed URLs, submit the sitemap to Google Search Console and Bing Webmaster Tools.
 6. Validate structured data with Google's Rich Results Test.
 
-Hosting: static output works on Netlify, Cloudflare Pages, Vercel or Render. If the venue stays on Wix, use this POC as the exact design and content spec.
+## Hosting
+
+Deployed on **Cloudflare Pages**, connected to this GitHub repo: every push to `main` redeploys.
+
+| Setting | Value |
+|---|---|
+| Framework preset | Astro |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Node version | 20 (from `.node-version`) |
+
+While `PUBLIC_POC` is unset, every absolute URL (canonical, link-preview image, structured data, sitemap) uses `https://mill17-website-rebuild.pages.dev` and pages carry `noindex`. At launch set `PUBLIC_POC=false` in the Pages project and all URLs switch to www.mill17events.com. `SITE_URL` overrides both.
+
+If the venue stays on Wix, use this site as the exact design and content spec.

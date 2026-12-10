@@ -1,10 +1,15 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Proof of concept. The canonical site is the production domain so URLs,
-// canonical tags and structured data match what the real launch will use.
+// While this is a proof of concept (PUBLIC_POC is not 'false'), absolute URLs (canonical,
+// link-preview image, structured data, sitemap) point at the Cloudflare Pages preview host.
+// At launch: set PUBLIC_POC=false and every URL switches to the production domain.
+// SITE_URL overrides both.
+const isPOC = process.env.PUBLIC_POC !== 'false';
+const site = process.env.SITE_URL || (isPOC ? 'https://mill17-website-rebuild.pages.dev' : 'https://www.mill17events.com');
+
 export default defineConfig({
-  site: 'https://www.mill17events.com',
+  site,
   trailingSlash: 'never',
   build: { format: 'file' },
   integrations: [sitemap()],

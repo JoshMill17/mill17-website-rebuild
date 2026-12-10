@@ -8,7 +8,7 @@
 export const site = {
   name: 'Mill 17 Weddings & Events',
   shortName: 'Mill 17',
-  url: 'https://www.mill17events.com',
+  url: import.meta.env.SITE.replace(/\/$/, ''), // set in astro.config.mjs (preview host or production)
   tagline: 'Where history meets modern elegance.',
   description:
     'Historic riverfront wedding and event venue in a restored brick mill on the Kalamazoo River in Plainwell, Michigan. Grand Hall for up to 320 guests, riverside ceremony site and two getting-ready suites.',
