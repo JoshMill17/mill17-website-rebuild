@@ -11,6 +11,8 @@ export const faqs: Faq[] = [
     a: `Mill 17 hosts ${site.capacity.min} to ${site.capacity.max} guests in its climate-controlled Grand Hall, with ceremonies on the riverside grounds along the Kalamazoo River.` },
   { group: 'The venue', q: 'What is the history of the Mill 17 building?',
     a: `Mill 17 is a restored paper mill. It was built in ${site.history.built} ${site.history.setting} in Plainwell, Michigan, and made ${site.history.produced} for ${site.history.yearsOperating}.` },
+  { group: 'The venue', q: 'Why is it called Mill 17?',
+    a: 'The paper mill was a sprawling complex made up of many numbered buildings. The venue is Building 17, so the name comes straight from the mill itself.' },
   { group: 'The venue', q: 'Where is Mill 17?',
     a: `Mill 17 is at ${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}, in downtown Plainwell on the Kalamazoo River, between Kalamazoo and Grand Rapids.` },
   { group: 'The venue', q: 'When does Mill 17 open?',

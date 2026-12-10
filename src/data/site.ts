@@ -48,7 +48,8 @@ export const site = {
     setting: 'on the millrace beside the Kalamazoo River',
     produced: 'fine, book and specialty papers',
     yearsOperating: 'more than 110 years',
-    whySeventeen: null as string | null, // [fill in] why the name '17'
+    // The paper mill was a sprawling complex of numbered buildings; the venue is Building 17.
+    whySeventeen: 'Building 17, one of the many buildings that made up the sprawling paper mill complex, and the one your celebration now calls home',
   },
 };
 

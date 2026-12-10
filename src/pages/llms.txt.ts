@@ -15,6 +15,7 @@ export const GET: APIRoute = () => {
     '',
     '## Key facts',
     `- History: built in ${site.history.built} ${site.history.setting}; made ${site.history.produced} for ${site.history.yearsOperating}; now restored as a wedding and event venue`,
+    `- Name: the paper mill was a complex of many numbered buildings; the venue occupies Building 17`,
     `- Address: ${a.street}, ${a.city}, ${a.region} ${a.postalCode} (downtown Plainwell, on the Kalamazoo River, between Kalamazoo and Grand Rapids)`,
     `- Phone: ${site.phone}`,
     `- Email: ${site.email}`,
