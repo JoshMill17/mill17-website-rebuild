@@ -11,7 +11,7 @@ export const site = {
   url: import.meta.env.SITE.replace(/\/$/, ''), // set in astro.config.mjs (preview host or production)
   tagline: 'Where history meets modern elegance.',
   description:
-    'Historic riverfront wedding and event venue in a restored brick mill on the Kalamazoo River in Plainwell, Michigan. Grand Hall for up to 320 guests, riverside ceremony site and two getting-ready suites.',
+    'Historic riverfront wedding and event venue in a restored 1887 paper mill on the Kalamazoo River in Plainwell, Michigan. Grand Hall for up to 320 guests, riverside ceremony site and two getting-ready suites.',
 
   // Contact: one format, used everywhere (NAP consistency)
   phone: '(269) 359-0286',
@@ -44,9 +44,11 @@ export const site = {
   pricesUpdated: 'December 2026',
 
   history: {
-    built: null as string | null, // [fill in] year the mill was built
-    produced: null as string | null, // [fill in] what the mill made
-    whySeventeen: null as string | null, // [fill in]
+    built: '1887',
+    setting: 'on the millrace beside the Kalamazoo River',
+    produced: 'fine, book and specialty papers',
+    yearsOperating: 'more than 110 years',
+    whySeventeen: null as string | null, // [fill in] why the name '17'
   },
 };
 

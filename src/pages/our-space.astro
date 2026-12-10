@@ -33,7 +33,7 @@ const rooms = [
   schema={[breadcrumbSchema([{ name: 'The Venue', path: '/our-space' }])]}
 >
   <PageHero eyebrow="The venue" title="Brick, timber and the river, all in one place" image={images.fountain}
-    intro="Mill 17 is a restored brick mill in downtown Plainwell, Michigan, with a Grand Hall, a riverside ceremony site and two private suites. Here's the whole day, space by space." />
+    intro="Mill 17 is a restored 1887 paper mill in downtown Plainwell, Michigan, with a Grand Hall, a riverside ceremony site and two private suites. Here's the whole day, space by space." />
 
   <nav class="subnav" aria-label="Spaces">
     <div class="wrap">{rooms.map(r => <a href={`#${r.id}`}>{r.title}</a>)}</div>

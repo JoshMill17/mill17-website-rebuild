@@ -9,6 +9,8 @@ export const faqs: Faq[] = [
   // The venue
   { group: 'The venue', q: 'How many guests can Mill 17 hold?',
     a: `Mill 17 hosts ${site.capacity.min} to ${site.capacity.max} guests in its climate-controlled Grand Hall, with ceremonies on the riverside grounds along the Kalamazoo River.` },
+  { group: 'The venue', q: 'What is the history of the Mill 17 building?',
+    a: `Mill 17 is a restored paper mill. It was built in ${site.history.built} ${site.history.setting} in Plainwell, Michigan, and made ${site.history.produced} for ${site.history.yearsOperating}.` },
   { group: 'The venue', q: 'Where is Mill 17?',
     a: `Mill 17 is at ${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}, in downtown Plainwell on the Kalamazoo River, between Kalamazoo and Grand Rapids.` },
   { group: 'The venue', q: 'When does Mill 17 open?',
@@ -55,4 +57,9 @@ export const faqs: Faq[] = [
     a: 'Nearby lodging and room blocks: [fill in].', fill: true },
 ];
 
-export const faqPreview = [faqs[6], faqs[11], faqs[13], faqs[16]];
+// Homepage preview, picked by question so reordering the list above can't change it.
+const pick = (start: string) => faqs.find(f => f.q.startsWith(start))!;
+export const faqPreview = [
+  pick('How much does it cost'), pick('Can we bring our own caterer'),
+  pick('Can we bring our own alcohol'), pick('Can we choose our own photographer'),
+];

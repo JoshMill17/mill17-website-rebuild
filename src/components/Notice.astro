@@ -16,7 +16,7 @@ const active = new Date() < openHouse.endsAt;
   .notice a { font-weight: 500; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; border-bottom: 1px solid var(--brass-deep); text-decoration: none; }
   .sep { color: var(--brass-deep); margin: 0 6px; }
   button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--charcoal); }
-  @media (max-width: 640px) { .notice p { padding: 8px 44px 8px 16px; text-align: left; font-size: 13px; } }
+  @media (max-width: 640px) { .notice p { padding: 8px 44px; text-align: center; font-size: 13px; } }
 </style>
 <script>
   const n = document.querySelector('[data-notice]') as HTMLElement | null;
