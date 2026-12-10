@@ -1,0 +1,9 @@
+localhost: GTM requests  0  gtm.js in dataLayer  0
+?gtm_debug: GTM requests  1  gtm.js events  1  consent  {"0":"consent","1":"default","2":{"ad_storage":"denied","ad_user_data":"denied","ad_personalization":"denied","analytics_storage":"granted"}}
+clicks: header tour, footer phone, footer email  ["{\"event\":\"tour_click\",\"link_location\":\"header\",\"page_path\":\"/\",\"link_text\":\"Book a Tour\"}","{\"event\":\"phone_click\",\"link_location\":\"footer\",\"page_path\":\"/\",\"link_text\":\"(269) 359-0286\"}","{\"event\":\"email_click\",\"link_location\":\"footer\",\"page_path\":\"/\",\"link_text\":\"info@mill17events.com\"}"]
+mobile tour bar click  ["{\"event\":\"tour_click\",\"link_location\":\"tour_bar\",\"page_path\":\"/pricing\",\"link_text\":\"Schedule a Tour\"}"]
+thank-you shown  true  focus on thank-you  true
+inquiry invalid submit events  []
+inquiry valid submit events  ["{\"event\":\"form_start\",\"form_name\":\"inquiry\"}","{\"event\":\"generate_lead\",\"form_name\":\"inquiry\",\"event_type\":\"Wedding\"}"]
+PII in any dataLayer entry  false
+second page load, gtm.js count  1

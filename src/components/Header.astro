@@ -24,7 +24,7 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
       </ul>
     </nav>
     <a class="btn btn-primary tour" href={site.tourUrl} rel="noopener" data-track="tour_click">Book a Tour</a>
-    <button class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" data-menu>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" data-menu>
       <span class="sr-only">Menu</span><i></i><i></i><i></i>
     </button>
   </div>
@@ -96,9 +96,16 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
   };
   update();
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  btn.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') !== 'true';
+  // Mobile menu: toggle, Escape closes and returns focus to the button, and it closes if the
+  // screen widens past the breakpoint (e.g. rotating a tablet) so it can't stay open while hidden.
+  const setOpen = (open: boolean, returnFocus = false) => {
     btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('.sr-only')!.textContent = open ? 'Close menu' : 'Menu';
     panel.hidden = !open; header.classList.toggle('open', open);
-  });
+    if (open) (panel.querySelector('a') as HTMLElement | null)?.focus();
+    else if (returnFocus) btn.focus();
+  };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) setOpen(false, true); });
+  matchMedia('(min-width: 1081px)').addEventListener('change', e => { if (e.matches && !panel.hidden) setOpen(false); });
 </script>

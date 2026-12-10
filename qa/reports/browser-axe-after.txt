@@ -1,0 +1,146 @@
+/ @320
+   minFont 11
+/ @375
+   status 304
+   minFont 11
+/ @390
+   status 304
+/ @768
+   status 304
+/ @1440
+   status 304
+/our-space @320
+   OVERFLOW a. r=361, a. r=554, a. r=809
+/our-space @375
+   status 304
+   OVERFLOW a. r=554, a. r=809
+/our-space @390
+   status 304
+   OVERFLOW a. r=554, a. r=809
+/our-space @768
+   status 304
+   OVERFLOW a. r=809
+/our-space @1440
+   status 304
+/pricing @320
+   OVERFLOW a. r=468, a. r=585
+   small targets: input "" 20x20
+   minFont 11
+/pricing @375
+   status 304
+   OVERFLOW a. r=468, a. r=585
+   small targets: input "" 20x20
+   minFont 11
+/pricing @390
+   status 304
+   OVERFLOW a. r=468, a. r=585
+   small targets: input "" 20x20
+/pricing @768
+   status 304
+   small targets: input "" 20x20
+/pricing @1440
+   status 304
+   small targets: input "" 20x20
+/availability @320
+   minFont 11
+/availability @375
+   status 304
+   minFont 11
+/availability @390
+   status 304
+   minFont 11
+/availability @768
+   status 304
+/availability @1440
+   status 304
+/gallery @375
+   status 304
+/gallery @390
+   status 304
+/gallery @768
+   status 304
+/gallery @1440
+   status 304
+/faq @375
+   status 304
+/faq @390
+   status 304
+/faq @768
+   status 304
+/faq @1440
+   status 304
+/contact @375
+   status 304
+/contact @390
+   status 304
+/contact @768
+   status 304
+/contact @1440
+   status 304
+/visit @375
+   status 304
+/visit @390
+   status 304
+/visit @768
+   status 304
+/visit @1440
+   status 304
+/vendors @375
+   status 304
+/vendors @390
+   status 304
+/vendors @768
+   status 304
+/vendors @1440
+   status 304
+/events @375
+   status 304
+/events @390
+   status 304
+/events @768
+   status 304
+/events @1440
+   status 304
+/bridal-open-house @375
+   status 304
+/bridal-open-house @390
+   status 304
+/bridal-open-house @768
+   status 304
+/bridal-open-house @1440
+   status 304
+/journal @375
+   status 304
+/journal @390
+   status 304
+/journal @768
+   status 304
+/journal @1440
+   status 304
+/journal/wedding-venue-cost-kalamazoo @320
+   minFont 11
+/journal/wedding-venue-cost-kalamazoo @375
+   status 304
+   minFont 11
+/journal/wedding-venue-cost-kalamazoo @390
+   status 304
+   minFont 11
+/journal/wedding-venue-cost-kalamazoo @768
+   status 304
+/journal/wedding-venue-cost-kalamazoo @1440
+   status 304
+/this-page-does-not-exist @320
+   status 404
+   console: error: Failed to load resource: the server responded with a status of 404 (Not Found)
+/this-page-does-not-exist @375
+   status 404
+   console: error: Failed to load resource: the server responded with a status of 404 (Not Found)
+/this-page-does-not-exist @390
+   status 404
+   console: error: Failed to load resource: the server responded with a status of 404 (Not Found)
+/this-page-does-not-exist @768
+   status 404
+   console: error: Failed to load resource: the server responded with a status of 404 (Not Found)
+/this-page-does-not-exist @1440
+   status 404
+   console: error: Failed to load resource: the server responded with a status of 404 (Not Found)

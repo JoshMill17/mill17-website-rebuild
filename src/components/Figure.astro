@@ -1,20 +1,26 @@
 ---
 // Image with an honesty label for renderings and enhanced photos.
-import { kindLabel, type SiteImage } from '../data/images';
-interface Props { image: SiteImage; ratio?: string; position?: string; eager?: boolean; class?: string; caption?: string; label?: boolean }
-const { image, ratio, position = 'center', eager = false, class: cls, caption, label = true } = Astro.props;
+// Serves responsive WebP (scripts/images.mjs) with the original JPEG as fallback.
+// `sizes` should describe how wide the image is drawn; the default fits half-width-on-desktop layouts.
+import { kindLabel, srcset, type SiteImage } from '../data/images';
+interface Props { image: SiteImage; ratio?: string; position?: string; eager?: boolean; class?: string; caption?: string; label?: boolean; sizes?: string }
+const { image, ratio, position = 'center', eager = false, class: cls, caption, label = true, sizes = '(max-width: 860px) 100vw, 50vw' } = Astro.props;
 const chip = label ? kindLabel[image.kind] : null;
 ---
 <figure class:list={['fig', cls]} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
-  <img src={image.src} alt={image.alt} width={image.w} height={image.h}
-       loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined}
-       style={`object-position:${position}`} />
+  <picture>
+    <source type="image/webp" srcset={srcset(image)} sizes={sizes} />
+    <img src={image.src} alt={image.alt} width={image.w} height={image.h}
+         loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'auto' : 'async'} fetchpriority={eager ? 'high' : undefined}
+         style={`object-position:${position}`} />
+  </picture>
   {chip && <span class="chip">{chip}</span>}
   {caption && <figcaption class="caption">{caption}</figcaption>}
 </figure>
 <style>
   .fig { position: relative; margin: 0; overflow: hidden; }
+  picture { display: contents; }
   .fig[style*='aspect-ratio'] img { width: 100%; height: 100%; object-fit: cover; }
-  .chip { position: absolute; right: 12px; bottom: 12px; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; background: rgba(47,50,42,.72); color: var(--linen); padding: 5px 10px; border-radius: 2px; backdrop-filter: blur(4px); pointer-events: none; }
+  .chip { position: absolute; right: 12px; bottom: 12px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; background: rgba(47,50,42,.72); color: var(--linen); padding: 5px 10px; border-radius: 2px; backdrop-filter: blur(4px); pointer-events: none; }
   figcaption { margin-top: 10px; }
 </style>

@@ -9,7 +9,25 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # static site in dist/
 npm run og       # regenerate the social share image and favicon (needs Chrome)
+npm run images   # regenerate responsive WebP variants after adding or replacing a photo
+npm test         # after a build: static checks on dist/ plus browser checks (skipped without Chrome)
+npm run check:launch   # builds as production (PUBLIC_POC=false); fails on anything that must not ship
+npm run check:redirects -- https://www.mill17events.com   # verifies every redirect on a live host
 ```
+
+Launch status, open issues and the launch-day checklist are in **[LAUNCH-READINESS.md](LAUNCH-READINESS.md)**. The re-runnable QA tooling (crawler, axe, Lighthouse, WebKit journeys, analytics checks) lives in `qa/`, with its own dependencies so it never touches the site build.
+
+## Environment variables
+
+Set these in Cloudflare Pages → Settings → Variables and secrets (Production). They are read at build time, so redeploy after changing one. None are secret: every `PUBLIC_` value ends up in the page source.
+
+| Variable | Preview | Production | What it does |
+|---|---|---|---|
+| `PUBLIC_POC` | unset | `false` | Unset = preview mode: `noindex`, sample calendar data, proof-of-concept notes, URLs on pages.dev |
+| `PUBLIC_INQUIRY_ENDPOINT` | optional | needed for a real form | URL the inquiry form POSTs JSON to. Unset: the form opens the visitor's email app with the inquiry filled in |
+| `PUBLIC_GTM_ID` | unset | `GTM-XXXXXXX` | Loads Google Tag Manager, only on www.mill17events.com (or with `?gtm_debug` from GTM Preview) |
+| `PUBLIC_RSVP_URL` | optional | until Dec 20, 2026 | Open house RSVP form. Unset: RSVP by email |
+| `SITE_URL` | | | Overrides the site origin (rarely needed) |
 
 ## What's here
 
@@ -18,10 +36,10 @@ npm run og       # regenerate the social share image and favicon (needs Chrome)
 | Home | `/` | Nine-section layout from the guide: hero, at-a-glance facts, story, spaces, pricing teaser, open-house banner, FAQ preview, Instagram strip, closing tour CTA |
 | The Venue | `/our-space` | Replaces the blank live page. Grand Hall, riverside ceremony, suites, Token & Tap, what's included, Vimeo tour |
 | Pricing | `/pricing` | Venue, bar, catering and enhancements, plus an interactive **venue + bar estimator** |
-| Availability | `/availability` | Interactive 2027–2028 calendar with per-date rates (**sample data**; connect to HoneyBook) |
+| Availability | `/availability` | Interactive 2027–2028 rate calendar. Preview shows **sample** open/booked dates; production shows rates only until it is connected to real bookings |
 | Gallery | `/gallery` | Filterable masonry grid and lightbox; every rendering is labeled |
 | FAQ | `/faq` | 20 answer-first questions, grouped |
-| Contact | `/contact` | Inquiry form (not wired yet), tour CTA, map |
+| Contact | `/contact` | Inquiry form (POSTs to `PUBLIC_INQUIRY_ENDPOINT`, else hands off to email), tour CTA, map |
 | Plan Your Visit | `/visit` | Directions, drive times, airports, hotels |
 | Vendors | `/vendors` | Five caterers + recommended-vendor slots |
 | Celebrations | `/events` | Non-wedding events |
@@ -32,7 +50,9 @@ npm run og       # regenerate the social share image and favicon (needs Chrome)
 ## How it's organized
 
 - **`src/data/site.ts`**: every venue fact in one place (NAP, capacity, prices, bar, caterers). Pages, FAQ, structured data and llms.txt all read from it. Change a price once and it updates everywhere.
-- **`src/data/images.ts`**: every image with descriptive alt text and its kind (`rendering`, `enhanced`, `photo`). Renderings are labeled on-image automatically.
+- **`src/data/images.ts`**: every image with descriptive alt text and its kind (`rendering`, `enhanced`, `photo`). Renderings are labeled on-image automatically. `Figure.astro` serves responsive WebP from `public/images/v/` (made by `npm run images`).
+- **`src/data/env.ts`**: the build-time switches listed above.
+- **`src/scripts/track.ts`**: analytics events (dataLayer). Nothing is sent unless GTM is configured.
 - **`src/data/faq.ts`**: FAQ copy. Answers marked `fill: true` are hidden from FAQPage schema until answered.
 - **`src/data/schema.ts`**: JSON-LD for EventVenue/LocalBusiness, FAQPage, BreadcrumbList, Event, Article, OfferCatalog, ImageGallery.
 - **`src/styles/global.css`**: the design tokens: 8 colors, 2 typefaces (Cormorant Garamond + Jost, self-hosted), type scale, 3 button styles.
@@ -41,7 +61,7 @@ npm run og       # regenerate the social share image and favicon (needs Chrome)
 
 Striped gold markers flag facts only the Mill 17 team can supply. Search the code for `[fill in` or `null` in `site.ts`. The main ones:
 
-- Mill history: year built, what it made, why "17"
+
 - Opening date, end time/curfew, rain plan, rehearsal policy
 - Deposit/payment schedule, weekday/holiday rates, enhancement prices, typical catering range
 - Outside-alcohol and décor policies, accessibility details

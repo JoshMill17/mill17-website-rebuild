@@ -1,0 +1,130 @@
+[
+  {
+    "route": "/",
+    "perf": 97,
+    "lcp": 2353,
+    "fcp": 1692,
+    "cls": 0.024,
+    "tbt": 0,
+    "kb": 487,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "lcpEl": "<img src=\"http://127.0.0.1:8791/images/v/mill17-exterior-riverfront-sunset-800.webp\" alt=\"",
+    "clsSrc": [
+      "<div class=\"wrap hero-copy\" data-astro-cid-j7pv25f6=\"\"> 0.023",
+      "<dd data-astro-cid-zgdcha2e=\"\"> 0.000"
+    ],
+    "lcpRuns": [
+      3109,
+      2132,
+      2353
+    ]
+  },
+  {
+    "route": "/pricing",
+    "perf": 100,
+    "lcp": 1308,
+    "fcp": 1162,
+    "cls": 0,
+    "tbt": 0,
+    "kb": 218,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "lcpEl": "<p class=\"intro\" data-astro-cid-s5hxusys=\"\">",
+    "clsSrc": [
+      "<p data-astro-cid-ftwfccio=\"\"> 0.000"
+    ],
+    "lcpRuns": [
+      1461,
+      1306,
+      1308
+    ]
+  },
+  {
+    "route": "/gallery",
+    "perf": 95,
+    "lcp": 2892,
+    "fcp": 938,
+    "cls": 0,
+    "tbt": 0,
+    "kb": 622,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "lcpEl": "<img src=\"http://127.0.0.1:8791/images/v/mill17-exterior-riverfront-sunset-800.webp\" alt=\"",
+    "clsSrc": [
+      "<span class=\"sep\" data-astro-cid-ftwfccio=\"\"> 0.000"
+    ],
+    "lcpRuns": [
+      2734,
+      2892,
+      3488
+    ]
+  },
+  {
+    "route": "/our-space",
+    "perf": 97,
+    "lcp": 2447,
+    "fcp": 1570,
+    "cls": 0.027,
+    "tbt": 0,
+    "kb": 806,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "lcpEl": "<img src=\"http://127.0.0.1:8791/images/v/mill17-exterior-fountain-sign-800.webp\" alt=\"Rend",
+    "clsSrc": [
+      "<figure class=\"fig\" style=\"aspect-ratio:4/3\" data-astro-cid- 0.026",
+      "<p data-astro-cid-ftwfccio=\"\"> 0.000"
+    ],
+    "lcpRuns": [
+      2447,
+      2447,
+      2147
+    ]
+  },
+  {
+    "route": "/contact",
+    "perf": 100,
+    "lcp": 1388,
+    "fcp": 1246,
+    "cls": 0,
+    "tbt": 0,
+    "kb": 604,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "lcpEl": "<p class=\"intro\" data-astro-cid-s5hxusys=\"\">",
+    "clsSrc": [
+      "<p data-astro-cid-ftwfccio=\"\"> 0.000"
+    ],
+    "lcpRuns": [
+      1388,
+      1384,
+      1844
+    ]
+  },
+  {
+    "route": "/journal/wedding-venue-cost-kalamazoo",
+    "perf": 100,
+    "lcp": 1757,
+    "fcp": 947,
+    "cls": 0,
+    "tbt": 0,
+    "kb": 242,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "lcpEl": "<h1 data-astro-cid-uwv4mmhs=\"\">",
+    "clsSrc": [
+      "<p data-astro-cid-ftwfccio=\"\"> 0.000"
+    ],
+    "lcpRuns": [
+      1905,
+      1688,
+      1757
+    ]
+  }
+]

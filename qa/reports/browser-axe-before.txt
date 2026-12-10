@@ -1,0 +1,94 @@
+/ @390
+   serious color-contrast (6): .section-head > .eyebrow | .banner > div > .eyebrow | .faq-split > div:nth-child(1) > .eyebrow
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/ @1440
+   serious color-contrast (6): .section-head > .eyebrow | .banner > div > .eyebrow | .faq-split > div:nth-child(1) > .eyebrow
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/our-space @390
+   serious color-contrast (6): #riverside > .flip.split.wrap > .measure > .eyebrow | #token-and-tap > .flip.split.wrap > .measure > .eyebrow | .center > .eyebrow
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/our-space @1440
+   serious color-contrast (6): #riverside > .flip.split.wrap > .measure > .eyebrow | #token-and-tap > .flip.split.wrap > .measure > .eyebrow | .center > .eyebrow
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/pricing @390
+   serious color-contrast (4): #enhancements > .wrap > .center.section-head > .eyebrow | .cols > div:nth-child(2) > h2 | div:nth-child(3) > h2
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/pricing @1440
+   serious color-contrast (4): #enhancements > .wrap > .center.section-head > .eyebrow | .cols > div:nth-child(2) > h2 | div:nth-child(3) > h2
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/availability @390
+   critical aria-required-children (1): .cal
+   critical aria-required-parent (37): .dow[role="columnheader"]:nth-child(1) | .dow[role="columnheader"]:nth-child(2) | .dow[role="columnheader"]:nth-child(3)
+   serious color-contrast (15): .closed.day[role="gridcell"]:nth-child(23) | .closed.day[role="gridcell"]:nth-child(24) | .closed.day[role="gridcell"]:nth-child(25)
+   serious label-content-name-mismatch (13): button[data-d="2027-04-02T04:00:00.000Z"] | button[data-d="2027-04-03T04:00:00.000Z"] | button[data-d="2027-04-04T04:00:00.000Z"]
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/availability @1440
+   critical aria-required-children (1): .cal
+   critical aria-required-parent (37): .dow[role="columnheader"]:nth-child(1) | .dow[role="columnheader"]:nth-child(2) | .dow[role="columnheader"]:nth-child(3)
+   serious color-contrast (15): .closed.day[role="gridcell"]:nth-child(23) | .closed.day[role="gridcell"]:nth-child(24) | .closed.day[role="gridcell"]:nth-child(25)
+   serious label-content-name-mismatch (13): button[data-d="2027-04-02T04:00:00.000Z"] | button[data-d="2027-04-03T04:00:00.000Z"] | button[data-d="2027-04-04T04:00:00.000Z"]
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/gallery @390
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   serious label-content-name-mismatch (10): button[data-index="1"] | button[data-index="3"] | button[data-index="4"]
+   moderate region (2): .notice > p | .tour-bar
+/gallery @1440
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   serious label-content-name-mismatch (10): button[data-index="1"] | button[data-index="3"] | button[data-index="4"]
+   moderate region (1): .notice > p
+/faq @390
+   serious color-contrast (3): div:nth-child(2) > .eyebrow | div:nth-child(3) > .eyebrow | nav[aria-label="Footer"] > .eyebrow
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/faq @1440
+   serious color-contrast (3): div:nth-child(2) > .eyebrow | div:nth-child(3) > .eyebrow | nav[aria-label="Footer"] > .eyebrow
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/contact @390
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/contact @1440
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/visit @390
+   serious color-contrast (5): .split > div:nth-child(1) > .eyebrow | .split > div:nth-child(2) > .eyebrow | .cols > div:nth-child(2) > h2
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/visit @1440
+   serious color-contrast (5): .split > div:nth-child(1) > .eyebrow | .split > div:nth-child(2) > .eyebrow | .cols > div:nth-child(2) > h2
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/vendors @390
+   serious color-contrast (4): .linen > .wrap > .section-head > .eyebrow | div:nth-child(2) > h2 | div:nth-child(3) > h2
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/vendors @1440
+   serious color-contrast (4): .linen > .wrap > .section-head > .eyebrow | div:nth-child(2) > h2 | div:nth-child(3) > h2
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/events @390
+   serious color-contrast (3): div:nth-child(2) > .eyebrow | div:nth-child(3) > .eyebrow | nav[aria-label="Footer"] > .eyebrow
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/events @1440
+   serious color-contrast (3): div:nth-child(2) > .eyebrow | div:nth-child(3) > .eyebrow | nav[aria-label="Footer"] > .eyebrow
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/bridal-open-house @390
+   serious color-contrast (4): .narrow > .eyebrow | .cols > div:nth-child(2) > h2 | .cols > div:nth-child(3) > h2
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/bridal-open-house @1440
+   serious color-contrast (4): .narrow > .eyebrow | .cols > div:nth-child(2) > h2 | .cols > div:nth-child(3) > h2
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/journal @390
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/journal @1440
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/journal/wedding-venue-cost-kalamazoo @320
+   HORIZONTAL SCROLL table. r=359
+/journal/wedding-venue-cost-kalamazoo @390
+   serious color-contrast (3): div:nth-child(2) > .eyebrow | div:nth-child(3) > .eyebrow | nav[aria-label="Footer"] > .eyebrow
+   moderate region (2): p[data-astro-cid-ftwfccio=""] | .tour-bar
+/journal/wedding-venue-cost-kalamazoo @1440
+   serious color-contrast (3): div:nth-child(2) > .eyebrow | div:nth-child(3) > .eyebrow | nav[aria-label="Footer"] > .eyebrow
+   moderate region (1): p[data-astro-cid-ftwfccio=""]
+/this-page-does-not-exist @390
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   moderate region (2): .notice > p | .tour-bar
+/this-page-does-not-exist @1440
+   serious color-contrast (3): div:nth-child(2) > h2 | div:nth-child(3) > h2 | nav[aria-label="Footer"] > h2
+   moderate region (1): .notice > p

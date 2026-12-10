@@ -101,7 +101,7 @@ const img = { arcade: images.arcade, candles: images.candles, table: images.tabl
       <div class="grid g4">
         {enhancements.map(e => (
           <div class="enh">
-            <Figure image={img[e.image as keyof typeof img]} ratio="1/1" />
+            <Figure image={img[e.image as keyof typeof img]} ratio="1/1" sizes="(max-width: 860px) 50vw, 25vw" />
             <h3>{e.name}</h3>
             <p>{e.detail}</p>
             <p class="caption"><Fill text="Price: [fill in]" /></p>
@@ -144,7 +144,7 @@ const img = { arcade: images.arcade, candles: images.candles, table: images.tabl
             <div><dt>Venue rental</dt><dd data-venue></dd></div>
             <div><dt>Bar (incl. 20% service, 6% tax)</dt><dd data-bar></dd></div>
           </dl>
-          <p class="caption">Estimate only. Bar total reflects the {fmtUSD(barTerms.minimum)} minimum spend. Final pricing in your contract.</p>
+          <p class="caption">Estimate only. Bar total reflects the {fmtUSD(barTerms.minimum)} minimum spend. Final pricing in your contract. For a full budget with catering, see <a href="/journal/wedding-venue-cost-kalamazoo">what a wedding venue costs near Kalamazoo</a>.</p>
           <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Schedule a Tour</a>
         </div>
       </form>
@@ -206,9 +206,9 @@ const img = { arcade: images.arcade, candles: images.candles, table: images.tabl
   fieldset { border: 0; margin: 0; padding: 0; }
   .opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--rule); margin-bottom: 8px; cursor: pointer; }
   .opt:has(input:checked) { border-color: var(--charcoal); background: var(--linen); }
-  .opt input { accent-color: var(--charcoal); margin-top: 6px; }
+  .opt input { accent-color: var(--charcoal); margin-top: 3px; width: 20px; height: 20px; flex: none; }
   .opt small { display: block; font-size: 13px; color: var(--ink-soft); }
-  input[type='range'] { width: 100%; accent-color: var(--brass-deep); }
+  input[type='range'] { width: 100%; height: 32px; accent-color: var(--brass-deep); }
   select { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--rule); background: var(--ivory); border-radius: 2px; }
   .result { padding: var(--s4); }
   .total { font-family: var(--serif); font-size: 60px; line-height: 1; color: var(--brass); margin: 0 0 var(--s3); }

@@ -12,6 +12,8 @@ import TourBar from '../components/TourBar.astro';
 import Notice from '../components/Notice.astro';
 import { site } from '../data/site';
 import { venueSchema } from '../data/schema';
+import { srcset, type SiteImage } from '../data/images';
+import { isPOC, gtmId, productionHost } from '../data/env';
 
 interface Props {
   title: string;            // full <title>
@@ -20,12 +22,18 @@ interface Props {
   schema?: object[];        // extra JSON-LD blocks
   heroOverlay?: boolean;    // header sits over a full-bleed hero image
   noindex?: boolean;
+  preload?: SiteImage;      // above-the-fold LCP image to fetch early (home hero only)
 }
-const { title, description, image = '/og/mill17-og.jpg', schema = [], heroOverlay = false, noindex = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
-// Proof of concept: keep it out of search engines so it can't compete with the live site.
-// Set PUBLIC_POC=false at launch.
-const isPOC = import.meta.env.PUBLIC_POC !== 'false';
+const { title, description, image = '/og/mill17-og.jpg', schema = [], heroOverlay = false, noindex = false, preload } = Astro.props;
+// build.format 'file' makes Astro.url end in .html; Cloudflare serves (and redirects to) the clean URL.
+const cleanPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/';
+const canonical = new URL(cleanPath, site.url).href;
+// Proof of concept (isPOC): noindex keeps the preview out of search engines. Set PUBLIC_POC=false at launch.
+if (gtmId && !/^GTM-[A-Z0-9]{4,12}$/.test(gtmId)) throw new Error(`PUBLIC_GTM_ID looks wrong: ${gtmId}`);
+// Google Tag Manager loads only in production builds, only on the production hostname (so previews,
+// localhost and QA never reach reporting) unless GTM Preview / Tag Assistant adds ?gtm_debug.
+// Consent defaults: analytics allowed, advertising storage denied. This is a policy decision; see LAUNCH-READINESS.md.
+const gtm = gtmId && !isPOC ? `(function(w,d,id,host){if(location.hostname!==host&&!/[?&]gtm_debug=/.test(location.search))return;w.dataLayer=w.dataLayer||[];function g(){w.dataLayer.push(arguments)}g('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});w.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+id;d.head.appendChild(s)})(window,document,${JSON.stringify(gtmId)},${JSON.stringify(productionHost)});` : '';
 const blocks = [venueSchema(), ...schema];
 ---
 <!doctype html>
@@ -57,7 +65,9 @@ const blocks = [venueSchema(), ...schema];
   <meta name="twitter:image" content={new URL(image, site.url).href} />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-  <link rel="preload" as="image" href="/images/mill17-exterior-riverfront-sunset.jpg" fetchpriority="high" />
+  {preload && <link rel="preload" as="image" type="image/webp" imagesrcset={srcset(preload)} imagesizes="100vw" fetchpriority="high" />}
+  {gtm && <script is:inline set:html={gtm} />}
+  <script is:inline>try{if(localStorage.getItem("m17-notice")==="dismissed")document.documentElement.classList.add("notice-dismissed")}catch(e){}</script>
   {blocks.map(b => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
 </head>
 <body>
@@ -73,6 +83,8 @@ const blocks = [venueSchema(), ...schema];
 </html>
 
 <script>
+  import { initClickTracking } from '../scripts/track';
+  initClickTracking();
   // Expose the sticky header height (incl. announcement bar) so sub-navs can stick right under it.
   const top = document.querySelector('.top') as HTMLElement;
   new ResizeObserver(() => document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px')).observe(top);
@@ -81,4 +93,5 @@ const blocks = [venueSchema(), ...schema];
 <style>
   .top { position: sticky; top: 0; z-index: 50; }
   .top-overlay { position: fixed; left: 0; right: 0; }
+  @media (max-height: 520px) and (orientation: landscape) { .top { position: relative; } .top-overlay { position: absolute; } }
 </style>

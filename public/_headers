@@ -2,8 +2,22 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
 
+# The CSP above locks down framing, <base> and plugins only. Scripts, frames and images are
+# deliberately not restricted, so Google Tag Manager, Vimeo, Google Maps and HoneyBook keep working.
+
+# Keep every *.pages.dev address (the preview and per-commit URLs) out of search results, including
+# after launch, when the production build is also served there. Production is www.mill17events.com.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# One rule only: Cloudflare merges every matching rule, so overlapping Cache-Control rules would combine.
 /images/*
   Cache-Control: public, max-age=86400
 

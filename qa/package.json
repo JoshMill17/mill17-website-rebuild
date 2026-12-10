@@ -1,0 +1,19 @@
+{
+  "name": "mill17-qa",
+  "private": true,
+  "type": "module",
+  "description": "Launch QA tooling. Kept separate from the site so its dependencies never touch the production build.",
+  "scripts": {
+    "crawl": "node crawl.mjs",
+    "browser": "node browser.mjs",
+    "journey": "node journey.mjs",
+    "lighthouse": "node lh.mjs",
+    "analytics": "node analytics.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "lighthouse": "^12.0.0",
+    "playwright": "^1.49.0",
+    "puppeteer-core": "^23.11.1"
+  }
+}

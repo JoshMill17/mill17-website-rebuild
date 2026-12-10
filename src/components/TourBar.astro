@@ -1,10 +1,10 @@
 ---
 import { site } from '../data/site';
 ---
-<div class="tour-bar">
+<nav class="tour-bar" aria-label="Quick contact">
   <a href={`tel:${site.phoneE164}`} class="call" aria-label={`Call ${site.phone}`}>Call</a>
   <a href={site.tourUrl} rel="noopener" class="go" data-track="tour_click">Schedule a Tour</a>
-</div>
+</nav>
 <style>
   .tour-bar { display: none; }
   @media (max-width: 860px) {

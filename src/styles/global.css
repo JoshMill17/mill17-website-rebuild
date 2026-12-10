@@ -10,7 +10,7 @@
   --linen: #f1e1d0;      /* light section bands */
   --ivory: #fff8ef;      /* page background */
   --brass: #c9a15a;      /* accents on dark only (5.4:1 on charcoal) */
-  --brass-deep: #8a6526; /* small labels on light (5.0:1 on ivory) */
+  --brass-deep: #7d5a20; /* small labels on light (5.9:1 on ivory, 4.9:1 on linen) */
   --ink: #2b2926;        /* body text (14:1 on ivory) */
   --ink-soft: #4a4540;
   --rule: #d9cbb8;
@@ -55,6 +55,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .dark .intro { color: var(--linen); }
 .eyebrow { display: block; font-family: var(--sans); font-weight: 500; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass-deep); margin-bottom: var(--s2); }
 .dark .eyebrow { color: var(--brass); }
+.loam .eyebrow { color: #d4b06c; } /* brass lifted for 4.6:1 on loam */
 .caption, small { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .dark .caption { color: var(--willow); }
 
@@ -135,4 +136,10 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 @media (max-width: 640px) {
   .table th, .table td { padding: 10px 6px; }
   .table td.num { font-size: 20px; }
+}
+/* Narrowest phones (320px): keep 4-column rate tables inside the screen */
+@media (max-width: 380px) {
+  .table th { letter-spacing: .08em; font-size: 11px; padding: 8px 4px; }
+  .table td { padding: 10px 4px; }
+  .table td.num { font-size: 18px; }
 }

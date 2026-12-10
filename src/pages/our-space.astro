@@ -16,7 +16,8 @@ const rooms = [
   { id: 'riverside', eyebrow: 'Ceremony', title: 'Riverside Ceremony', image: images.ceremony, second: images.indoorCeremony,
     body: ['Exchange vows on the bank of the Kalamazoo River, steps from the reception. The riverside ceremony site is included with every rental at no additional site fee.',
       'Prefer to stay indoors? The Grand Hall can host the ceremony too. Rain plan: [fill in].'],
-    facts: ['No additional site fee', 'Riverfront setting', 'Indoor option'] },
+    facts: ['No additional site fee', 'Riverfront setting', 'Indoor option'],
+    more: { href: '/journal/riverside-ceremony-plainwell', text: 'Planning a riverside ceremony' } },
   { id: 'suites', eyebrow: 'Getting ready', title: 'Two Private Suites', image: images.suite, second: images.candles,
     body: ['Two bright getting-ready suites, one for each side of the wedding party, with vanity mirrors, seating and natural light. They are yours from 9 AM.',
       'Add continental breakfast and mimosas so everyone is fed and relaxed before photos.'],
@@ -44,13 +45,14 @@ const rooms = [
       <div class:list={['wrap split', { flip: i % 2 === 1 }]}>
         <div class="imgs">
           <Figure image={r.image} ratio="5/4" />
-          <Figure image={r.second} ratio="1/1" class="inset" />
+          <Figure image={r.second} ratio="1/1" class="inset" sizes="(max-width: 860px) 50vw, 25vw" />
         </div>
         <div class="measure">
           <p class="eyebrow">{r.eyebrow}</p>
           <h2>{r.title}</h2>
           {r.body.map(p => <Fill as="p" text={p} class="body" />)}
           <ul class="chips">{r.facts.map(f => <li><Fill text={f} /></li>)}</ul>
+          {r.more && <p style="margin-top:24px"><a class="link" href={r.more.href}>{r.more.text} →</a></p>}
         </div>
       </div>
     </section>

@@ -41,8 +41,10 @@ const gallerySchema = {
       </div>
       <div class="masonry" data-gallery>
         {items.map((x, n) => (
-          <button type="button" class:list={['tile', x.size]} data-cat={x.cat} data-index={n} aria-label={`Open image: ${x.i.alt}`}>
-            <Figure image={x.i} ratio={x.size === 'wide' ? '2/1' : x.size === 'tall' ? '1/2.05' : '1/1'} />
+          <button type="button" class:list={['tile', x.size]} data-cat={x.cat} data-index={n}>
+            <span class="sr-only">Open larger view:</span>
+            <Figure image={x.i} ratio={x.size === 'wide' ? '2/1' : x.size === 'tall' ? '1/2.05' : '1/1'}
+              eager={n < 4} sizes={x.size === 'wide' ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 50vw, 25vw'} />
           </button>
         ))}
       </div>
@@ -50,7 +52,7 @@ const gallerySchema = {
   </section>
 
   <dialog class="lightbox" data-lightbox aria-label="Image viewer">
-    <button class="close" data-close aria-label="Close">×</button>
+    <button type="button" class="close" data-close aria-label="Close">×</button>
     <button class="nav prev" data-step="-1" aria-label="Previous image">←</button>
     <figure><img data-lb-img alt="" /><figcaption data-lb-cap></figcaption></figure>
     <button class="nav next" data-step="1" aria-label="Next image">→</button>

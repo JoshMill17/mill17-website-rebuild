@@ -1,0 +1,20 @@
+chromium @320 menu opens / closes on Escape               true / true
+chromium @320 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+chromium @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+chromium @390 menu opens / closes on Escape               true / true
+chromium @390 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+chromium @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+chromium gallery lightbox open / focus inside / Esc returns focus true / true / true
+chromium contact empty submit                             {"thanks":false,"invalid":["name","email"],"described":["name->e-name","email->e-email"]}
+chromium contact valid submit (no endpoint)               {"thanks":false,"url":"http://127.0.0.1:8791/contact"}
+chromium availability: date buttons / pick shows CTA      13 / true
+webkit   @320 menu opens / closes on Escape               true / true
+webkit   @320 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+webkit   @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+webkit   @390 menu opens / closes on Escape               true / true
+webkit   @390 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+webkit   @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+webkit   gallery lightbox open / focus inside / Esc returns focus true / true / true
+webkit   contact empty submit                             {"thanks":false,"invalid":["name","email"],"described":["name->e-name","email->e-email"]}
+webkit   contact valid submit (no endpoint)               {"thanks":false,"url":"http://127.0.0.1:8791/contact"}
+webkit   availability: date buttons / pick shows CTA      13 / true

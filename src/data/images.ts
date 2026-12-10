@@ -24,6 +24,13 @@ export const images = {
   fountain: img('mill17-exterior-fountain-sign.jpg', 'Rendering of the Mill 17 sign on the brick exterior with a lit fountain at dusk', 'rendering', 1000, 1000),
 } satisfies Record<string, SiteImage>;
 
+// Responsive WebP variants made by scripts/images.mjs (keep these rules in step with it).
+const WIDTHS = [480, 800, 1200];
+export const variantWidths = (i: SiteImage) =>
+  [...WIDTHS.filter(w => w < i.w), ...(i.w - WIDTHS.at(-1)! > 150 || i.w < WIDTHS.at(-1)! ? [i.w] : [])];
+export const srcset = (i: SiteImage) =>
+  variantWidths(i).map(w => `${i.src.replace(/^\/images\/(.+)\.jpe?g$/, '/images/v/$1')}-${w}.webp ${w}w`).join(', ');
+
 export const kindLabel: Record<ImageKind, string | null> = {
   rendering: "Artist's rendering",
   enhanced: 'Digitally enhanced photo',

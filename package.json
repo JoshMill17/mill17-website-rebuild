@@ -9,7 +9,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "og": "node scripts/og-image.mjs",
-    "check:redirects": "node scripts/check-redirects.mjs"
+    "images": "node scripts/images.mjs",
+    "check:redirects": "node scripts/check-redirects.mjs",
+    "check:launch": "node scripts/check-launch.mjs",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

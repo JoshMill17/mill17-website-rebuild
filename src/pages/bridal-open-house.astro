@@ -4,6 +4,8 @@ import Figure from '../components/Figure.astro';
 import { site, openHouse } from '../data/site';
 import { images } from '../data/images';
 import { breadcrumbSchema, openHouseSchema } from '../data/schema';
+import { isPOC, rsvpUrl } from '../data/env';
+const rsvpHref = rsvpUrl || `mailto:${site.email}?subject=Bridal%20Open%20House%20RSVP`;
 const past = new Date() >= openHouse.endsAt;
 ---
 <Base
@@ -46,8 +48,8 @@ const past = new Date() >= openHouse.endsAt;
         <p class="eyebrow">RSVP required · Engaged couples only</p>
         <h2>Save your spot</h2>
         <p class="intro" style="margin:24px auto 0;max-width:560px">Please RSVP so we can plan food for everyone. Questions? Call <a href={`tel:${site.phoneE164}`}>{site.phone}</a>.</p>
-        <div class="actions"><a class="btn btn-primary" href={`mailto:${site.email}?subject=Bridal%20Open%20House%20RSVP`}>RSVP by email</a></div>
-        <p class="caption" style="margin-top:16px">At launch, this button points to the live RSVP form.</p>
+        <div class="actions"><a class="btn btn-primary" href={rsvpHref} data-track="rsvp_click" {...(rsvpUrl ? { rel: "noopener" } : {})}>{rsvpUrl ? "RSVP now" : "RSVP by email"}</a></div>
+        {isPOC && <p class="caption" style="margin-top:16px">At launch, this button points to the live RSVP form (set PUBLIC_RSVP_URL).</p>}
       </div>
     </section>
   )}

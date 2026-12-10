@@ -3,6 +3,10 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { site, venuePricing, fmtUSD } from '../data/site';
 import { breadcrumbSchema } from '../data/schema';
+import { isPOC } from '../data/env';
+// Until the calendar is connected to real bookings, only the preview shows sample open/booked dates.
+// Production shows every Friday, Saturday and Sunday with its rate and asks visitors to confirm on a tour.
+const sample = isPOC;
 ---
 <Base
   title="Wedding Date Availability 2027–2028 | Mill 17, Plainwell MI"
@@ -10,27 +14,43 @@ import { breadcrumbSchema } from '../data/schema';
   schema={[breadcrumbSchema([{ name: 'Availability', path: '/availability' }])]}
 >
   <PageHero eyebrow="Availability" title="Find your date"
-    intro="Browse open dates for 2027 and 2028. Pick a date to see its rate, then schedule a tour to hold it." />
+    intro={sample
+      ? 'Browse open dates for 2027 and 2028. Pick a date to see its rate, then schedule a tour to hold it.'
+      : 'Mill 17 hosts one wedding a day, Friday through Sunday, in 2027 and 2028. Pick a date to see its rate, then schedule a tour: we confirm availability and can hold your date.'} />
 
   <section class="section">
     <div class="wrap">
-      <div class="demo-note"><strong>Sample calendar.</strong> Dates shown are placeholders. At launch this connects to the live booking calendar (HoneyBook).</div>
-      <div class="cal-wrap" data-cal>
+      {sample && <div class="demo-note"><strong>Sample calendar.</strong> Dates shown are placeholders. At launch this connects to the live booking calendar (HoneyBook).</div>}
+      <div class="cal-wrap" data-cal data-sample={sample ? 'true' : 'false'}>
         <div class="cal-head">
           <button type="button" data-prev aria-label="Previous month">←</button>
           <h2 class="h3" data-title aria-live="polite"></h2>
           <button type="button" data-next aria-label="Next month">→</button>
         </div>
-        <div class="legend"><span><i class="open"></i>Open</span><span><i class="limited"></i>Limited</span><span><i class="booked"></i>Booked</span></div>
-        <div class="cal" role="grid" data-grid></div>
-        <div class="picked dark" data-picked hidden>
+        {sample
+          ? <div class="legend"><span><i class="open"></i>Open</span><span><i class="limited"></i>Limited</span><span><i class="booked"></i>Booked</span></div>
+          : <p class="legend">Rates shown for Fridays, Saturdays and Sundays. Popular dates go quickly, so a tour is the way to confirm yours.</p>}
+        <div class="dows" aria-hidden="true">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div class="dow">{d}</div>)}</div>
+        <div class="cal" data-grid></div>
+        <noscript><p>The interactive calendar needs JavaScript. Rates for every date are in the table below.</p></noscript>
+        <div class="picked dark" data-picked hidden aria-live="polite">
           <div>
             <p class="eyebrow" data-pick-label></p>
             <p class="pick-date" data-pick-date></p>
             <p data-pick-rate></p>
           </div>
-          <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Tour &amp; hold this date</a>
+          <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">{sample ? <>Tour &amp; hold this date</> : <>Tour &amp; check this date</>}</a>
         </div>
+      </div>
+      <div class="rates measure">
+        <h2 class="h3">2027–2028 venue rental by day</h2>
+        <table class="table">
+          <thead><tr><th scope="col">Season</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+          <tbody>{venuePricing.seasons.map(se => (
+            <tr><th scope="row">{se.name}<br /><span class="caption">{se.months}</span></th><td class="num">{fmtUSD(se.friday)}</td><td class="num">{fmtUSD(se.saturday)}</td><td class="num">{fmtUSD(se.sunday)}</td></tr>))}
+          </tbody>
+        </table>
+        <p class="caption">Catering and bar are priced separately. <a href="/pricing">See full pricing</a>.</p>
       </div>
       <p class="caption center" style="margin-top:24px">Questions about a date? Call <a href={`tel:${site.phoneE164}`}>{site.phone}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
     </div>
@@ -39,15 +59,18 @@ import { breadcrumbSchema } from '../data/schema';
 
 <script define:vars={{ seasons: venuePricing.seasons }}>
   const root = document.querySelector('[data-cal]');
+  const sample = root.dataset.sample === 'true';
   const grid = root.querySelector('[data-grid]');
   const title = root.querySelector('[data-title]');
   const picked = root.querySelector('[data-picked]');
   const usd = n => '$' + n.toLocaleString('en-US');
+  const usdShort = n => '$' + (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
   const first = new Date(2027, 0, 1), last = new Date(2028, 11, 1);
   let cur = new Date(2027, 3, 1);
   // Deterministic placeholder data so the demo looks realistic.
   const status = d => {
     const dow = d.getDay(); if (![0, 5, 6].includes(dow)) return 'closed';
+    if (!sample) return 'open';
     const h = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 2654435761 % 100;
     const prime = d.getMonth() >= 3;
     if (dow === 6 && prime && d.getFullYear() === 2027) return h < 70 ? 'booked' : 'open';
@@ -58,15 +81,15 @@ import { breadcrumbSchema } from '../data/schema';
     title.textContent = cur.toLocaleString('en-US', { month: 'long', year: 'numeric' });
     root.querySelector('[data-prev]').disabled = cur <= first;
     root.querySelector('[data-next]').disabled = cur >= last;
-    grid.innerHTML = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dow" role="columnheader">${d}</div>`).join('');
+    grid.innerHTML = '';
     const start = cur.getDay(), days = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
     for (let i = 0; i < start; i++) grid.insertAdjacentHTML('beforeend', '<div></div>');
     for (let n = 1; n <= days; n++) {
       const d = new Date(cur.getFullYear(), cur.getMonth(), n), s = status(d);
       const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
       grid.insertAdjacentHTML('beforeend', s === 'closed'
-        ? `<div class="day closed" role="gridcell">${n}</div>`
-        : `<button type="button" role="gridcell" class="day ${s}" data-d="${d.toISOString()}" ${s === 'booked' ? 'disabled' : ''} aria-label="${label}, ${s}">${n}<small>${s === 'booked' ? 'Booked' : usd(rate(d))}</small></button>`);
+        ? `<div class="day closed" aria-hidden="true">${n}</div>`
+        : `<button type="button" class="day ${s}" data-d="${d.toISOString()}" ${s === 'booked' ? 'disabled' : ''}><span class="sr-only">${label}${sample ? ', ' + s : ''}${s === 'booked' ? '' : ', venue rental ' + usd(rate(d))}: </span>${n}<small>${s === 'booked' ? 'Booked' : `<span class="full">${usd(rate(d))}</span><span class="short">${usdShort(rate(d))}</span>`}</small></button>`);
     }
   }
   grid.addEventListener('click', e => {
@@ -74,7 +97,7 @@ import { breadcrumbSchema } from '../data/schema';
     grid.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
     const d = new Date(b.dataset.d);
     picked.hidden = false;
-    picked.querySelector('[data-pick-label]').textContent = b.classList.contains('limited') ? 'Limited availability' : 'Open date';
+    picked.querySelector('[data-pick-label]').textContent = !sample ? 'Your date' : b.classList.contains('limited') ? 'Limited availability' : 'Open date';
     picked.querySelector('[data-pick-date]').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     picked.querySelector('[data-pick-rate]').textContent = `Venue rental: ${usd(rate(d))} · ${d.getMonth() >= 3 ? 'Prime season' : 'Off season'}`;
   });
@@ -92,20 +115,23 @@ import { breadcrumbSchema } from '../data/schema';
   .legend { display: flex; gap: var(--s3); font-size: 14px; margin-bottom: var(--s3); flex-wrap: wrap; }
   .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--willow); }
   .legend .open { background: var(--ivory); } .legend .limited { background: var(--linen); border-color: var(--brass); } .legend .booked { background: #e4ddd2; }
-  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  .cal :global(.dow) { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; text-align: center; color: var(--brass-deep); padding: 8px 0; font-weight: 500; }
+  .cal, .dows { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .dow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; text-align: center; color: var(--brass-deep); padding: 8px 0; font-weight: 500; }
   .cal :global(.day) { min-width: 0; overflow: hidden; aspect-ratio: 1 / .9; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 8px 10px; font: inherit; font-size: 15px; text-align: left; border: 1px solid var(--rule); background: var(--ivory); color: var(--ink); }
   .cal :global(.day small) { font-size: 12px; color: var(--ink-soft); }
+  .cal :global(.short) { display: none; }
   .cal :global(button.day) { cursor: pointer; border-color: var(--willow); }
   .cal :global(button.day:hover) { border-color: var(--charcoal); }
-  .cal :global(.day.closed) { color: #b9b0a3; border-color: transparent; }
+  .cal :global(.day.closed) { color: #6f685d; border-color: transparent; background: transparent; }
   .cal :global(.day.limited) { background: var(--linen); border-color: var(--brass); }
   .cal :global(.day.booked) { background: #ece5da; color: #8f877b; cursor: not-allowed; border-color: transparent; text-decoration: line-through; }
   .cal :global(.day.booked small) { text-decoration: none; color: #8f877b; }
   .cal :global(.day.sel) { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
   .cal :global(.day.sel small) { color: var(--brass); }
-  @media (max-width: 640px) { .cal { gap: 3px; } .cal :global(.day) { padding: 4px 5px; font-size: 13px; } .cal :global(.day small) { font-size: 9px; letter-spacing: -.02em; } .cal :global(.dow) { font-size: 10px; letter-spacing: .04em; } }
+  @media (max-width: 640px) { .cal { gap: 3px; } .cal :global(.day) { padding: 4px 5px; font-size: 13px; } .cal :global(.day small) { font-size: 11px; letter-spacing: 0; } .cal :global(.full) { display: none; } .cal :global(.short) { display: inline; } .dow { font-size: 10px; letter-spacing: .04em; } .dows { gap: 3px; } }
   .picked { margin-top: var(--s3); padding: var(--s4); display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
   .picked p { margin: 0; }
+  .rates { margin: var(--s8) auto 0; }
+  .rates h2 { margin-bottom: var(--s2); }
   .pick-date { font-family: var(--serif); font-size: 32px; color: var(--ivory); line-height: 1.2; }
 </style>

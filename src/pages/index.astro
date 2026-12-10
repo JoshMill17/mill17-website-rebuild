@@ -21,11 +21,12 @@ const openHouseActive = new Date() < openHouse.endsAt;
   title="Mill 17 | Historic Riverfront Wedding Venue in Plainwell, MI"
   description="Restored 1887 paper mill on the Kalamazoo River near Kalamazoo. Up to 320 guests, riverside ceremonies, venue rental from $8,000. Now booking 2027–2028."
   heroOverlay
+  preload={images.exterior}
   schema={[faqSchema(faqPreview)]}
 >
   <!-- 1. Hero -->
   <section class="hero on-image">
-    <Figure image={images.exterior} eager position="center 60%" class="hero-img" />
+    <Figure image={images.exterior} eager position="center 60%" class="hero-img" sizes="100vw" />
     <div class="wrap hero-copy">
       <p class="eyebrow">Now booking {site.bookingYears} weddings</p>
       <h1>A historic riverfront mill, made for your wedding.</h1>
@@ -46,7 +47,7 @@ const openHouseActive = new Date() < openHouse.endsAt;
     <div class="wrap split">
       <div class="story-imgs">
         <Figure image={images.hallChandeliers} ratio="4/5" class="a" position="35% center" />
-        <Figure image={images.candles} ratio="1/1" class="b" />
+        <Figure image={images.candles} ratio="1/1" class="b" sizes="(max-width: 860px) 50vw, 25vw" />
       </div>
       <div class="measure">
         <p class="eyebrow">Our story</p>
@@ -71,7 +72,7 @@ const openHouseActive = new Date() < openHouse.endsAt;
       <div class="grid g4 spaces">
         {spaces.map(s => (
           <a class="space" href={s.href}>
-            <Figure image={s.image} ratio="4/5" position={s.position} />
+            <Figure image={s.image} ratio="4/5" position={s.position} sizes="(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 25vw" />
             <h3>{s.name}</h3>
             <p>{s.text}</p>
             <span class="link">Learn more</span>
@@ -154,7 +155,7 @@ const openHouseActive = new Date() < openHouse.endsAt;
       </div>
       <div class="insta">
         {[images.fountain, images.indoorCeremony, images.hallEmpty, images.pizza, images.suite, images.candles].map(i =>
-          <a href={site.social.instagram} rel="noopener"><Figure image={i} ratio="1/1" label={false} /></a>)}
+          <a href={site.social.instagram} rel="noopener"><Figure image={i} ratio="1/1" label={false} sizes="(max-width: 860px) 33vw, 16vw" /></a>)}
       </div>
     </div>
   </section>
@@ -190,8 +191,8 @@ const openHouseActive = new Date() < openHouse.endsAt;
   .hero .eyebrow::before { content: ''; width: 48px; height: 1.5px; background: var(--brass); flex: none; }
   .hero .link { font-size: 14px; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
   @media (max-width: 640px) { .hero .eyebrow { font-size: 13px; letter-spacing: .2em; } .hero .eyebrow::before { display: none; } }
-  .scroll-cue { position: absolute; left: 50%; bottom: 24px; z-index: 1; width: 1px; height: 48px; overflow: hidden; }
-  .scroll-cue span { display: block; width: 1px; height: 100%; background: var(--brass); animation: cue 2.4s ease-in-out infinite; }
+  .scroll-cue { position: absolute; left: 50%; bottom: 24px; z-index: 1; width: 44px; height: 48px; margin-left: -22px; overflow: hidden; }
+  .scroll-cue span { display: block; margin: 0 auto; width: 1px; height: 100%; background: var(--brass); animation: cue 2.4s ease-in-out infinite; }
   @keyframes cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
   @media (max-width: 860px) { .scroll-cue { display: none; } .hero { min-height: 88svh; } .hero :global(.chip) { top: auto; bottom: 12px; } }
 
