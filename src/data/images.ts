@@ -10,7 +10,7 @@ const img = (file: string, alt: string, kind: ImageKind, w: number, h: number): 
   ({ src: `/images/${file}`, alt, kind, w, h });
 
 export const images = {
-  exterior: img('mill17-exterior-riverfront-sunset.jpg', "Mill 17's brick mill building and footbridge over the Kalamazoo River at sunset in Plainwell, Michigan", 'enhanced', 1400, 1049),
+  exterior: img('mill17-exterior-riverfront-sunset.jpg', "Mill 17's brick mill building and footbridge over the Kalamazoo River at sunset in Plainwell, Michigan", 'photo', 1400, 1049),
   ceremony: img('mill17-riverside-ceremony.jpg', 'Riverside wedding ceremony with white chairs and a floral arch on the bank of the Kalamazoo River', 'photo', 1400, 492),
   hallChandeliers: img('mill17-grand-hall-chandeliers.jpg', 'Rendering of the empty Mill 17 Grand Hall with timber columns, brick walls and crystal chandeliers', 'rendering', 1223, 688),
   hallReception: img('mill17-grand-hall-reception.jpg', 'Rendering of the Grand Hall set for a wedding reception with round tables and cross-back chairs', 'rendering', 1400, 788),
