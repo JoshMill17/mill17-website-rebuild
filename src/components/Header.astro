@@ -83,8 +83,19 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
   const header = document.querySelector('[data-header]') as HTMLElement;
   const btn = header.querySelector('[data-menu]') as HTMLButtonElement;
   const panel = header.querySelector('#mobile-nav') as HTMLElement;
-  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
-  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+  // Compact the header on scroll, with hysteresis. Shrinking the header moves the page up by ~32px
+  // (and the browser's scroll anchoring adjusts scrollY to match), so a single threshold makes it
+  // flip between sizes in a loop. Separate shrink/grow points, further apart than that shift, keep it stable.
+  const SHRINK_AT = 80, GROW_AT = 8;
+  let compact = false, ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const next = compact ? y > GROW_AT : y > SHRINK_AT;
+    if (next !== compact) { compact = next; header.classList.toggle('scrolled', compact); }
+  };
+  update();
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   btn.addEventListener('click', () => {
     const open = btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(open));
