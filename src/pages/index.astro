@@ -189,6 +189,7 @@ const openHouseActive = new Date() < openHouse.endsAt;
   .hero .eyebrow { display: flex; align-items: center; gap: 16px; color: var(--linen); font-size: 15px; letter-spacing: .24em; text-shadow: 0 1px 2px rgba(0,0,0,.5); margin-bottom: var(--s3); }
   .hero .eyebrow::before { content: ''; width: 48px; height: 1.5px; background: var(--brass); flex: none; }
   .hero .link { font-size: 14px; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  @media (max-width: 640px) { .hero .eyebrow { font-size: 13px; letter-spacing: .2em; } .hero .eyebrow::before { display: none; } }
   .scroll-cue { position: absolute; left: 50%; bottom: 24px; z-index: 1; width: 1px; height: 48px; overflow: hidden; }
   .scroll-cue span { display: block; width: 1px; height: 100%; background: var(--brass); animation: cue 2.4s ease-in-out infinite; }
   @keyframes cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
