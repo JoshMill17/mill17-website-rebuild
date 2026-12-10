@@ -39,10 +39,10 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
 <style>
   .site-header { background: var(--ivory); border-bottom: 1px solid transparent; transition: background .3s, border-color .3s, box-shadow .3s; }
   .site-header.scrolled { border-color: var(--rule); box-shadow: 0 2px 16px rgba(47,50,42,.06); }
-  .bar { display: flex; align-items: center; gap: var(--s4); height: 88px; transition: height .3s; }
-  .scrolled .bar { height: 72px; }
-  .brand img { height: 64px; width: auto; transition: height .3s; }
-  .scrolled .brand img { height: 52px; }
+  .bar { display: flex; align-items: center; gap: var(--s4); height: 112px; transition: height .3s; }
+  .scrolled .bar { height: 80px; }
+  .brand img { height: 88px; width: auto; transition: height .3s; }
+  .scrolled .brand img { height: 62px; }
   .logo-light { display: none; }
   nav { margin-left: auto; }
   .links { display: flex; gap: clamp(16px, 2.2vw, 32px); list-style: none; margin: 0; padding: 0; }
@@ -74,8 +74,8 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
   @media (max-width: 1080px) {
     nav:not(.mobile-nav), .tour { display: none; }
     .menu-btn { display: block; }
-    .bar { height: 68px; } .brand img { height: 48px; }
-    .scrolled .bar { height: 60px; } .scrolled .brand img { height: 42px; }
+    .bar { height: 80px; } .brand img { height: 62px; }
+    .scrolled .bar { height: 66px; } .scrolled .brand img { height: 50px; }
   }
 </style>
 
