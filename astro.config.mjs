@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 // At launch: set PUBLIC_POC=false and every URL switches to the production domain.
 // SITE_URL overrides both.
 const isPOC = process.env.PUBLIC_POC !== 'false';
-const site = process.env.SITE_URL || (isPOC ? 'https://mill17-website-rebuild.pages.dev' : 'https://www.mill17events.com');
+const site = process.env.SITE_URL || (isPOC ? 'https://mill17-website-rebuild-emh.pages.dev' : 'https://www.mill17events.com');
 
 export default defineConfig({
   site,

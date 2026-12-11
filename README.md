@@ -93,6 +93,6 @@ Deployed on **Cloudflare Pages**, connected to this GitHub repo: every push to `
 | Output directory | `dist` |
 | Node version | 20 (from `.node-version`) |
 
-While `PUBLIC_POC` is unset, every absolute URL (canonical, link-preview image, structured data, sitemap) uses `https://mill17-website-rebuild.pages.dev` and pages carry `noindex`. At launch set `PUBLIC_POC=false` in the Pages project and all URLs switch to www.mill17events.com. `SITE_URL` overrides both.
+While `PUBLIC_POC` is unset, every absolute URL (canonical, link-preview image, structured data, sitemap) uses `https://mill17-website-rebuild-emh.pages.dev` and pages carry `noindex`. At launch set `PUBLIC_POC=false` in the Pages project and all URLs switch to www.mill17events.com. `SITE_URL` overrides both.
 
 If the venue stays on Wix, use this site as the exact design and content spec.

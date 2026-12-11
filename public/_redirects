@@ -32,4 +32,4 @@
 
 # 4) AT LAUNCH ONLY: once www.mill17events.com points here, uncomment so the preview
 #    address forwards to the real domain (keeps one canonical home for search engines).
-# https://mill17-website-rebuild.pages.dev/*  https://www.mill17events.com/:splat  301
+# https://mill17-website-rebuild-emh.pages.dev/*  https://www.mill17events.com/:splat  301

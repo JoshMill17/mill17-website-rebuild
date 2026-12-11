@@ -7,7 +7,7 @@
 // Exit code 1 if anything is wrong, so it can run in CI.
 import { readFileSync } from 'node:fs';
 
-const base = (process.argv[2] || 'https://mill17-website-rebuild.pages.dev').replace(/\/$/, '');
+const base = (process.argv[2] || 'https://mill17-website-rebuild-emh.pages.dev').replace(/\/$/, '');
 
 // Every URL found on the live Wix site (sitemap + link crawl + probes, Dec 10, 2026).
 const legacyUrls = ['/', '/home', '/pricing', '/availability', '/contact', '/bridal-open-house',

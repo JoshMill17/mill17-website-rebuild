@@ -178,7 +178,7 @@ The business goal is couples booking a tour or sending an inquiry. Events are pu
 **Cutover**
 
 4. **Add the custom domains.** In Pages → Custom domains, add `www.mill17events.com` and `mill17events.com`. Then add a Redirect Rule (Cloudflare zone): apex → `https://www.mill17events.com/$1`, 301. Expect both to show **Active** with SSL issued.
-5. **Turn on the preview redirect.** Uncomment the last line of `public/_redirects` (pages.dev → www), commit and deploy. Expect `https://mill17-website-rebuild.pages.dev/pricing` to 301 to `https://www.mill17events.com/pricing`.
+5. **Turn on the preview redirect.** Uncomment the last line of `public/_redirects` (pages.dev → www), commit and deploy. Expect `https://mill17-website-rebuild-emh.pages.dev/pricing` to 301 to `https://www.mill17events.com/pricing`.
 
 **Verify production** (roll back if any of steps 6–9 fails and can't be fixed within the hour)
 
