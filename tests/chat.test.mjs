@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { onRequestPost, cleanMessages, faqAnswer, sseToText, systemPrompt, rateLimited, DEFAULT_MODEL } from '../functions/api/chat.js';
+import { onRequestPost, cleanMessages, faqAnswer, sseToText, systemPrompt, rateLimited, modelOptions, DEFAULT_MODEL } from '../functions/api/chat.js';
 
 const dist = new URL('../dist/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 const kFile = join(dist, 'chat-knowledge.json');
@@ -130,6 +130,14 @@ test('api: CHAT_MODEL picks a different Workers AI model', async () => {
   });
   await res.text();
   assert.equal(model, '@cf/google/gemma-4-26b-a4b-it');
+});
+
+test('api: Gemma 4 runs with thinking off (it returned empty replies otherwise); other models get no extra options', async () => {
+  assert.deepEqual(modelOptions('@cf/google/gemma-4-26b-a4b-it'), { chat_template_kwargs: { enable_thinking: false } });
+  assert.deepEqual(modelOptions('@cf/meta/llama-3.1-8b-instruct-fp8-fast'), {});
+  let input;
+  await (await ask('hi', { ai: { run: async (m, i) => { input = i; return sse('data: {"response":"ok"}\n\n'); } } })).text();
+  assert.deepEqual(input.chat_template_kwargs, modelOptions(DEFAULT_MODEL).chat_template_kwargs);
 });
 
 test('sse: reads Workers AI events split across chunks, in either response format', async () => {

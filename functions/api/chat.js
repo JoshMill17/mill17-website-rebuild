@@ -130,6 +130,12 @@ function fallback(question, k) {
   return { source: 'none', body: `I don't have a ready answer for that one. Our team can help: call ${k.contact.phone}, or send an inquiry on /contact.` };
 }
 
+/** Per-model extras. Gemma 4 "thinks" by default and spends the token budget reasoning privately, which
+ *  came back as empty or cut-off replies, so thinking is switched off. Other models reject unknown options. */
+export function modelOptions(model) {
+  return /gemma-4/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
+}
+
 /** Turns Workers AI's server-sent events into a plain-text stream of the reply. */
 export function sseToText(stream) {
   const decoder = new TextDecoder();
@@ -173,11 +179,13 @@ export async function onRequestPost({ request, env }) {
 
   if (env.AI && env.CHAT_AI !== 'off') {
     try {
-      const stream = await env.AI.run(env.CHAT_MODEL || DEFAULT_MODEL, {
+      const model = env.CHAT_MODEL || DEFAULT_MODEL;
+      const stream = await env.AI.run(model, {
         messages: [{ role: 'system', content: systemPrompt(k) }, ...msgs],
         max_tokens: 400,
         temperature: 0.2,
         stream: true,
+        ...modelOptions(model),
       });
       return new Response(sseToText(stream), {
         headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Chat-Source': 'ai' },
