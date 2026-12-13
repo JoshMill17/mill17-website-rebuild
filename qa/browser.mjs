@@ -14,7 +14,9 @@ for (const r of routes) for (const [w, h] of views) {
   const p = await b.newPage(); const key = `${r} @${w}`; const rec = out[key] = { console: [], failed: [] };
   // The open house invitation is a modal shown only when the home page is the first page of a visit;
   // mark the visit as started so it doesn't cover what we're checking. The cookie banner stays, so axe audits it.
-  await p.evaluateOnNewDocument(() => { try { sessionStorage.setItem('m17-visit', '1'); } catch {} });
+  // Clear any consent choice so the banner shows on every page and axe audits it. (The banner
+  // accepts on its own after 20 s undecided, which would otherwise hide it for every later page.)
+  await p.evaluateOnNewDocument(() => { try { sessionStorage.setItem('m17-visit', '1'); localStorage.removeItem('m17-consent'); } catch {} });
   await p.setViewport({ width: w, height: h, isMobile: w < 768, hasTouch: w < 1024, deviceScaleFactor: w < 768 ? 2 : 1 });
   p.on('console', m => { if (['error', 'warning'].includes(m.type())) rec.console.push(m.type() + ': ' + m.text().slice(0, 160)); });
   p.on('pageerror', e => rec.console.push('pageerror: ' + e.message.slice(0, 160)));

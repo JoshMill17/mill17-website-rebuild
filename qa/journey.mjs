@@ -34,6 +34,7 @@ for (const [eng, type] of [['chromium', chromium], ['webkit', webkit]]) {
     const fresh = async () => { const c = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: eng === 'chromium', hasTouch: true }); return [c, await c.newPage()]; };
     if (Date.now() < Date.parse('2026-12-20T18:00:00-05:00')) {
       let [pc, pp] = await fresh();
+      await pp.addInitScript(() => { try { localStorage.setItem('m17-consent', 'denied'); } catch {} }); // keep the 20 s auto-accept out of it
       await pp.goto(base + '/', { waitUntil: 'load' });
       const shown = await pp.waitForSelector('dialog.oh[open]', { timeout: 6000 }).then(() => true, () => false);
       const inside = shown && await pp.evaluate(() => !!document.activeElement?.closest('dialog.oh'));
@@ -42,6 +43,7 @@ for (const [eng, type] of [['chromium', chromium], ['webkit', webkit]]) {
       log(eng, 'popup on / : shown / focus inside / Esc closes / not again', `${shown} / ${inside} / ${closed} / ${!again}`);
       await pc.close();
       [pc, pp] = await fresh();
+      await pp.addInitScript(() => { try { localStorage.setItem('m17-consent', 'denied'); } catch {} });
       await pp.goto(base + '/pricing', { waitUntil: 'load' }); await pp.waitForTimeout(3500);
       log(eng, 'popup when entering on /pricing (expect false)', String(await pp.isVisible('dialog.oh[open]')));
       await pc.close();

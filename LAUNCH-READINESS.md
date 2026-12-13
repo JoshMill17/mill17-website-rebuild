@@ -1,6 +1,6 @@
 # Mill 17 launch readiness
 
-**Date:** December 13, 2026 · **Build:** `main` at `ec746e3` (pushed): the chat assistant (merged in `8153ae4`), the open house pop-up and HubSpot RSVP (`70a4d63`), the privacy policy (`aa8aec1`), pop-up-on-home-only plus a cookie consent banner (`15d80ea`) and a compact phone banner (`ec746e3`), all by a parallel session, plus this session's launch-QA fixes (`f07829f`) · **Scope:** the www.mill17events.com rebuild, an Astro static site on Cloudflare Pages with one Pages Function (`/api/chat`)
+**Date:** December 13, 2026 · **Build:** `main` at `85a12c3` (pushed): the chat assistant (merged in `8153ae4`), the open house pop-up and HubSpot RSVP (`70a4d63`), the privacy policy (`aa8aec1`), pop-up-on-home-only plus a cookie consent banner (`15d80ea`), a compact phone banner (`ec746e3`) and the decided consent stance (`708c310`, visible time only in `85a12c3`), all by a parallel session, plus this session's launch-QA fixes (`f07829f`) · **Scope:** the www.mill17events.com rebuild, an Astro static site on Cloudflare Pages with one Pages Function (`/api/chat`)
 
 This replaces the December 10 report. Since then:
 - the 44 `[fill in]` placeholders were answered
@@ -185,7 +185,7 @@ The business goal is a couple **booking a tour** or **sending an inquiry**. Even
 | `email_click`, `directions_click`, `rsvp_click` | `mailto:`, Get directions, RSVP email fallback links | `link_location`, `page_path` | No |
 | `generate_lead` (`form_name=open_house_rsvp`) | HubSpot RSVP submitted on `/bridal-open-house` (until Dec 20). **Unverified** (#4e). It shares the key event with inquiries. | `form_name` | Shares `generate_lead` |
 | `popup_view`, `popup_click` | Open house pop-up shown (home page, start of a visit) and its "Learn more & RSVP" clicked | `popup_name`, `page_path` | No |
-| `consent_choice` | Accept or Decline in the cookie banner | `consent` (granted/denied) | No |
+| `consent_choice` | Accept or Decline in the cookie banner, or 20 s undecided | `consent` (granted/denied), `method` (click/timeout) | No |
 | `chat_open`, `chat_question`, `chat_link` | First chat open per tab, each question, each link clicked in a reply | `page_path`, `question_source` (typed/suggestion); **never the question text** | No |
 
 **GA4 receipt (needs your container and property):**
@@ -195,13 +195,29 @@ The business goal is a couple **booking a tour** or **sending an inquiry**. Even
 4. Send one inquiry marked **TEST** through `/contact`. Expect it in HoneyBook, and one `generate_lead` in DebugView. Delete the test lead. Add your IPs under Data streams → Define internal traffic, and set the filter to Active.
 5. Mark `tour_click`, `phone_click` and `generate_lead` as key events.
 
-**Consent (as built, `15d80ea`):**
-- opt-in cookie banner on every page
-- analytics storage **denied** until the visitor clicks Accept; advertising always denied
-- the choice is kept in `localStorage` (`m17-consent`) and applied before GTM loads on later pages; the footer "Cookie settings" link reopens the banner
-- verified with Google mocked (`qa/analytics.mjs`): first visit `default: denied`; Accept → `update: granted` plus one `consent_choice`; next page `default: granted`
+**Consent: decided by you (built in `708c310`):** notice with opt-out, analytics turning on after 20 seconds.
+- A cookie banner shows on every page until the visitor chooses. Its wording says analytics cookies "turn on unless you decline", and the privacy policy says the same.
+- Analytics storage is **denied** until a choice. Accept, or 20 seconds undecided with the page on screen (counted across pages; time in a background tab doesn't count), records `granted`. Advertising storage is always denied.
+- Decline and the footer's "Cookie settings" link turn analytics off at any time. Reopening the banner from that link never auto-accepts.
+- The 20-second timer waits while focus or the pointer is in the banner.
+- Verified with Google mocked (`qa/analytics.mjs`): first visit `default: denied`; Accept → `update: granted` plus one `consent_choice`; next page `default: granted`.
+- Verified in Chromium on the production build (one-off scripts, Dec 13):
+  - 11 s on `/faq`, then `/pricing`: not accepted at 15 s; `granted` at 20 s, with `consent_choice` `method=timeout`, and focus not moved
+  - focus on Decline for 27 s: still undecided
+  - Decline at 5 s: stays `denied`
+  - reopened from Cookie settings and left 25 s: no change
 
-**Effect on reporting:** GA4 sees full data only from visitors who accept. With consent mode, GA4 may model some of the rest, but expect lower counts than an opt-out setup. Compare lead counts with HoneyBook, not GA4 alone.
+**Things to know about this choice (not blockers):**
+- Treating silence as agreement is an opt-out model. It's not consent under GDPR or the EU/UK cookie rules, so it suits a US-focused venue. If you start marketing to EU or UK visitors, revisit it. This isn't legal advice; your own counsel should confirm it.
+- **Background tabs: fixed ✔︎ (`85a12c3`).** Before the fix, a tab the visitor hadn't looked at could auto-accept. Now only time on screen counts. Checked in Chromium, with tab visibility emulated by a script (a background tab wasn't actually tested):
+  - 10 s visible, then 15 s hidden: still undecided; `granted` about 10 s after becoming visible again
+  - hidden from load for 30 s: undecided
+  - 11 s on `/faq`, then `/pricing`: `granted` at 20 s total
+
+**Effect on reporting:**
+- GA4 sees almost everyone who stays 20 seconds or clicks Accept. It misses visitors who decline or leave sooner.
+- `consent_choice` with `method` (`click` or `timeout`) shows how many chose explicitly.
+- Compare lead counts with HoneyBook, not GA4 alone.
 
 ---
 
@@ -241,7 +257,7 @@ The business goal is a couple **booking a tour** or **sending an inquiry**. Even
    - `/contact`: send one **TEST** inquiry. You land on `/contact/thanks`, **and** the lead appears in HoneyBook.
    - `/availability`: pick a date and its rate shows
    - Open the chat, tap "How much does a wedding cost?": a correct answer with a `/pricing` link. The response header `X-Chat-Source` should be `ai`.
-   - In a private window, the cookie banner shows; Accept hides it, and it stays hidden on the next page.
+   - In a private window, the cookie banner shows. Decline hides it, and it stays hidden on the next page. In a second private window, leave the banner alone for 20 seconds: it closes, and DebugView shows `consent_choice` with `method=timeout`.
    - **Before Dec 20 only:** in a private window opened on `/`, wait for the open house pop-up, close it, and reload: it shouldn't return. On `/bridal-open-house`, submit one RSVP marked **TEST**. It should arrive in HubSpot, with one `generate_lead` (`form_name=open_house_rsvp`) in DebugView. Then delete the test contact.
 
    **If the inquiry doesn't arrive in HoneyBook, roll back.** It is the business.
@@ -283,13 +299,12 @@ DNS back to Wix is the full rollback; Pages "Rollback" covers a bad deploy.
    - Also confirm the Cloudflare plan: on Workers Free, an exhausted allowance falls back to the FAQ instead of billing.
 4. **Analytics and consent:**
    - GTM container and GA4 property, or their IDs
-   - an opt-in banner is now built (analytics off until Accept). Confirm that's the stance you want; opt-out (analytics on, ads off, no banner) is common for US-only venues and gives fuller numbers
+   - consent stance: **decided**. A notice banner with opt-out; analytics turns on after 20 s undecided (see the measurement plan). Revisit it if you start marketing to EU or UK visitors
 5. **Launch date relative to Dec 20.** Launching before means:
-   - fixing the pop-up (#4b–#4d)
    - verifying the HubSpot RSVP (#4e)
    - a redeploy after 6 PM on the 20th
 
-   Launching after avoids all three.
+   Launching after avoids both.
 5a. **$500 giveaway rules.** Send the official rules for the open house prize, or approve removing "terms and conditions apply". The old Wix rules cover the 2027 venue-rental giveaway, not this prize.
 6. **AI crawler policy.**
    - `robots.txt` allows all crawlers, including training crawlers (`GPTBot`, `Google-Extended`, `Applebot-Extended`, `ClaudeBot`).
