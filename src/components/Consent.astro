@@ -7,7 +7,7 @@
 ---
 <section class="consent" data-consent role="region" aria-label="Cookie consent" hidden>
   <p class="consent-title">Cookies</p>
-  <p class="consent-text">We'd like to use analytics cookies to see which pages are helpful. They're optional and never used for advertising. <a href="/privacy">Privacy policy</a></p>
+  <p class="consent-text"><span class="long">We'd like to use analytics cookies to see which pages are helpful. They're optional and never used for advertising.</span><span class="short">Optional analytics cookies, never used for ads.</span> <a href="/privacy">Privacy policy</a></p>
   <div class="consent-actions">
     <button type="button" class="btn btn-primary" data-consent-choice="granted">Accept</button>
     <button type="button" class="btn consent-decline" data-consent-choice="denied">Decline</button>
@@ -22,19 +22,35 @@
   // Google consent mode reads an Arguments object from the dataLayer, the same shape gtag.js pushes.
   function gtag(..._args: unknown[]) { (window.dataLayer = window.dataLayer || []).push(arguments); }
 
+  // Where keyboard focus goes back to once the banner closes: the "Cookie settings" link that
+  // reopened it, or otherwise the start of the page content (so focus never sits on a hidden button).
+  let opener: HTMLElement | null = null;
+  const show = (on: boolean) => {
+    box!.hidden = !on;
+    document.documentElement.classList.toggle('consent-open', on); // phones: hides the chat launcher underneath
+  };
+  const returnFocus = () => {
+    if (opener?.isConnected) { opener.focus(); opener = null; return; }
+    const main = document.getElementById('main');
+    if (main) { main.setAttribute('tabindex', '-1'); main.focus({ preventScroll: true }); }
+  };
+
   if (box) {
-    if (!stored()) box.hidden = false;
+    if (!stored()) show(true);
     box.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach(b => b.addEventListener('click', () => {
       const choice = b.dataset.consentChoice!;
       try { localStorage.setItem(KEY, choice); } catch {}
       gtag('consent', 'update', { analytics_storage: choice });
       track('consent_choice', { consent: choice });
-      box.hidden = true;
+      const hadFocus = box.contains(document.activeElement);
+      show(false);
+      if (hadFocus) returnFocus();
     }));
     // The footer's "Cookie settings" link reopens the banner.
     document.querySelectorAll('[data-consent-open]').forEach(el => el.addEventListener('click', e => {
       e.preventDefault();
-      box.hidden = false;
+      opener = el as HTMLElement;
+      show(true);
       (box.querySelector('[data-consent-choice]') as HTMLElement | null)?.focus();
     }));
   }
@@ -56,9 +72,22 @@
   .consent-actions .btn { flex: 1; justify-content: center; min-height: 44px; padding-inline: 12px; }
   .consent-decline { background: transparent; color: var(--charcoal); border: 1px solid var(--charcoal); }
   .consent-decline:hover { background: var(--linen); }
-  /* Tablet and phone: sit above the Call / Schedule a Tour bar. */
+  .short { display: none; }
+  :global(main[tabindex='-1']:focus) { outline: none; }
+  /* Tablet and phone: sit above the Call / Schedule a Tour bar, and hide the chat launcher (which
+     would sit underneath) until the visitor chooses. */
   @media (max-width: 860px) {
     .consent { left: 12px; right: 12px; width: auto; bottom: calc(56px + 12px + env(safe-area-inset-bottom)); padding: 16px 18px 18px; }
+    :global(html.consent-open .chat-launch) { visibility: hidden; }
+  }
+  /* Phone: one short line and small inline buttons, about 100 px tall. */
+  @media (max-width: 640px) {
+    .consent { left: 8px; right: 8px; bottom: calc(56px + 8px + env(safe-area-inset-bottom)); padding: 12px 14px; border-top-width: 2px; }
+    .consent-title, .long { display: none; }
+    .short { display: inline; }
+    .consent-text { font-size: 14px; line-height: 1.45; }
+    .consent-actions { margin-top: 10px; gap: 8px; }
+    .consent-actions .btn { min-height: 40px; font-size: 12px; padding-block: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .consent { animation: none; } }
 </style>

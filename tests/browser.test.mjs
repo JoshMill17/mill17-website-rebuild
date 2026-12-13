@@ -271,6 +271,7 @@ test('open house popup: does not interrupt a visitor who has the chat open', { s
 test('cookie banner: shows to a new visitor, records the choice in consent mode, stays gone, and reopens from the footer', { skip: !CHROME && 'Chrome not found' }, async () => {
   const p = await page('/faq', 390, { consent: true });
   await p.waitForSelector('[data-consent]:not([hidden])');
+  await p.$eval('[data-consent]', el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))));
   const box = await p.$eval('[data-consent]', el => { const r = el.getBoundingClientRect(), bar = document.querySelector('.tour-bar')?.getBoundingClientRect(); return { bottom: r.bottom, barTop: bar?.top ?? innerHeight }; });
   assert.ok(box.bottom <= box.barTop, 'banner sits above the Call / Schedule a Tour bar');
   await p.click('[data-consent-choice="granted"]');
@@ -284,5 +285,24 @@ test('cookie banner: shows to a new visitor, records the choice in consent mode,
   assert.equal(await p.$eval('[data-consent]', el => el.hidden), false, 'Cookie settings reopens it');
   await p.click('[data-consent-choice="denied"]');
   assert.equal(await p.evaluate(() => localStorage.getItem('m17-consent')), 'denied');
+  await p.close();
+});
+
+test('cookie banner: compact on small phones, keeps the chat launcher out from under it, and returns keyboard focus after a choice', { skip: !CHROME && 'Chrome not found' }, async () => {
+  const p = await page('/faq', 320, { consent: true });
+  await p.setViewport({ width: 320, height: 568, isMobile: true, hasTouch: true });
+  await p.waitForSelector('[data-consent]:not([hidden])');
+  const h = await p.$eval('[data-consent]', el => el.getBoundingClientRect().height);
+  assert.ok(h <= 130, `banner is ${h}px tall on a 320x568 phone`);
+  assert.equal(await p.$eval('.chat-launch', el => getComputedStyle(el).visibility), 'hidden', 'chat launcher hidden while the banner is open');
+  await p.focus('[data-consent-choice="denied"]');
+  await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'main', 'first-visit choice moves focus to the page content');
+  assert.equal(await p.$eval('.chat-launch', el => getComputedStyle(el).visibility), 'visible', 'chat launcher back after choosing');
+  await p.focus('footer [data-consent-open]');
+  await p.keyboard.press('Enter');
+  await p.focus('[data-consent-choice="granted"]');
+  await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => document.activeElement?.hasAttribute('data-consent-open')), true, 'focus returns to Cookie settings');
   await p.close();
 });
