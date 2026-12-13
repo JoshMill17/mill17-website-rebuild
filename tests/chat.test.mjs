@@ -52,6 +52,17 @@ test('knowledge: the key facts visitors ask about are there, with no placeholder
   assert.match(all, /NOT the name of the bar/, 'must say Token & Tap is the arcade, not the bar');
 });
 
+test('knowledge: every month has its season and rates spelled out (the model mis-mapped months to seasons)', () => {
+  const line = knowledge.facts.find(f => f.startsWith('VENUE RENTAL BY MONTH'));
+  assert.ok(line, 'missing the VENUE RENTAL BY MONTH fact');
+  for (const m of ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']) {
+    assert.match(line, new RegExp(`${m} \\((prime|off) season\\): Friday \\$[\\d,]+, Saturday \\$[\\d,]+, Sunday \\$[\\d,]+`), `${m} is missing or has no rates`);
+  }
+  assert.match(line, /June \(prime season\): Friday \$9,500, Saturday \$10,500, Sunday \$9,000/);
+  assert.match(line, /March \(off season\): Friday \$8,500, Saturday \$9,500, Sunday \$8,000/);
+  assert.match(line, /Cheapest: an off-season Sunday, \$8,000/);
+});
+
 test('knowledge: only real pages are offered as links', () => {
   for (const { path } of knowledge.pages) assert.ok(existsSync(join(dist, path.slice(1) + '.html')), `chat links to a missing page: ${path}`);
 });

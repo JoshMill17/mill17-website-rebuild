@@ -7,6 +7,18 @@ import { faqs } from '../data/faq';
 import { chatPages } from '../data/chat';
 
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// Season for a month, read from the season's "April – December" style range in site.ts.
+function seasonFor(month: string) {
+  const i = MONTHS.indexOf(month);
+  const hit = venuePricing.seasons.find(s => {
+    const [from, to] = s.months.split(/\s*[–-]\s*/).map(m => MONTHS.indexOf(m.trim()));
+    return from <= to ? i >= from && i <= to : i >= from || i <= to;
+  });
+  if (!hit) throw new Error(`No pricing season covers ${month}: check venuePricing.seasons[].months in site.ts`);
+  return hit;
+}
+
 export const GET: APIRoute = () => {
   const a = site.address;
   const upcomingOpenHouse = new Date() < openHouse.endsAt;
@@ -21,6 +33,8 @@ export const GET: APIRoute = () => {
     `VENUE RENTAL ${venuePricing.label.replace(/ venue rental$/, '')} (prices updated ${site.pricesUpdated}): ` +
       venuePricing.seasons.map(s => `${s.name} (${s.months}): Friday ${fmtUSD(s.friday)}, Saturday ${fmtUSD(s.saturday)}, Sunday ${fmtUSD(s.sunday)}`).join('; ') +
       `. Range ${fmtUSD(venuePricing.from)}–${fmtUSD(venuePricing.to)}. Weekday (Monday–Thursday) and holiday dates, and non-wedding events, are quoted on request.`,
+    // Spelled out per month so the model never has to work out which season a month is in (it got this wrong).
+    `VENUE RENTAL BY MONTH: ${MONTHS.map(m => { const s = seasonFor(m); return `${m} (${s.name.toLowerCase()}): Friday ${fmtUSD(s.friday)}, Saturday ${fmtUSD(s.saturday)}, Sunday ${fmtUSD(s.sunday)}`; }).join('; ')}. Cheapest: an off-season Sunday, ${fmtUSD(venuePricing.from)}.`,
     `BOOKING: a 50% deposit reserves the date; the balance is due six months before the event. Availability for a specific date is confirmed by the Mill 17 team (see /availability, then schedule a tour). The assistant cannot see the booking calendar.`,
     `INCLUDED WITH EVERY RENTAL: ${included.join('; ')}.`,
     `BAR (in-house only, no outside alcohol), per guest: ${barPackages.map(b => `${b.name} $${b.price} (${b.detail})`).join('; ')}. Plus ${barTerms.serviceFee} service fee and ${barTerms.salesTax} sales tax; ${fmtUSD(barTerms.minimum)} minimum bar spend. Also available: ${barTerms.extras.join(', ').toLowerCase()}.`,
