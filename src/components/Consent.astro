@@ -1,13 +1,15 @@
 ---
 // Cookie consent. The only optional cookies on this site are Google Analytics (loaded through Google
 // Tag Manager in production). Until a visitor chooses, Google consent mode runs with analytics
-// storage denied (see the GTM snippet in Base.astro), so no analytics cookies are set. The choice is
-// kept in localStorage ('m17-consent' = 'granted' | 'denied') and can be changed any time from the
-// "Cookie settings" link in the footer. Advertising storage is always denied.
+// storage denied (see the GTM snippet in Base.astro), so no analytics cookies are set. If a visitor
+// browses for AUTO_MS without choosing, the banner (which says so) records "granted" on its own;
+// "Decline" or the footer's "Cookie settings" link turns analytics off any time. The choice is kept
+// in localStorage ('m17-consent' = 'granted' | 'denied'); the time spent undecided is counted across
+// pages from sessionStorage 'm17-consent-start'. Advertising storage is always denied.
 ---
 <section class="consent" data-consent role="region" aria-label="Cookie consent" hidden>
   <p class="consent-title">Cookies</p>
-  <p class="consent-text"><span class="long">We'd like to use analytics cookies to see which pages are helpful. They're optional and never used for advertising.</span><span class="short">Optional analytics cookies, never used for ads.</span> <a href="/privacy">Privacy policy</a></p>
+  <p class="consent-text"><span class="long">We use analytics cookies to see which pages are helpful, never for advertising. They'll turn on shortly unless you decline.</span><span class="short">Analytics cookies (never ads) turn on unless you decline.</span> <a href="/privacy">Privacy policy</a></p>
   <div class="consent-actions">
     <button type="button" class="btn btn-primary" data-consent-choice="granted">Accept</button>
     <button type="button" class="btn consent-decline" data-consent-choice="denied">Decline</button>
@@ -18,6 +20,8 @@
   import { track } from '../scripts/track';
   const KEY = 'm17-consent';
   const box = document.querySelector('[data-consent]') as HTMLElement | null;
+  const START = 'm17-consent-start';
+  const AUTO_MS = 20000; // undecided this long, across pages, counts as accepting
   const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   // Google consent mode reads an Arguments object from the dataLayer, the same shape gtag.js pushes.
   function gtag(..._args: unknown[]) { (window.dataLayer = window.dataLayer || []).push(arguments); }
@@ -35,17 +39,32 @@
     if (main) { main.setAttribute('tabindex', '-1'); main.focus({ preventScroll: true }); }
   };
 
+  let autoTimer = 0;
+  const choose = (choice: string, method: 'click' | 'timeout') => {
+    clearTimeout(autoTimer);
+    try { localStorage.setItem(KEY, choice); sessionStorage.removeItem(START); } catch {}
+    gtag('consent', 'update', { analytics_storage: choice });
+    track('consent_choice', { consent: choice, method });
+    const hadFocus = box!.contains(document.activeElement);
+    show(false);
+    if (hadFocus) returnFocus();
+  };
+  // Accept on the visitor's behalf once they've been undecided for AUTO_MS, but never while they're
+  // in the banner (focus or pointer inside it): check again a little later instead.
+  const scheduleAuto = () => {
+    let start = Date.now();
+    try { start = Number(sessionStorage.getItem(START)) || start; sessionStorage.setItem(START, String(start)); } catch {}
+    const tick = () => {
+      if (stored() || box!.hidden) return;
+      if (box!.contains(document.activeElement) || box!.matches(':hover')) { autoTimer = window.setTimeout(tick, 5000); return; }
+      choose('granted', 'timeout');
+    };
+    autoTimer = window.setTimeout(tick, Math.max(0, start + AUTO_MS - Date.now()));
+  };
+
   if (box) {
-    if (!stored()) show(true);
-    box.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach(b => b.addEventListener('click', () => {
-      const choice = b.dataset.consentChoice!;
-      try { localStorage.setItem(KEY, choice); } catch {}
-      gtag('consent', 'update', { analytics_storage: choice });
-      track('consent_choice', { consent: choice });
-      const hadFocus = box.contains(document.activeElement);
-      show(false);
-      if (hadFocus) returnFocus();
-    }));
+    if (!stored()) { show(true); scheduleAuto(); }
+    box.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach(b => b.addEventListener('click', () => choose(b.dataset.consentChoice!, 'click')));
     // The footer's "Cookie settings" link reopens the banner.
     document.querySelectorAll('[data-consent-open]').forEach(el => el.addEventListener('click', e => {
       e.preventDefault();
