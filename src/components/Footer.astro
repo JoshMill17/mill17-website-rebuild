@@ -36,7 +36,7 @@ const social = [
     </nav>
   </div>
   <div class="wrap legal">
-    <span>© {new Date().getFullYear()} {site.name} <span class="dot">·</span> <a class="privacy" href="/privacy">Privacy policy</a></span>
+    <span>© {new Date().getFullYear()} {site.name} <span class="dot">·</span> <a class="privacy" href="/privacy">Privacy policy</a> <span class="dot">·</span> <a class="privacy" href="/privacy#cookies" data-consent-open>Cookie settings</a></span>
     <span class="social">{social.map(([l, u]) => <a href={u} rel="noopener">{l}</a>)}</span>
   </div>
   {poc && <p class="wrap poc">Proof of concept for the Mill 17 website rebuild. Not the live site. Images marked "Artist's rendering" show the planned finished venue.</p>}

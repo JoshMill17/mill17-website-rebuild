@@ -44,12 +44,13 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-// Every test page starts with the one-time open house invitation already "seen", so it can't pop up
-// over whatever a test is clicking. The popup's own tests opt back in with { popup: true }.
-const newPage = async ({ popup = false } = {}) => {
+// Every test page starts mid-visit (session already started), so the open house invitation can't pop
+// up over whatever a test is clicking. The popup's own tests opt back in with { popup: true }.
+const newPage = async ({ popup = false, consent = false } = {}) => {
   // Popup tests get a fresh profile (empty localStorage), like a first-time visitor.
-  const p = popup ? await (await browser.createBrowserContext()).newPage() : await browser.newPage();
-  if (!popup) await p.evaluateOnNewDocument(() => { try { localStorage.setItem('m17-open-house-popup', 'seen'); } catch {} });
+  const p = popup || consent ? await (await browser.createBrowserContext()).newPage() : await browser.newPage();
+  // Every test page has also already answered the cookie banner, unless a test asks for { consent: true }.
+  await p.evaluateOnNewDocument((popup, consent) => { try { if (!popup) sessionStorage.setItem('m17-visit', '1'); if (!consent) localStorage.setItem('m17-consent', 'denied'); } catch {} }, popup, consent);
   return p;
 };
 const page = async (path, width = 390, opts) => {
@@ -209,8 +210,8 @@ const ohEnds = Date.parse(readFileSync(new URL('../src/data/site.ts', import.met
 const ohSkip = !CHROME ? 'Chrome not found' : Date.now() >= ohEnds ? 'open house is over' : false;
 const ohOpen = p => p.waitForSelector('dialog.oh[open]', { timeout: 6000 });
 
-test('open house popup: appears once after a moment, as a modal that Escape closes, and never again', { skip: ohSkip }, async () => {
-  const p = await page('/pricing', 1280, { popup: true });
+test('open house popup: appears on the home page as the first page of a visit, Escape closes it, and it never returns that visit', { skip: ohSkip }, async () => {
+  const p = await page('/', 1280, { popup: true });
   assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not shown immediately');
   await ohOpen(p);
   assert.equal(await p.evaluate(() => !!document.activeElement?.closest('dialog.oh')), true, 'focus moves into the invitation');
@@ -218,9 +219,22 @@ test('open house popup: appears once after a moment, as a modal that Escape clos
   assert.ok(await p.evaluate(() => (window.dataLayer || []).some(e => e.event === 'popup_view' && e.popup_name === 'open_house')));
   await p.keyboard.press('Escape');
   assert.equal(await p.$eval('dialog.oh', d => d.open), false);
-  await p.goto(base + '/faq', { waitUntil: 'load' });
+  await p.reload({ waitUntil: 'load' });
   await new Promise(r => setTimeout(r, 3500));
-  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'shown only once per visitor');
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not again after reloading the home page');
+  await p.goto(base + '/faq', { waitUntil: 'load' });
+  await p.goto(base + '/', { waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 3500));
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not again when returning home');
+  await p.close();
+});
+
+test('open house popup: only on the home page, and not when the visit starts on another page', { skip: ohSkip }, async () => {
+  const p = await page('/pricing', 1280, { popup: true });
+  assert.equal(await p.$('dialog.oh'), null, 'no invitation markup off the home page');
+  await p.goto(base + '/', { waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 3500));
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'visit began on /pricing, so the home page stays quiet');
   await p.close();
 });
 
@@ -242,8 +256,6 @@ test('open house popup: "Maybe later" and the backdrop close it; "Learn more & R
   await p.$eval('dialog.oh', d => Promise.all(d.getAnimations().map(a => a.finished.catch(() => {}))));
   await Promise.all([p.waitForNavigation(), p.click('[data-oh-cta]')]);
   assert.equal(new URL(p.url()).pathname.replace(/\.html$/, ''), '/bridal-open-house');
-  await new Promise(r => setTimeout(r, 3000));
-  assert.equal(await p.$('dialog.oh'), null, 'no invitation on the open house page itself');
   await p.close();
 });
 
@@ -252,5 +264,25 @@ test('open house popup: does not interrupt a visitor who has the chat open', { s
   await p.click('[data-chat-open]');
   await new Promise(r => setTimeout(r, 3500));
   assert.equal(await p.$eval('dialog.oh', d => d.open), false);
+  await p.close();
+});
+
+// ---------- Cookie consent ----------
+test('cookie banner: shows to a new visitor, records the choice in consent mode, stays gone, and reopens from the footer', { skip: !CHROME && 'Chrome not found' }, async () => {
+  const p = await page('/faq', 390, { consent: true });
+  await p.waitForSelector('[data-consent]:not([hidden])');
+  const box = await p.$eval('[data-consent]', el => { const r = el.getBoundingClientRect(), bar = document.querySelector('.tour-bar')?.getBoundingClientRect(); return { bottom: r.bottom, barTop: bar?.top ?? innerHeight }; });
+  assert.ok(box.bottom <= box.barTop, 'banner sits above the Call / Schedule a Tour bar');
+  await p.click('[data-consent-choice="granted"]');
+  assert.equal(await p.$eval('[data-consent]', el => el.hidden), true);
+  const update = await p.evaluate(() => (window.dataLayer || []).map(e => Array.from(e.length !== undefined && typeof e !== 'string' ? e : [])).find(a => a[0] === 'consent' && a[1] === 'update'));
+  assert.deepEqual(update, ['consent', 'update', { analytics_storage: 'granted' }]);
+  assert.equal(await p.evaluate(() => localStorage.getItem('m17-consent')), 'granted');
+  await p.goto(base + '/pricing', { waitUntil: 'load' });
+  assert.equal(await p.$eval('[data-consent]', el => el.hidden), true, 'not asked again');
+  await p.$eval('footer [data-consent-open]', a => a.click());
+  assert.equal(await p.$eval('[data-consent]', el => el.hidden), false, 'Cookie settings reopens it');
+  await p.click('[data-consent-choice="denied"]');
+  assert.equal(await p.evaluate(() => localStorage.getItem('m17-consent')), 'denied');
   await p.close();
 });

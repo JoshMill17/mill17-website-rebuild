@@ -12,6 +12,7 @@ import TourBar from '../components/TourBar.astro';
 import Notice from '../components/Notice.astro';
 import Chat from '../components/Chat.astro';
 import OpenHousePopup from '../components/OpenHousePopup.astro';
+import Consent from '../components/Consent.astro';
 import { site } from '../data/site';
 import { venueSchema } from '../data/schema';
 import { srcset, type SiteImage } from '../data/images';
@@ -34,8 +35,9 @@ const canonical = new URL(cleanPath, site.url).href;
 if (gtmId && !/^GTM-[A-Z0-9]{4,12}$/.test(gtmId)) throw new Error(`PUBLIC_GTM_ID looks wrong: ${gtmId}`);
 // Google Tag Manager loads only in production builds, only on the production hostname (so previews,
 // localhost and QA never reach reporting) unless GTM Preview / Tag Assistant adds ?gtm_debug.
-// Consent defaults: analytics allowed, advertising storage denied. This is a policy decision; see LAUNCH-READINESS.md.
-const gtm = gtmId && !isPOC ? `(function(w,d,id,host){if(location.hostname!==host&&!/[?&]gtm_debug=/.test(location.search))return;w.dataLayer=w.dataLayer||[];function g(){w.dataLayer.push(arguments)}g('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});w.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+id;d.head.appendChild(s)})(window,document,${JSON.stringify(gtmId)},${JSON.stringify(productionHost)});` : '';
+// Consent defaults: advertising always denied; analytics denied until the visitor accepts in the cookie banner
+// (Consent.astro), read from localStorage before GTM loads so a returning visitor's choice applies at once.
+const gtm = gtmId && !isPOC ? `(function(w,d,id,host){if(location.hostname!==host&&!/[?&]gtm_debug=/.test(location.search))return;w.dataLayer=w.dataLayer||[];function g(){w.dataLayer.push(arguments)}g('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:(function(){try{return localStorage.getItem('m17-consent')==='granted'?'granted':'denied'}catch(e){return'denied'}})()});w.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+id;d.head.appendChild(s)})(window,document,${JSON.stringify(gtmId)},${JSON.stringify(productionHost)});` : '';
 const blocks = [venueSchema(), ...schema];
 ---
 <!doctype html>
@@ -83,6 +85,7 @@ const blocks = [venueSchema(), ...schema];
   <TourBar />
   <Chat />
   <OpenHousePopup />
+  <Consent />
 </body>
 </html>
 

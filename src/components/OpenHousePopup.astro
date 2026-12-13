@@ -1,16 +1,16 @@
 ---
-// One-time Bridal Open House invitation. Shown once per visitor (localStorage), a moment after their
-// first page loads, as a native modal <dialog> (focus stays inside, Escape closes, focus returns).
-// Never shown on the open house page itself or the inquiry thank-you page, never while the chat is
-// open, and never once the event has started to end: the build leaves it out after the event, and
-// the browser checks the date too, so a site that isn't rebuilt never advertises a past event.
+// Bridal Open House invitation. Shown only when the home page is the first page of a visit
+// (a browser-tab session), a moment after it loads, as a native modal <dialog> (focus stays inside,
+// Escape closes, focus returns). Once a visit has started it never appears again in that session,
+// whether the visitor closed it or went elsewhere. Never shown while the chat is open, and never
+// after the event: later builds leave it out, and the browser checks the date too.
 import Figure from './Figure.astro';
 import { openHouse } from '../data/site';
 import { images } from '../data/images';
 const path = Astro.url.pathname.replace(/\.html$/, '');
 // "$500 toward your Mill 17 wedding" → bold amount + the rest.
 const [prize, ...prizeFor] = openHouse.giveaway.split(' ');
-const active = new Date() < openHouse.endsAt && !['/bridal-open-house', '/contact/thanks', '/404'].includes(path);
+const active = new Date() < openHouse.endsAt && (path === '/' || path === '/index');
 ---
 {active && (
   <dialog class="oh" data-oh data-ends={openHouse.endsAt.toISOString()} aria-labelledby="oh-title" aria-describedby="oh-desc">
@@ -38,16 +38,18 @@ const active = new Date() < openHouse.endsAt && !['/bridal-open-house', '/contac
 
 <script>
   import { track } from '../scripts/track';
-  const KEY = 'm17-open-house-popup';
+  // This script runs on every page: the first page of a visit marks the session as started, so the
+  // invitation only ever appears when the visit begins on the home page, and only that once.
+  const VISIT = 'm17-visit';
+  let firstPage = false;
+  try { firstPage = !sessionStorage.getItem(VISIT); sessionStorage.setItem(VISIT, '1'); } catch {}
   const dlg = document.querySelector('[data-oh]') as HTMLDialogElement | null;
-  const seen = () => { try { return !!localStorage.getItem(KEY); } catch { return true; } };
   const chatOpen = () => !!document.querySelector('#chat-panel:not([hidden])');
 
-  if (dlg && typeof dlg.showModal === 'function' && !seen() && Date.now() < Date.parse(dlg.dataset.ends!)) {
+  if (dlg && firstPage && typeof dlg.showModal === 'function' && Date.now() < Date.parse(dlg.dataset.ends!)) {
     setTimeout(() => {
-      if (seen() || chatOpen() || document.querySelector('dialog[open]')) return;
+      if (chatOpen() || document.querySelector('dialog[open]')) return;
       dlg.showModal();
-      try { localStorage.setItem(KEY, 'seen'); } catch {}
       track('popup_view', { popup_name: 'open_house', page_path: location.pathname });
     }, 2500);
     dlg.querySelectorAll('[data-oh-close]').forEach(b => b.addEventListener('click', () => dlg.close()));

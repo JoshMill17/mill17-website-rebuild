@@ -1,0 +1,64 @@
+---
+// Cookie consent. The only optional cookies on this site are Google Analytics (loaded through Google
+// Tag Manager in production). Until a visitor chooses, Google consent mode runs with analytics
+// storage denied (see the GTM snippet in Base.astro), so no analytics cookies are set. The choice is
+// kept in localStorage ('m17-consent' = 'granted' | 'denied') and can be changed any time from the
+// "Cookie settings" link in the footer. Advertising storage is always denied.
+---
+<section class="consent" data-consent role="region" aria-label="Cookie consent" hidden>
+  <p class="consent-title">Cookies</p>
+  <p class="consent-text">We'd like to use analytics cookies to see which pages are helpful. They're optional and never used for advertising. <a href="/privacy">Privacy policy</a></p>
+  <div class="consent-actions">
+    <button type="button" class="btn btn-primary" data-consent-choice="granted">Accept</button>
+    <button type="button" class="btn consent-decline" data-consent-choice="denied">Decline</button>
+  </div>
+</section>
+
+<script>
+  import { track } from '../scripts/track';
+  const KEY = 'm17-consent';
+  const box = document.querySelector('[data-consent]') as HTMLElement | null;
+  const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  // Google consent mode reads an Arguments object from the dataLayer, the same shape gtag.js pushes.
+  function gtag(..._args: unknown[]) { (window.dataLayer = window.dataLayer || []).push(arguments); }
+
+  if (box) {
+    if (!stored()) box.hidden = false;
+    box.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach(b => b.addEventListener('click', () => {
+      const choice = b.dataset.consentChoice!;
+      try { localStorage.setItem(KEY, choice); } catch {}
+      gtag('consent', 'update', { analytics_storage: choice });
+      track('consent_choice', { consent: choice });
+      box.hidden = true;
+    }));
+    // The footer's "Cookie settings" link reopens the banner.
+    document.querySelectorAll('[data-consent-open]').forEach(el => el.addEventListener('click', e => {
+      e.preventDefault();
+      box.hidden = false;
+      (box.querySelector('[data-consent-choice]') as HTMLElement | null)?.focus();
+    }));
+  }
+</script>
+
+<style>
+  .consent {
+    position: fixed; left: 24px; bottom: 24px; z-index: 66; width: min(400px, calc(100vw - 48px));
+    background: var(--ivory); color: var(--ink); border: 1px solid var(--rule); border-top: 3px solid var(--brass);
+    border-radius: var(--radius); box-shadow: 0 18px 50px rgba(20, 20, 16, .22); padding: 20px 22px 22px;
+    animation: consent-in .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  .consent[hidden] { display: none; }
+  @keyframes consent-in { from { opacity: 0; transform: translateY(12px); } }
+  .consent-title { margin: 0 0 6px; font: 500 22px/1.2 var(--serif); color: var(--charcoal); }
+  .consent-text { margin: 0; font-size: 15px; line-height: 1.6; }
+  .consent-text a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .consent-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .consent-actions .btn { flex: 1; justify-content: center; min-height: 44px; padding-inline: 12px; }
+  .consent-decline { background: transparent; color: var(--charcoal); border: 1px solid var(--charcoal); }
+  .consent-decline:hover { background: var(--linen); }
+  /* Tablet and phone: sit above the Call / Schedule a Tour bar. */
+  @media (max-width: 860px) {
+    .consent { left: 12px; right: 12px; width: auto; bottom: calc(56px + 12px + env(safe-area-inset-bottom)); padding: 16px 18px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .consent { animation: none; } }
+</style>

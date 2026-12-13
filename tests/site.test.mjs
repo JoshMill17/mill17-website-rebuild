@@ -120,14 +120,10 @@ test('open house page: RSVPs go to Mill 17\'s HubSpot form, with an email fallba
   }
 });
 
-test('open house invitation is on every page except the open house page and the thank-you page', () => {
-  const page = p => pages.find(x => x.path === p).html;
-  if (!/<dialog[^>]*class="oh/.test(page('/'))) return; // event over: no invitation anywhere
-  for (const p of content) {
-    const has = /<dialog[^>]*class="oh/.test(p.html);
-    if (['/bridal-open-house', '/contact/thanks'].includes(p.path)) assert.ok(!has, `${p.path} should not invite to the open house`);
-    else assert.ok(has, `${p.path} is missing the open house invitation`);
-  }
+test('open house invitation is only on the home page', () => {
+  const home = pages.find(x => x.path === '/').html;
+  if (!/<dialog[^>]*class="oh/.test(home)) return; // event over: no invitation anywhere
+  for (const p of content) if (p.path !== '/') assert.doesNotMatch(p.html, /<dialog[^>]*class="oh/, `${p.path} should not carry the invitation`);
 });
 
 test('privacy policy exists, is linked from every page footer and names the services the site uses', () => {
@@ -135,4 +131,11 @@ test('privacy policy exists, is linked from every page footer and names the serv
   assert.ok(html, '/privacy is missing');
   for (const name of ['HoneyBook', 'HubSpot', 'Cloudflare', 'Google Analytics', 'reCAPTCHA', 'do not sell']) assert.ok(html.includes(name), `privacy policy doesn't mention ${name}`);
   for (const p of content) assert.match(p.html, /<footer[\s\S]*href="\/privacy"/, `${p.path} has no privacy link in its footer`);
+});
+
+test('cookie banner is on every page, hidden until the browser checks for a stored choice, with a Cookie settings link', () => {
+  for (const p of content) {
+    assert.match(p.html, /<section[^>]*data-consent[^>]*hidden/, `${p.path} is missing the cookie banner`);
+    assert.match(p.html, /<footer[\s\S]*data-consent-open/, `${p.path} has no Cookie settings link`);
+  }
 });

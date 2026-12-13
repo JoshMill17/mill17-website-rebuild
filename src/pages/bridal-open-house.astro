@@ -89,7 +89,7 @@ const past = new Date() >= openHouse.endsAt;
   if (form) {
     // HubSpot reports a finished submission with a postMessage from its form frame.
     window.addEventListener('message', e => {
-      if (!/hsforms|hubspot/.test(e.origin)) return;
+      if (!/^https:\/\/([\w-]+\.)*(hsforms\.(com|net)|hubspot\.com)$/.test(e.origin)) return;
       const d = e.data as { type?: string; eventName?: string } | null;
       if (d?.type === 'hsFormCallback' && d.eventName === 'onFormSubmitted') track('generate_lead', { form_name: 'open_house_rsvp' });
     });
