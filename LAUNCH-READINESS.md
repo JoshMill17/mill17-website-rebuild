@@ -1,27 +1,28 @@
 # Mill 17 launch readiness
 
-**Date:** December 10, 2026 · **Build:** working tree on top of `73f287a` (not yet committed) · **Scope:** www.mill17events.com rebuild (Astro static site on Cloudflare Pages)
+**Date:** December 13, 2026 · **Build:** working tree on top of `87cc932`, chat assistant committed and pushed on branch `chatbot` (`129b8d4`, owned by a parallel session; preview at https://chatbot.mill17-website-rebuild-emh.pages.dev); this session's fixes outside the chat files are still uncommitted · **Scope:** the www.mill17events.com rebuild, an Astro static site on Cloudflare Pages with one Pages Function (`/api/chat`)
 
-## Verdict: NO-GO today. Engineering is ready; content is not.
+This replaces the December 10 report. Since then, the 44 `[fill in]` placeholders were answered, the contact form moved to HoneyBook, and a chat assistant was added.
 
-The site is technically ready to launch:
-- builds cleanly from a fresh install
-- redirects every old Wix URL
-- serves correct canonical URLs, robots signals and sitemaps in a production build
-- has no automated accessibility violations at serious or critical level
-- loads the mobile hero about twice as fast as before
+## Verdict: CONDITIONAL GO
 
-It cannot launch today for one reason: **44 visible `[fill in]` placeholders on 10 pages**, facts only the Mill 17 team can supply. It becomes a **GO** once these are done:
+The site is ready on engineering: content, search, accessibility and the primary journey. Nothing on www.mill17events.com has been verified yet: it still serves the old site, and DNS has not moved. Launch once these five conditions hold:
 
-1. **Placeholders resolved.** Every `[fill in]` is answered, or its sentence is removed. `npm run check:launch` must report **No blockers**.
-2. **Production smoke test passed.** The launch-day checklist below passes on www.mill17events.com. Nothing here has been checked on the production host yet; it does not point at this site.
+1. **Ship from a commit.** The chat is pushed on `chatbot`. Two pieces aren't on the branch yet:
+   - the chat price-answer follow-up (awaiting approval in the chat session)
+   - this session's `contact.astro` fix and QA files (uncommitted)
 
-The few things that matter most before launch:
+   Commit both, merge to `main`, and re-run `npm test` and `npm run check:launch` on that commit.
+2. **Publish a privacy policy.** HoneyBook collects names, emails and phone numbers. GA4 requires a policy, and visitors' chat questions go to Cloudflare Workers AI. Without one, the site should not run analytics or the chat.
+3. **Redeploy after the open house.** The open house ends Sunday, Dec 20 at 6 PM. The home banner, `/bridal-open-house`, its Event markup, `llms.txt` and the chat's knowledge all switch to "past event" only at build time. Redeploy that evening, or launch after Dec 20.
+4. **Pass the production checklist below.** It covers indexability, redirects, the HoneyBook form landing a lead, and tags arriving in GA4.
+5. **Decide on the chat at launch.** It's built, tested and safe to ship. The Workers AI binding is set for Production and Preview. On Workers Free, if the daily allowance runs out it answers from the FAQ instead of billing. Confirm you want it live on day one (see Decisions).
 
-1. **Fill the 44 placeholders.** Most are in Plan Your Visit (11), Vendors (8), Pricing (7) and FAQ (9). They are the alcohol policy, rain plan, end time, deposit schedule, hotels, accessibility details and office hours: exactly what couples, and AI assistants answering for them, ask first.
-2. **Choose where inquiries go.** The form is now safe: it can no longer pretend to send. But until `PUBLIC_INQUIRY_ENDPOINT` is set, it only opens the visitor's email app. A HoneyBook form or endpoint gives you a real, trackable lead.
-3. **Publish a privacy policy** before turning on GA4 (Google's terms require one, and the form collects personal data). Decide the consent stance (see Decisions).
-4. **Do the domain cutover with the checklist below**, including the one-line `_redirects` change and the production `npm run check:launch` and `check:redirects` runs.
+The few things that matter most:
+- **The chat's no-AI fallback gave wrong answers to the questions it suggests.** "Where can our guests stay?" returned the guest-capacity answer, and "Is there a deposit?" returned nothing. **Fixed** and covered by a regression test.
+- **On phones the full-screen chat let keyboard and screen-reader users wander into the hidden page behind it.** Its own hidden launcher also stayed focusable. **Fixed**: it is modal on phones and non-modal on desktop, with tests.
+- **The privacy policy is the one open item with legal weight.** It needs your text or decision.
+- **Production is unverified.** Everything below was tested locally, in Cloudflare's Pages emulator with a production build.
 
 ---
 
@@ -29,135 +30,161 @@ The few things that matter most before launch:
 
 Status key:
 - **Fixed ✔︎**: fixed and verified locally
-- **Fixed ◐**: fixed, not verifiable until production
+- **Fixed ◐**: fixed, can only be confirmed in production
 - **Blocked ✖**: needs you or the venue
+- **Open**: not done, can follow launch
 - **N/A**: not applicable
 
 ### P0: blocks launch
 
-| # | Where | Issue and impact | Fix / next action | Owner | Status and evidence |
-|---|---|---|---|---|---|
-| 1 | 10 pages (`/`, `/faq`, `/pricing`, `/vendors`, `/visit`, `/our-space`, `/contact`, `/events`, two journal posts) | 44 striped `[fill in]` markers would show to visitors and to search and AI crawlers as unfinished copy | Supply the facts in `src/data/site.ts`, `src/data/faq.ts` and the pages, or delete the sentences | Mill 17 team; I can make the edits | **Blocked ✖**. `npm run check:launch` lists every page and count |
-| 2 | `/contact` | **Was:** "Thank you, we'll be in touch" appeared after submit, but nothing was sent. Every inquiry would have been lost. | Now POSTs to `PUBLIC_INQUIRY_ENDPOINT` and shows success **only** on a 2xx. On failure it keeps the details and shows phone and email. With no endpoint set, it opens the visitor's email app with the inquiry filled in. | Done | **Fixed ✔︎**. `tests/browser.test.mjs` (failed endpoint, empty submit) and `qa/reports/analytics-after.txt` (mock 200 gives one `generate_lead`) |
-| 3 | `/availability` | **Was:** invented "Booked/Limited" dates would mislead couples in production | Sample data shows only in preview builds. Production shows a rate calendar ("Tour & check this date") plus a crawlable rates table | Done; connect real data later (P2) | **Fixed ✔︎**. `qa/screenshots/availability-390.jpg`; the launch gate fails on "Sample calendar" |
-| 4 | All pages except `/` | **Was:** canonical and `og:url` pointed at `/pricing.html`, a URL that 308-redirects. Search engines would get conflicting signals on every page. | Base layout strips `.html` | Done | **Fixed ✔︎**. Crawl shows 14/14 canonicals clean (`qa/reports/crawl-production-after.json`); test "canonical and og:url…" |
+None open. The December 10 P0s are closed:
+- placeholders: 0 left; `check:launch` reports "No blockers"
+- fake form success: the form is now HoneyBook's own
+- sample calendar data: preview builds only
+- `.html` canonicals: fixed
 
 ### P1: fix before launch
 
 | # | Where | Issue and impact | Fix / next action | Owner | Status and evidence |
 |---|---|---|---|---|---|
-| 5 | Inquiry destination | Email hand-off works, but leads aren't captured in a CRM or counted as `generate_lead` | Pick HoneyBook (embedded form, or an endpoint or Zap that accepts JSON) and set `PUBLIC_INQUIRY_ENDPOINT`. If you embed HoneyBook's own widget instead, I'll swap the form for it. | You | **Blocked ✖** (decision) |
-| 6 | Site-wide | No privacy policy page; needed for GA4 and the form | Venue supplies the policy text; I add `/privacy` and a footer link | Mill 17 / you | **Blocked ✖** |
-| 7 | Analytics | No measurement existed | GTM loader added. It is gated to the production hostname, with consent defaults. Click and lead events go to the dataLayer (plan below). Needs a GTM container and GA4 property. | You (access) | Code **Fixed ✔︎** locally with Google mocked; receipt in GA4 **unverified**, since no container or property exists |
-| 8 | `/bridal-open-house` | RSVP is a `mailto:` link | Set `PUBLIC_RSVP_URL` to the live RSVP form, or leave it if email RSVPs are fine. Only matters until Dec 20. | You | Code ready; **Blocked ✖** (URL) |
-| 9 | Off-site | Google Business Profile, The Knot, WeddingWire and Pinterest URLs (`sameAs`), and `geo` coordinates are empty. The old Wix site and Facebook must show the same name, address and phone. | Claim or verify the profiles; send the URLs and map pin | Mill 17 | **Blocked ✖**. I did not edit any off-site profile. |
-| 10 | Images (all pages) | **Was:** one JPEG per image (165–332 KB) at every screen size; the hero was preloaded on every page | Responsive WebP (480/800/1200/full) via `Figure.astro`; the hero is preloaded on `/` only; the first gallery row loads eagerly | Done | **Fixed ✔︎**. Lighthouse table below |
-| 11 | Every page | **Was:** colour contrast failed. Eyebrows read 4.1:1 on linen, footer headings 1.8:1 on loam, calendar days 2.0:1. | `--brass-deep` darkened to `#7d5a20` (4.9:1 on linen); a lighter brass for loam (4.6:1); darker closed days | Done | **Fixed ✔︎**. axe: 0 contrast violations (`qa/reports/browser-axe-after.txt`) |
-| 12 | `/availability`, `/gallery` | **Was:** invalid ARIA grid (38 critical axe nodes); button names didn't match visible text (23 nodes) | Real buttons with full date and rate names; gallery tiles named by alt text plus visible label | Done | **Fixed ✔︎**. axe; test "no invalid ARIA grid roles" |
-| 13 | Header (mobile menu) | Escape didn't close the menu; focus wasn't managed | Escape closes and returns focus; the menu closes if the screen widens | Done | **Fixed ✔︎** in Chromium and WebKit (`qa/reports/journey-after.txt`); browser test |
-| 14 | Announcement bar | **Was:** rendered hidden, then shown by JS, pushing the page down (CLS 0.067); also kept advertising the event if the site wasn't rebuilt after Dec 20 | Renders visible; a dismissal applies before paint; it removes itself after the event | Done | **Fixed ✔︎**. CLS 0.067 → 0 on `/pricing` and `/gallery` |
-| 15 | Preview vs production hosts | After launch, the production build is also served at `*.pages.dev`, creating a duplicate site | `X-Robots-Tag: noindex` on every `pages.dev` host (`_headers`), plus a ready-to-enable pages.dev → www redirect | Done; enable redirect at launch | **Fixed ◐**. Verified in Cloudflare's local emulator with a `pages.dev` Host header; confirm on the real host |
-| 16 | `/journal/*` | Each guide had only one internal link (from `/journal`) | Linked from `/our-space` (riverside) and `/pricing` (cost guide) | Done | **Fixed ✔︎**. Crawl inbound counts are now 2 |
-| 17 | 320px phones | Rate tables overflowed by 21–39 px (WebKit home, journal post) | Tighter cells at ≤380 px | Done | **Fixed ✔︎**. Browser test at 320 px; WebKit journey |
-| 18 | Short landscape phones | Sticky header plus tour bar covered 49% of a 740×360 screen | Header scrolls away when height ≤520 px | Done | **Fixed ✔︎**. 16% after scrolling, Chromium and WebKit |
+| 1 | Chat → `/api/chat` FAQ fallback (`functions/api/chat.js`) | When Workers AI is unbound, errors, or runs out of free allowance, answers come from keyword matching. The starter button "Where can our guests stay?" returned the capacity FAQ. "Is there a deposit?" got no answer, though the site states a 50% deposit. The `hold→reserve` synonym also sent deposit questions to "How many guests can Mill 17 **hold**?" | Rare words now outweigh common ones (idf), a match must hit the FAQ's question, deposit/payment synonyms added, the ambiguous `hold` synonym removed | Done | **Fixed ✔︎**. `tests/chat.test.mjs`, "every starter question…" (all 4 starters, 2 deposit wordings, off-topic → phone number); 15/15 chat tests |
+| 2 | Chat on phones (`Chat.astro`) | The chat covers the screen at ≤640 px, but Tab moved focus to the skip link, header and RSVP behind it. Screen readers could browse the hidden page (`aria-modal="false"`). The faded-out launcher stayed focusable on every screen size: focus on an invisible control. | Modal on phones (page behind is `inert`, `aria-modal="true"`), non-modal floating panel on desktop, re-evaluated on rotate/resize; launcher gets `visibility:hidden` while open (applied by the chat session from my diagnosis) | Done | **Fixed ✔︎**. Browser tests "chat on a phone…" (12 Tabs never reach the page; nothing left inert after closing) and "chat: opens…" (desktop non-modal) |
+| 3 | `/contact` HoneyBook embed | HoneyBook injects its form iframe with no `title`; axe "frame-title" (serious) at 390 and 1440 px | Page script names the iframe "Mill 17 inquiry form" as soon as it appears | Done; **not yet committed** | **Fixed ✔︎** locally (`qa/reports/journey-2026-12-13.txt`, `browser-after-2026-12-13.txt`: axe 0). The `chatbot` preview still shows it (title `null`) until this file is committed. |
+| 4 | Release | The chat is pushed on `chatbot` (`129b8d4`; its commit message is wrong, a copy of the previous one, and the follow-up commit records that). This session's `contact.astro` fix and `qa/` updates are uncommitted. | Approve the chat follow-up push; commit this session's files; merge `chatbot` to `main`; re-run `npm test`, `check:launch` and `qa/` against the preview | You | **Blocked ✖** (your approval) |
+| 4a | Chat, live AI answers | On the deployed preview, Workers AI answered "How much does a Saturday wedding in June cost?" with "I don't have that detail". The real answer is $10,500 (prime season). Price is couples' first question. | Chat session: explicit month-by-month rates in the knowledge, a prompt rule to give exact figures, default model now `@cf/google/gemma-4-26b-a4b-it` (more neurons per reply, so fewer replies before the free allowance switches to FAQ answers), plus a test for every month; 37/37 locally | Chat session; you approve the push | **Fixed ◐**. Not yet deployed; re-test the June Saturday, March Friday and "cheapest date" wordings on the preview |
+| 5 | Site-wide | No privacy policy page. Needed for GA4's terms, the HoneyBook form (personal data) and the chat (questions go to Cloudflare Workers AI; the function stores nothing) | Venue supplies or approves the policy text; add `/privacy` and a footer link | Mill 17 / you | **Blocked ✖** |
+| 6 | Open house (home banner, `/bridal-open-house`, Event schema, `llms.txt`, chat knowledge) | All switch to post-event content **at build time**. Only the top notice bar removes itself in the browser. Without a rebuild after 6 PM on Dec 20, the site advertises a past event. | Redeploy after 6 PM on Dec 20 (Pages → Deployments → Retry deployment), or set up a Pages deploy hook on a schedule. If launch is after Dec 20, the launch deploy covers it. | You | **Open**, dated |
+| 7 | Analytics | GTM and GA4 have no container or property yet | Create them, set `PUBLIC_GTM_ID`, verify per the plan below | You (access) | Code **Fixed ✔︎** with Google mocked; receipt in GA4 **unverified** |
+| 8 | HoneyBook redirect | After a submission, HoneyBook must send visitors to `/contact/thanks` (the only confirmed-lead signal) | At cutover only: in HoneyBook, set the form's redirect to `https://www.mill17events.com/contact/thanks`. Before cutover the old Wix site uses the same form. | You | **Fixed ◐**. Page exists, is noindex, and fires `generate_lead` once per tab |
+| 9 | Off-site | `geo` coordinates, Pinterest, The Knot and WeddingWire URLs are empty. The Google Business Profile must match the site's name, address and phone. | Claim or verify the profiles; send the URLs and the map pin | Mill 17 | **Blocked ✖**. I edited no off-site profile. |
 
 ### P2: can follow launch
 
 | # | Where | Issue | Next action | Status |
 |---|---|---|---|---|
-| 19 | Dependencies | `npm audit`: Astro 5.18 has advisories; the fix is Astro 7 (major). Each affects SSR, server islands, view transitions, the image endpoint or request input. This site uses none of them: it is fully static and built from repo data. `puppeteer-core` advisories are dev-only. | Upgrade to Astro 7 in its own change after launch, and re-run `npm test` and `qa/` | Not exploitable as built; **open** |
-| 20 | `/availability` | Rates only, with no real open or booked status | Connect HoneyBook availability (or keep rates plus a tour CTA) | Open |
-| 21 | Security headers | CSP limits framing, `<base>` and plugins only | Once GTM tags are final, add a `script-src`/`frame-src` allowlist (GTM, GA, Vimeo, Google Maps, HoneyBook) | Open |
-| 22 | Imagery | 10 of 12 images are labeled renderings | Replace with real photography after the first events; run `npm run images` | Open |
-| 23 | Cosmetic | Gallery square tiles sit 3 px lower than wide tiles (pre-existing); 11 px uppercase table headers on 320 px phones | Polish | Open |
-| 24 | Inline scripts | Three pages pass build data through `define:vars` | Switch to `data-*` attributes when upgrading Astro | Open |
+| 10 | Dependencies | `npm audit`: 8 advisories (1 critical: Astro `define:vars` script-tag sanitization). Here `define:vars` only carries constants from the repo's own data, never visitor input, so it isn't exploitable as built. Others are build-time (sharp, zod, css-what) or the dev server (esbuild). | Upgrade to Astro 7 (major) in its own change; re-run `npm test` and `qa/` | Open |
+| 11 | Performance | Lab mobile LCP on `/`, `/gallery` and `/our-space` is 2.6–2.9 s, over the 2.5 s budget; the LCP element is the hero photo (800w WebP) | Try a 640w/AVIF hero variant and trim gallery first-row images; re-measure | Open |
+| 12 | `/contact` weight | 1.4 MB transfer, mostly HoneyBook's form widget (third party) | Accept (it's the conversion form); revisit if field INP or LCP suffer | Open, accepted |
+| 13 | `/api/chat` rate limit | 20 questions per 10 min per IP, **per isolate** (best effort) | Add a Cloudflare rate-limiting rule on `/api/chat` if abuse appears | Open |
+| 14 | Chat fallback coverage | Some wordings ("where are you located") get "call us" instead of the address FAQ. Safe (never wrong), but less helpful. | Add synonyms as real questions come in | Open |
+| 15 | Security headers | CSP limits framing, `<base>` and plugins only | After GTM tags are final, add `script-src`/`frame-src` allowlists (GTM, GA, Vimeo, Google Maps, HoneyBook) and re-run the journeys | Open |
+| 16 | Imagery | 10 of 12 images are labeled renderings | Replace with real photos after the first events; `npm run images` | Open |
+| 17 | Cosmetic | 11 px eyebrows at 320 px; the `/our-space` sub-nav scrolls sideways with no visible scrollbar hint | Polish | Open |
+| 18 | QA tooling | `qa/journey.mjs` still tested the pre-HoneyBook form and crashed on the chat's hidden submit button | Rewritten to check that the HoneyBook form loads, its iframe title, and the blocked-HoneyBook fallback. It never submits, so it never creates a real lead. | **Fixed ✔︎** |
+| 19 | Tests | Two chat browser tests failed intermittently: a cancelled CSS animation rejects `animation.finished` | Tolerate cancelled animations in the waits | **Fixed ✔︎**. 36/36 on 3 consecutive runs |
 
-Already fine:
-- **Old URLs:** 9 Wix URLs inventoried (sitemap, link crawl and 40 probed paths). 5 keep their path, and 4 plus 15 aliases redirect, all in one hop (`npm run check:redirects`).
-- **Status codes:** real 404s. `.html` and trailing-slash variants 308 to the clean URL.
-- **Search basics:** unique titles and descriptions, one H1 per page, JSON-LD parses, the sitemap lists exactly the 14 indexable 200 pages, and `robots.txt` points at the right sitemap per host.
-- **Content in raw HTML:** all copy is in the raw HTML. Only the interactive calendar grid needs JS, and the same rates are now in a static table.
-- **Not applicable:** checkout and payments (no e-commerce), and client-side routing.
+**Branch preview, real Cloudflare** (https://chatbot.mill17-website-rebuild-emh.pages.dev, commit `129b8d4`, preview build):
+- `X-Robots-Tag: noindex` on every path of the branch host. This confirms on real Cloudflare that the `*.pages.dev` header rule keeps preview hosts out of search.
+- crawl clean (`qa/reports/crawl-chatbot-preview-2026-12-13.json`)
+- journeys pass in Chromium and WebKit: menu, tour bar, landscape, lightbox, HoneyBook form plus its blocked fallback, availability (`journey-chatbot-preview-2026-12-13.txt`)
+- axe: only the uncommitted `frame-title` item (`browser-chatbot-preview-2026-12-13.txt`)
+- live `/api/chat` answers from Workers AI (`X-Chat-Source: ai`). The hotels answer is correct; the price answer failed (#4a).
+
+Checked and fine:
+- **Crawl** (`qa/reports/crawl-production-2026-12-13.json`; production build in the Pages emulator, canonical origin www):
+  - 14 sitemap URLs, all 200 and indexable, canonical on www
+  - unique titles and descriptions, one H1 each
+  - no orphans, broken links or broken anchors; JSON-LD parses
+  - real 404; `.html` and trailing-slash URLs 308 in one hop
+  - `robots.txt` names the right sitemap per host
+- **Live preview** (`crawl-preview-live-2026-12-13.json`): every page `noindex` (meta and `X-Robots-Tag`), as it should be.
+- **Raw HTML vs hydrated:** every page's copy, links and metadata are in the server HTML. The chat panel and calendar grid are the only script-built UI; the same rates are in a static table.
+- **Old URLs:** the 9 Wix URLs are mapped in `public/_redirects` (unchanged since Dec 10; `npm run check:redirects` verifies them on a live host).
+- **Security and secrets:**
+  - no secrets in the repo, no mixed content
+  - HoneyBook, Vimeo and Maps all load under the current `_headers`
+  - `/api/chat` rejects other origins (403), non-JSON (415), oversized bodies (413) and GET (404)
+  - the chat renders model text as text, never HTML (test)
+- **AI discovery and GEO:**
+  - `llms.txt`, the FAQ, structured data and the chat knowledge are all generated from `src/data/site.ts`, so prices and policies can't drift apart
+  - answers cover what couples ask first: cost, catering, bar, rain plan, end time, deposit, hotels, accessibility
+- **N/A:** e-commerce and checkout, client-side routing.
 
 ---
 
 ## Before / after
 
-**Test conditions:** production-mode build (`PUBLIC_POC=false`) served by Cloudflare's local Pages emulator (`wrangler pages dev`, which applies `_headers` and `_redirects`). Lighthouse 12 uses its mobile profile: emulated Moto G Power, simulated slow 4G, 4× CPU. Figures are the **median of 3 runs** and are lab data only. **No field data exists yet:** the site has no real traffic, so check CrUX and Search Console Core Web Vitals about 28 days after launch.
+**Test conditions:**
+- production build (`PUBLIC_POC=false`) served by `wrangler pages dev`, which applies `_headers`/`_redirects` and runs `/api/chat`
+- Lighthouse 12 mobile profile (Moto G Power, simulated slow 4G, 4× CPU)
+- median of 3 runs; lab data only
 
-| Route | LCP (s) | Transfer | CLS | Perf | A11y | axe serious/critical @390 | LCP element |
+**No field data exists:** the site has no traffic yet. Check CrUX or PageSpeed Insights about 28 days after launch.
+
+**Important:** this machine's lab numbers drifted about 0.5–0.7 s from December 10, so those figures aren't comparable. To judge the chat fairly, I measured the last commit (no chat) and today's working tree back to back.
+
+| Route | LCP no chat → with chat (s) | FCP (s) | CLS | Transfer (KB) | Perf | A11y / SEO | LCP element |
 |---|---|---|---|---|---|---|---|
-| `/` | 4.83 → **2.35** | 1,396 → **487 KB** | 0 → 0.024 | 82 → **97** | 96 → **100** | 1 rule (6 nodes) → **0** | hero photo (now 800w WebP) |
-| `/gallery` | 6.63 → **2.89** | 2,900 → **622 KB** | 0.069 → **0** | 75 → **95** | 96 → **100** | 2 rules (13) → **0** | first tile (was lazy-loaded) |
-| `/our-space` | 3.57 → **2.45** | 2,544 → **806 KB** | 0.028 → 0.027 | 91 → **97** | 96 → **100** | 1 rule (6) → **0** | hero rendering |
-| `/pricing` | 1.22 → 1.31 | 669 → **218 KB** | 0.067 → **0** | 92 → **100** | 96 → **100** | 1 rule (4) → **0** | intro text |
-| `/contact` | 1.26 → 1.39 | 932 → **604 KB** | 0 → 0 | 100 → 100 | 96 → **100** | 1 rule (3) → **0** | intro text |
-| `/journal/wedding-venue-cost-kalamazoo` | 1.17 → 1.76 | 762 → **242 KB** | 0 → 0 | 93 → **100** | 96 → **100** | 1 rule (3) → **0** | H1 |
-| `/availability` | n/a | n/a | n/a | n/a | n/a | 4 rules (66) → **0** | n/a |
+| `/` | 2.80 → 2.64 | 1.69 → 1.67 | 0.024 | 487 → 493 | 95 → 96 | 100 / 100 | hero photo |
+| `/pricing` | 1.36 → 1.44 | 1.22 → 1.22 | 0 | 218 → 223 | 100 → 100 | 100 / 100 | intro text |
+| `/gallery` | 2.72 → 2.86 | 0.92 → 0.91 | 0 | 622 → 651 | 96 → 95 | 100 / 100 | first tile |
+| `/our-space` | 2.57 → 2.64 | 1.53 → 1.59 | 0.029 | 806 → 812 | 97 → 96 | 100 / 100 | hero rendering |
+| `/contact` | 1.82 → 2.05 | 1.52 → 1.67 | 0 | 1,371 → 1,400 | 99 → 98 | 100 / 100 | intro text |
+| `/journal/wedding-venue-cost-kalamazoo` | 2.42 → 2.49 | 1.67 → 1.68 | 0 | 242 → 247 | 97 → 97 | 100 / 100 | H1 |
 
-Total blocking time was 300+ ms on `/pricing` and the journal post. It is now 0 ms on every route measured. Text-LCP pages moved ±0.5 s between runs: that is noise, not a regression.
+The chat costs about 5–29 KB and **no measurable paint time**: differences are within run-to-run spread (the home page alone ranged 1.96–3.10 s). Total blocking time is 0 ms on every route.
 
-**Performance budgets** (check after any design or content change; re-measure with `qa/lh.mjs`):
+| axe-core (serious/critical) | Dec 13 before fixes | After |
+|---|---|---|
+| 14 routes × 5 widths (320–1440) | 1 rule: `frame-title` on `/contact` (390, 1440) | **0** (`qa/reports/browser-after-2026-12-13.txt`) |
+
+**Performance budgets** (re-measure with `qa/lh.mjs` after design or content changes):
 
 | Budget | Limit | Now |
 |---|---|---|
-| Mobile LCP, lab, largest templates | ≤ 2.5 s | 1.3–2.9 s (gallery 2.9 s is over: P2, trim the first-row images) |
-| CLS | ≤ 0.05 | ≤ 0.027 |
-| Transfer, home / gallery / other | ≤ 600 / 800 / 400 KB | 487 / 622 / 218–806 KB (`/our-space` 806 KB and `/contact` 604 KB are over: Chrome starts lazy images and the map embed early because they sit within its lazy-load distance; P2) |
-| Site JavaScript | ≤ 30 KB | ~3 KB external + small inline |
+| Mobile LCP (lab), largest templates | ≤ 2.5 s | 1.4–2.9 s. **Over:** home, gallery, our-space (P2 #11) |
+| CLS | ≤ 0.05 | ≤ 0.029 |
+| Transfer, home / gallery / other first-party | ≤ 600 / 800 / 400 KB | 493 / 651 / 223–812 KB (`/our-space` over; `/contact` is mostly HoneyBook) |
+| Site JavaScript (first party) | ≤ 30 KB | about 6 KB (chat 5.2 KB, tracking 0.6 KB) + small inline |
 | Any single delivered image | ≤ 250 KB | largest variant 213 KB |
 
-**Evidence (in this repo):**
-- `qa/reports/lighthouse-{before,after}.json`
-- `qa/reports/crawl-production-{before,after}.json`
-- `qa/reports/browser-axe-{before,after}.txt`
-- `qa/reports/journey-after.txt`
-- `qa/reports/analytics-after.txt`
-- screenshots in `qa/screenshots/`
-- full-page before/after shots and HTML Lighthouse reports were generated during QA but not committed; re-run `qa/` to regenerate them
+**Evidence** (paths relative to the repo):
+- `qa/reports/crawl-production-2026-12-13.json`, `crawl-production-after-2026-12-13.json`, `crawl-preview-live-2026-12-13.json`
+- `qa/reports/browser-baseline-1213.txt` (before), `browser-after-2026-12-13.txt` (after): axe, overflow, console, failed requests, tap targets
+- `qa/reports/journey-2026-12-13.txt`: Chromium and WebKit journeys
+- `qa/reports/lighthouse-2026-12-13-ab.json`: the A/B medians; HTML reports in `qa/reports/lh-ab-head/` and `lh-ab-chat/` (gitignored, local only)
+- screenshots at 390 and 1440 px for 5 templates: `qa/shots/baseline-1213/` and `qa/shots/after-1213/` (gitignored, local only)
 
 **Coverage:**
-- 14 routes at 320, 375, 390, 768 and 1440 px in Chromium (headless Chrome), plus WebKit (Playwright) at 320 and 390 px and 740×360 landscape.
-- All of this is **emulation; no real-device testing was done**.
-- Screen-reader output was not tested with NVDA or VoiceOver; names, roles and focus were checked through the accessibility tree and keyboard runs.
-- No lint or type-check tooling is configured in the repo, so none was run. The build, 15 regression tests, the crawl, axe, Lighthouse and the journey scripts were all run.
+- **Chromium** (headless Chrome): 14 routes at 320, 375, 390, 768 and 1440 px.
+- **WebKit** (Playwright): 320 and 390 px, plus 740×360 landscape.
+- **Emulation only:** no real-device testing.
+- **Screen readers:** NVDA and VoiceOver were not run. Names, roles, modality and focus were checked via the DOM and keyboard runs.
+- **Workers AI:** tested locally with a stub; the FAQ fallback was tested for real through the emulator. On the deployed preview I made only 2 live AI calls, to spare the free daily allowance.
+- **No lint or type-check tooling** exists in the repo, so none was run. Build, 36 tests (×3), `check:launch`, crawl, axe, Lighthouse, journeys and analytics checks were run.
 
 ---
 
 ## Measurement plan
 
-The business goal is couples booking a tour or sending an inquiry. Events are pushed to `dataLayer` by `src/scripts/track.ts` and leave the browser only through GTM. They carry no names, emails, phone numbers or message text (verified: `PII in any dataLayer entry false`).
+The business goal is a couple **booking a tour** or **sending an inquiry**. Events are pushed to `dataLayer` (`src/scripts/track.ts`, `Chat.astro`) and leave the browser only through GTM. GTM loads only on `www.mill17events.com`, or with `?gtm_debug` from Tag Assistant, so preview, localhost and QA traffic never reach reporting.
 
-| Event | Trigger (precise) | Parameters | Key event? |
+**Verified today**, with Google mocked (`qa/analytics.mjs`):
+- 0 GTM requests on localhost; exactly 1 `gtm.js` with `?gtm_debug`, after the consent defaults
+- 1 event per click
+- `generate_lead` once on `/contact/thanks` and not again on reload
+
+**PII:** events carry no PII and never the chat question text (test asserts it).
+
+| Event | Trigger | Parameters | Key event? |
 |---|---|---|---|
-| `page_view` | GA4 Configuration/Google tag on GTM **All Pages** (one per page load; no client-side routing) | GA4 defaults | No |
-| `tour_click` | Click on any `[data-track="tour_click"]` link (header, mobile tour bar, hero, calendar, footer, contact) to the HoneyBook scheduler. This is a **hand-off, not a booking**. | `link_location` (header, tour_bar, main, footer), `page_path`, `link_text` | **Yes** (primary) |
-| `phone_click` | Click on any `tel:` link | `link_location`, `page_path` | **Yes** |
-| `generate_lead` | Inquiry endpoint returned 2xx. **The only confirmed lead.** | `form_name`, `event_type` | **Yes** |
-| `inquiry_email_handoff` | Valid form submitted with no endpoint configured (email app opened) | `form_name`, `event_type` | No (unconfirmed) |
-| `form_start` / `form_error` | First input in the form / endpoint failure | `form_name` | No |
-| `email_click`, `directions_click`, `rsvp_click` | `mailto:`, Get directions, and open house RSVP links | `link_location`, `page_path` | No |
+| `page_view` | GA4 Google tag on All Pages (one per load; no client-side routing) | defaults | No |
+| `tour_click` | Click on a `[data-track="tour_click"]` link to the HoneyBook scheduler (header, tour bar, main, footer, chat). A **hand-off, not a booked tour.** | `link_location`, `page_path`, `link_text` | **Yes** |
+| `phone_click` | Click on a `tel:` link | `link_location`, `page_path` | **Yes** |
+| `generate_lead` | `/contact/thanks` loaded (HoneyBook's after-submit redirect), once per tab. The best on-site lead signal; still reconcile with HoneyBook's inbox. | `form_name` | **Yes** |
+| `email_click`, `directions_click`, `rsvp_click` | `mailto:`, Get directions, RSVP links | `link_location`, `page_path` | No |
+| `chat_open`, `chat_question`, `chat_link` | First chat open per tab, each question, each link clicked in a reply | `page_path`, `question_source` (typed/suggestion); **never the question text** | No |
 
-**Where it's configured:** `PUBLIC_GTM_ID` (build-time). The GTM container is published by you.
-
-**Why QA and preview traffic stays out:**
-- GTM loads only on `www.mill17events.com`, or when GTM Preview adds `?gtm_debug`.
-- pages.dev, localhost and test builds never load it. This was verified: on 127.0.0.1 there were 0 GTM requests, and with `?gtm_debug` exactly one.
-
-**Verified so far:**
-- dataLayer pushes and the GTM request, with Google mocked.
-
-**Not yet verified:**
-- Receipt in the correct GA4 property, which requires your container and property. To check it:
-  1. In GTM, create GA4 event tags for the events above, triggered by Custom Event = event name. Pass the parameters as event parameters. Click **Preview**, enter `https://www.mill17events.com`, and confirm.
-  2. In Tag Assistant, load `/`. Expect **one** `gtm.js` plus your GA4 config tag firing once. Click **Book a Tour**, and expect one `tour_click` with `link_location=header`. On a phone-width window, tap **Call**, and expect one `phone_click` with `link_location=tour_bar`.
-  3. In GA4 Admin → DebugView, the same events appear within about a minute, under the right property (check the measurement ID).
-  4. Send one real test inquiry, clearly marked as a test, to confirm `generate_lead` arrives once and the lead lands in HoneyBook. Then delete the test lead and add your IP under GA4 → Data streams → Define internal traffic, and set the filter to Active.
-  5. Mark `tour_click`, `phone_click` and `generate_lead` as key events in GA4.
+**GA4 receipt (needs your container and property):**
+1. In GTM, add a GA4 Google tag on All Pages, plus GA4 event tags with trigger Custom Event = each event name above, passing the parameters. Click **Preview** and enter `https://www.mill17events.com`.
+2. In Tag Assistant, load `/`. Expect one `gtm.js` and one GA4 config. Click **Book a Tour**: expect one `tour_click` with `link_location=header`. At phone width, tap **Call**: expect one `phone_click` with `link_location=tour_bar`.
+3. In GA4 → Admin → DebugView, the same events appear within about a minute, under the measurement ID you expect.
+4. Send one inquiry marked **TEST** through `/contact`. Expect it in HoneyBook, and one `generate_lead` in DebugView. Delete the test lead. Add your IPs under Data streams → Define internal traffic, and set the filter to Active.
+5. Mark `tour_click`, `phone_click` and `generate_lead` as key events.
 
 **Consent (as built):**
-- analytics storage is granted and advertising storage is denied (Consent Mode v2 defaults); there is no banner
-- this is a policy choice for you to confirm (see Decisions)
+- analytics storage granted, ads storage denied, no banner
+- a policy choice for you (see Decisions)
 
 ---
 
@@ -165,81 +192,93 @@ The business goal is couples booking a tour or sending an inquiry. Events are pu
 
 **Before cutover**
 
-1. **Run the launch gate.** In a terminal in the repo, run `npm ci`, then `npm test` (after `npm run build`), then `npm run check:launch` with the production variables set in your shell. Expect 15/15 tests passing and **No blockers**. Do not launch if any blocker remains.
-2. **Set production variables.** In Cloudflare dashboard → Workers & Pages → mill17-website-rebuild → Settings → Variables (Production), set:
-   - `PUBLIC_POC=false`
-   - `PUBLIC_INQUIRY_ENDPOINT`
-   - `PUBLIC_GTM_ID`
-   - optionally `PUBLIC_RSVP_URL`
+1. **Commit and gate.** Approve and merge the `chatbot` commit plus today's fixes to `main`. In the repo, run `npm ci`, then `npm run build`, `npm test` and `npm run check:launch`. Expect 36/36 and **No blockers**. Stop if not.
+2. **Production variables.** Cloudflare → Workers & Pages → mill17-website-rebuild → Settings → Variables (Production):
+   - set `PUBLIC_POC=false` and `PUBLIC_GTM_ID`
+   - optionally set `PUBLIC_RSVP_URL` (only before Dec 20)
+   - confirm the `AI` binding (or `CHAT_AI=off` to launch the chat in FAQ-only mode)
 
-   Then trigger a deploy. Expect a green build, and pages on the pages.dev URL now with no `noindex` meta, but with an `X-Robots-Tag: noindex` header: check with `curl -I`.
-3. **Prepare rollback.** Note the current Wix DNS records (screenshot them) and the last good Pages deployment. Rollback = Pages → Deployments → previous deployment → "Rollback", and/or restore the Wix DNS.
+   Redeploy. **Expect:** a green build. `curl -I https://mill17-website-rebuild-emh.pages.dev/pricing` shows `X-Robots-Tag: noindex`, and the HTML has no `noindex` meta.
+3. **Rollback prep.** Screenshot the current Wix DNS records and note the last good Pages deployment. **Rollback** = Pages → Deployments → previous → Rollback (bad deploy), or restore the Wix DNS (bad launch).
 
 **Cutover**
 
-4. **Add the custom domains.** In Pages → Custom domains, add `www.mill17events.com` and `mill17events.com`. Then add a Redirect Rule (Cloudflare zone): apex → `https://www.mill17events.com/$1`, 301. Expect both to show **Active** with SSL issued.
-5. **Turn on the preview redirect.** Uncomment the last line of `public/_redirects` (pages.dev → www), commit and deploy. Expect `https://mill17-website-rebuild-emh.pages.dev/pricing` to 301 to `https://www.mill17events.com/pricing`.
+4. **Custom domains.** Pages → Custom domains: add `www.mill17events.com` and `mill17events.com`. Add a zone Redirect Rule: apex → `https://www.mill17events.com/$1` (301). **Expect:** both **Active**, SSL issued.
+5. **Preview redirect.** Uncomment the last line of `public/_redirects`, commit and deploy. **Expect:** `https://mill17-website-rebuild-emh.pages.dev/pricing` returns 301 to `https://www.mill17events.com/pricing`.
+6. **HoneyBook redirect.** In HoneyBook, set the contact form's redirect to `https://www.mill17events.com/contact/thanks`.
 
-**Verify production** (roll back if any of steps 6–9 fails and can't be fixed within the hour)
+**Verify production.** Roll back if any of steps 7–10 fails and can't be fixed within the hour.
 
-6. **Redirects.** Run `npm run check:redirects -- https://www.mill17events.com`. Expect "All redirects check out". Also check that `http://` and the apex 301 to `https://www.`.
-7. **Indexability.** Run `curl -sI https://www.mill17events.com/pricing` and view-source on 3 pages. Expect:
-   - 200
-   - no `X-Robots-Tag`
-   - no `noindex` meta
-   - canonical = `https://www.mill17events.com/pricing`
-   - `/robots.txt` → `Sitemap: https://www.mill17events.com/sitemap-index.xml`
+7. **Redirects and status codes.** Run `npm run check:redirects -- https://www.mill17events.com`. **Expect:**
+   - "All redirects check out"
+   - `http://` and the apex 301 to `https://www.`
+   - `/nope` returns 404
+8. **Indexability.** Run `curl -sI https://www.mill17events.com/pricing` and view-source on `/`, `/pricing` and `/faq`. **Expect:**
+   - 200, with no `X-Robots-Tag` and no `noindex` meta
+   - canonical = the www URL
+   - `/robots.txt` points at `https://www.mill17events.com/sitemap-index.xml`
    - `/sitemap-0.xml` lists 14 www URLs
-   - `/nope` → 404
-8. **Primary journey, on a real iPhone and a real Android.**
-   - Open `/`, then Schedule a Tour → the HoneyBook scheduler loads.
-   - Call → the dialer opens.
-   - `/contact` → submit one marked **test** inquiry → the thank-you appears **and** the lead arrives in HoneyBook or the inbox.
-   - `/availability` → pick a date → its rate shows.
+   - then run `node qa/crawl.mjs https://www.mill17events.com qa/reports/crawl-live.json https://www.mill17events.com`, which should report no problems
+9. **Primary journey, on a real iPhone and a real Android:**
+   - `/` → **Schedule a Tour**: the HoneyBook scheduler opens
+   - **Call**: the dialer opens
+   - `/contact`: send one **TEST** inquiry. You land on `/contact/thanks`, **and** the lead appears in HoneyBook.
+   - `/availability`: pick a date and its rate shows
+   - Open the chat, tap "How much does a wedding cost?": a correct answer with a `/pricing` link. The response header `X-Chat-Source` should be `ai`.
 
-   **If the inquiry doesn't arrive, roll back or unset `PUBLIC_INQUIRY_ENDPOINT`**: the form falls back to email hand-off.
-9. **Tags.** Run steps 2–3 of the GA4 verification above in GTM Preview and DebugView. Publish the GTM container only after they pass. Expect one `page_view` per load and one event per click.
+   **If the inquiry doesn't arrive in HoneyBook, roll back.** It is the business.
+10. **Tags.** Run GA4 steps 2–4 above in Tag Assistant and DebugView, and publish the GTM container only after they pass. **Expect:** one `page_view` per load and one event per click.
 
 **After it's live**
 
-10. **Search Console and Bing.** Verify the domain property (DNS TXT) and submit `https://www.mill17events.com/sitemap-index.xml`. Use URL Inspection on `/`, `/pricing` and `/availability` → "URL is available to Google". Import into Bing Webmaster Tools.
-11. **Structured data and previews.** Run Google Rich Results Test on `/`, `/faq`, `/bridal-open-house` (until Dec 20) and the cost guide, and the Schema.org validator on the same. Expect no errors.
-    - The `EventVenue`/`LocalBusiness`, `BreadcrumbList` and `Article` markup is valid.
-    - FAQ rich results are limited by Google to government and health sites, so `FAQPage` will validate but won't show as a rich result.
-    - Paste a URL into iMessage or Slack to confirm the link-preview card.
-12. **Monitoring pass.** Do this at day 1, day 7 and day 28:
-    - Search Console: Pages report (indexed count heading to 14, no "Duplicate, Google chose different canonical"), 404s from old URLs, Core Web Vitals once there is field data
-    - GA4: `tour_click`, `phone_click` and `generate_lead` volume against HoneyBook's actual inquiries and tours
-    - Cloudflare: Pages → Functions/analytics for 4xx/5xx
-    - CrUX or PageSpeed Insights field data at about 28 days; target LCP ≤ 2.5 s and CLS ≤ 0.1 at the 75th percentile
+11. **Search Console and Bing.**
+    - verify the domain property (DNS TXT)
+    - submit the sitemap
+    - URL Inspection on `/`, `/pricing` and `/availability`: "URL is available to Google"
+    - import into Bing Webmaster Tools
+12. **Structured data and previews.**
+    - Rich Results Test and the Schema.org validator on `/`, `/faq` and the cost guide: no errors
+    - `FAQPage` will validate but won't show as a rich result: Google limits FAQ results to government and health sites
+    - paste a URL into iMessage or Slack to check the preview card
+13. **Dec 20, after 6 PM: redeploy** (Pages → Deployments → Retry). **Expect:** `/bridal-open-house` says "Thank you for coming", and the home banner and Event schema are gone.
+14. **Monitoring: day 1, day 7, day 28.**
+    - **Search Console:** indexed pages heading to 14, no "Duplicate, Google chose different canonical", old-URL 404s
+    - **GA4:** `tour_click`, `phone_click` and `generate_lead` against HoneyBook's real inquiries and tours
+    - **Cloudflare:** Pages Functions errors and 5xx; Workers AI usage against the 10k neurons/day free allowance (over it, the chat answers from the FAQ)
+    - **Day 28:** CrUX or PageSpeed Insights field data; target LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at the 75th percentile
 
-**Roll back immediately if:** the inquiry or tour hand-off fails, the site shows `noindex` or `[fill in]` in production, or 5xx errors appear. Re-pointing DNS to Wix is the full rollback; Pages "Rollback" covers a bad deploy.
+**Roll back immediately if:**
+- the inquiry or tour hand-off fails
+- production shows `noindex` or a `[fill in]`
+- 5xx errors appear
+
+DNS back to Wix is the full rollback; Pages "Rollback" covers a bad deploy.
 
 ---
 
 ## Decisions and access I need from you
 
-1. **Venue facts for the 44 placeholders.** These are the P0. Fastest path: a 20-minute call with the venue, or answers in a doc, and I'll make the edits.
-2. **Inquiry destination.** Choose one:
-   - a HoneyBook embedded form (I replace ours)
-   - an endpoint or Zap URL that accepts JSON (set `PUBLIC_INQUIRY_ENDPOINT`)
-   - keep the email hand-off
-3. **Analytics and consent.**
-   - Do you want GA4 at all?
-   - If so, I need GTM container and GA4 property access (or the IDs), plus a privacy policy.
-   - Confirm "analytics on, ads off, no banner" (common for US-only venues), or ask for a consent banner.
-4. **AI crawler policy.** `robots.txt` currently allows every crawler, including the training crawlers (`GPTBot`, `Google-Extended`, `Applebot-Extended`, `ClaudeBot`) as well as AI search crawlers.
-   - Allowing search crawlers helps the venue get cited.
-   - Allowing training crawlers is a separate choice with no ranking benefit.
+1. **Approve the `chatbot` commit and merge**, then redeploy the preview so I can re-run the QA suite against the real host.
+2. **Privacy policy:** text from the venue, or approval of a draft. It should mention HoneyBook, GA4 (if used) and the chat (questions are processed by Cloudflare Workers AI and not stored).
+3. **Chat on day one?**
+   - Options: Workers AI on, as configured now; FAQ-only (`CHAT_AI=off`); or the chat off until after launch.
+   - Also confirm the Cloudflare plan: on Workers Free, an exhausted allowance falls back to the FAQ instead of billing.
+4. **Analytics and consent:**
+   - GTM container and GA4 property, or their IDs
+   - confirm "analytics on, ads off, no banner" (common for US-only venues), or ask for a consent banner
+5. **Launch date relative to Dec 20.** Launching before means a redeploy on the 20th, plus `PUBLIC_RSVP_URL` if RSVPs shouldn't go by email.
+6. **AI crawler policy.**
+   - `robots.txt` allows all crawlers, including training crawlers (`GPTBot`, `Google-Extended`, `Applebot-Extended`, `ClaudeBot`).
+   - Allowing AI *search* crawlers helps the venue get cited; allowing *training* is a separate choice with no ranking benefit.
    - Tell me if you want training crawlers blocked.
-   - `llms.txt` exists but is not a ranking signal.
-5. **Cloudflare and DNS access** on launch day: the custom domain, the redirect rule, and production variables.
-6. **Off-site profiles.** The venue's Google Business Profile, The Knot and WeddingWire listings, and the map pin coordinates.
+   - `llms.txt` is accurate, but it isn't a ranking signal.
+7. **Cloudflare and DNS access** on launch day.
+8. **Off-site profiles:** Google Business Profile, The Knot, WeddingWire, Pinterest URLs and the map pin.
 
-**Not done, by design** (per the brief):
-- nothing was pushed or deployed
-- no DNS or production settings changed
-- no GTM container published and no sitemap submitted
-- no live form submissions or conversions
+**Not done, by design:**
+- nothing was committed, pushed or deployed from this session
+- no DNS, Cloudflare, HoneyBook or GTM settings changed
+- no live form submissions
+- no off-site profiles edited
 
-The existing pages.dev preview still runs the previous commit; none of these fixes are live there yet.
+A parallel session owns the chat files and the `chatbot` branch. Its fixes to chat files were coordinated with it.

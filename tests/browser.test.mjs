@@ -5,16 +5,34 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { onRequestPost } from '../functions/api/chat.js';
 
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && existsSync(p));
 const dist = new URL('../dist/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
 let server, browser, base;
+// /api/chat runs the real Pages Function, with Workers AI stubbed: 'ai' streams a canned reply, 'down' returns a 500.
+let chatMode = 'ai';
+const chatReply = 'Venue rental runs $8,000 to $10,500. See /pricing for every date, or call (269) 359-0286.';
+const chatEnv = () => ({
+  ASSETS: { fetch: async u => new Response(readFileSync(join(dist, new URL(u).pathname))) },
+  AI: { run: async () => new ReadableStream({ start(c) {
+    for (const w of chatReply.split(/(?<= )/)) c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ response: w })}\n\n`));
+    c.enqueue(new TextEncoder().encode('data: [DONE]\n\n')); c.close();
+  } }) },
+});
+async function chatApi(req, res) {
+  if (chatMode === 'down') { res.writeHead(500); return res.end(); }
+  const chunks = []; for await (const c of req) chunks.push(c);
+  const r = await onRequestPost({ env: chatEnv(), request: new Request(base + '/api/chat', { method: 'POST', headers: req.headers, body: Buffer.concat(chunks) }) });
+  res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer()));
+}
 
 before(async () => {
   if (!CHROME) return;
   server = createServer((req, res) => {
+    if (req.method === 'POST' && req.url === '/api/chat') return chatApi(req, res);
     let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index';
     let f = join(dist, p); if (!existsSync(f) || statSync(f).isDirectory()) f += '.html';
     if (!existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -78,5 +96,101 @@ test('availability: choosing a date shows its rate and the tour call to action',
   const s = await p.evaluate(() => ({ shown: !document.querySelector('[data-picked]').hidden, rate: document.querySelector('[data-pick-rate]').textContent }));
   assert.equal(s.shown, true);
   assert.match(s.rate, /Venue rental: \$\d/);
+  await p.close();
+});
+
+// ---------- Chat assistant ----------
+// Waits for the opening animation too: clicks during it can land where the panel was a moment ago.
+const openChat = async p => {
+  await p.click('[data-chat-open]');
+  await p.waitForSelector('#chat-panel:not([hidden])');
+  await p.$eval('#chat-panel', n => Promise.all(n.getAnimations().map(a => a.finished.catch(() => {}))));
+};
+const lastBot = p => p.$$eval('.chat-log .msg.bot', n => n.at(-1)?.textContent || '');
+
+test('chat: opens from the launcher, focuses the question box, and Escape closes it back to the launcher', { skip: !CHROME && 'Chrome not found' }, async () => {
+  const p = await page('/', 1280);
+  await openChat(p);
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'chat-input');
+  assert.equal(await p.$eval('[data-chat-open]', b => b.getAttribute('aria-expanded')), 'true');
+  assert.equal(await p.$eval('#chat-panel', n => n.getAttribute('aria-modal')), 'false', 'on desktop the chat floats beside the page, non-modal');
+  assert.equal(await p.evaluate(() => [...document.body.children].some(n => n.inert)), false, 'desktop page stays usable while the chat is open');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.$eval('#chat-panel', n => n.hidden), true);
+  assert.equal(await p.evaluate(() => document.activeElement?.hasAttribute('data-chat-open')), true);
+  await p.close();
+});
+
+test('chat: a starter question streams an answer with working links, and the chat follows to the next page', { skip: !CHROME && 'Chrome not found' }, async () => {
+  chatMode = 'ai';
+  const p = await page('/', 1280);
+  await p.evaluate(() => sessionStorage.clear());
+  await openChat(p);
+  await p.click('[data-chat-starters] [data-q]');
+  await p.waitForFunction(() => /10,500/.test(document.querySelectorAll('.chat-log .msg.bot')[1]?.textContent || ''));
+  assert.equal(await p.$eval('[data-chat-starters]', n => n.hidden), true, 'starter questions hide once the chat begins');
+  assert.equal(await p.$eval('.chat-log .msg.user', n => n.textContent), 'How much does a wedding cost?');
+  const hrefs = await p.$$eval('.chat-log .msg.bot a', as => as.map(a => [a.getAttribute('href'), a.textContent]));
+  assert.deepEqual(hrefs, [['/pricing', 'Pricing'], ['tel:+12693590286', '(269) 359-0286']]);
+  assert.ok(await p.evaluate(() => (window.dataLayer || []).some(e => e.event === 'chat_question' && e.question_source === 'suggestion')));
+  assert.ok(!(await p.evaluate(() => JSON.stringify(window.dataLayer || []))).includes('wedding cost'), 'question text must never reach analytics');
+  await Promise.all([p.waitForNavigation(), p.click('.chat-log .msg.bot a[href="/pricing"]')]);
+  assert.equal(await p.$eval('#chat-panel', n => n.hidden), false, 'chat stays open on the next page (desktop)');
+  assert.match(await lastBot(p), /10,500/, 'conversation carries over');
+  await p.click('[data-chat-reset]');
+  assert.equal(await p.$$eval('.chat-log .msg', n => n.length), 1, 'Start over clears the conversation');
+  await p.close();
+});
+
+test('chat: typing a question and pressing Enter sends it; model text is never treated as HTML', { skip: !CHROME && 'Chrome not found' }, async () => {
+  chatMode = 'ai';
+  const p = await page('/faq', 1280);
+  await p.evaluate(() => sessionStorage.clear());
+  await openChat(p);
+  await p.type('#chat-input', '<img src=x onerror=alert(1)>');
+  await p.keyboard.press('Enter');
+  await p.waitForFunction(() => document.querySelectorAll('.chat-log .msg.bot').length === 2 && !document.querySelector('.chat-log .typing'));
+  assert.equal(await p.$eval('#chat-input', i => i.value), '', 'box clears after sending');
+  assert.equal(await p.$$eval('.chat-log img', n => n.length), 0, 'typed HTML must render as text');
+  assert.match(await p.$eval('.chat-log .msg.user', n => n.textContent), /<img src=x/);
+  await p.close();
+});
+
+test('chat: if the assistant is down, the visitor gets the phone number instead of a dead end', { skip: !CHROME && 'Chrome not found' }, async () => {
+  chatMode = 'down';
+  const p = await page('/', 1280);
+  await p.evaluate(() => sessionStorage.clear());
+  await openChat(p);
+  await p.type('#chat-input', 'Do you have a rain plan?');
+  await p.keyboard.press('Enter');
+  await p.waitForFunction(() => document.querySelectorAll('.chat-log .msg.bot').length === 2);
+  assert.match(await lastBot(p), /call \(269\) 359-0286/);
+  assert.equal(await p.$eval('[data-chat-send]', b => b.disabled), false, 'can ask again');
+  chatMode = 'ai';
+  await p.close();
+});
+
+test('chat on a phone: the launcher sits above the Call / Tour bar and the chat fills the screen', { skip: !CHROME && 'Chrome not found' }, async () => {
+  const p = await page('/pricing', 390);
+  await p.evaluate(() => sessionStorage.clear());
+  const [launcher, bar] = await p.evaluate(() => ['[data-chat-open]', '.tour-bar'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
+  assert.ok(launcher.bottom <= bar.top, `launcher (bottom ${launcher.bottom}) overlaps the tour bar (top ${bar.top})`);
+  assert.ok(launcher.width >= 44 && launcher.height >= 44, 'launcher is a comfortable tap target');
+  await openChat(p);
+  await p.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
+  const panel = await p.$eval('#chat-panel', n => n.getBoundingClientRect().toJSON());
+  assert.ok(panel.width === 390 && panel.top === 0 && panel.height >= 800, `panel should fill the screen: ${JSON.stringify(panel)}`);
+  assert.equal(await p.evaluate(() => document.documentElement.classList.contains('chat-lock')), true, 'page behind does not scroll');
+  // Full-screen on a phone, so it is modal: Tab never lands on the hidden page behind it.
+  assert.equal(await p.$eval('#chat-panel', n => n.getAttribute('aria-modal')), 'true');
+  for (let i = 0; i < 12; i++) {
+    await p.keyboard.press('Tab');
+    // Past the last control, focus may go to the browser's own toolbar (activeElement = body): that's fine.
+    const where = await p.evaluate(() => { const a = document.activeElement; return !a || a === document.body || a.closest('#chat-panel') ? 'ok' : a.outerHTML.slice(0, 80); });
+    assert.equal(where, 'ok', `Tab ${i + 1} reached the hidden page behind the full-screen chat`);
+  }
+  await p.click('[data-chat-close]');
+  assert.equal(await p.evaluate(() => document.documentElement.classList.contains('chat-lock')), false);
+  assert.equal(await p.evaluate(() => [...document.body.children].some(n => n.inert)), false, 'page is usable again after closing');
   await p.close();
 });

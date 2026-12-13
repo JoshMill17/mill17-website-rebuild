@@ -6,3 +6,5 @@ dist/
 .DS_Store
 Thumbs.db
 .launch-check/
+dist-prod/
+.wrangler/

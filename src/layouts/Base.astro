@@ -10,6 +10,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TourBar from '../components/TourBar.astro';
 import Notice from '../components/Notice.astro';
+import Chat from '../components/Chat.astro';
 import { site } from '../data/site';
 import { venueSchema } from '../data/schema';
 import { srcset, type SiteImage } from '../data/images';
@@ -79,6 +80,7 @@ const blocks = [venueSchema(), ...schema];
   <main id="main"><slot /></main>
   <Footer poc={isPOC} />
   <TourBar />
+  <Chat />
 </body>
 </html>
 

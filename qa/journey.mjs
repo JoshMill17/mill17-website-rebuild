@@ -38,13 +38,15 @@ for (const [eng, type] of [['chromium', chromium], ['webkit', webkit]]) {
   const inDlg = await p.evaluate(() => !!document.activeElement.closest('dialog'));
   await p.keyboard.press('Escape'); const back = await p.evaluate(() => document.activeElement.classList.contains('tile'));
   log(eng, 'gallery lightbox open / focus inside / Esc returns focus', `${dlg} / ${inDlg} / ${back}`);
+  // Contact is Mill 17's HoneyBook form (third-party iframe). Never submitted here: a real submission is a real lead.
   await p.goto(base + '/contact', { waitUntil: 'load' });
-  await p.click('form [type=submit]');
-  const st = await p.evaluate(() => ({ thanks: !document.querySelector('[data-thanks]').hidden, invalid: [...document.querySelectorAll('form :invalid')].map(e => e.name), described: [...document.querySelectorAll('form [aria-invalid=true]')].map(e => e.name + '->' + (e.getAttribute('aria-describedby') || 'none')) }));
-  log(eng, 'contact empty submit', JSON.stringify(st));
-  await p.fill('[name=name]', 'QA Test'); await p.fill('[name=email]', 'qa@example.test'); await p.click('form [type=submit]');
-  const st2 = await p.evaluate(() => ({ thanks: !document.querySelector('[data-thanks]').hidden, url: location.href }));
-  log(eng, 'contact valid submit (no endpoint)', JSON.stringify(st2));
+  const hb = await p.waitForSelector('[data-hb-form] iframe', { timeout: 20000 }).then(() => true, () => false);
+  const hbTitle = hb ? await p.$eval('[data-hb-form] iframe', f => f.getAttribute('title')) : null;
+  log(eng, 'contact: HoneyBook form loads / iframe title', `${hb} / ${hbTitle}`);
+  const blocked = await ctx.newPage(); await blocked.route(/honeybook\.com/, r => r.abort());
+  await blocked.goto(base + '/contact', { waitUntil: 'load' }); await blocked.waitForTimeout(10500);
+  log(eng, 'contact: HoneyBook blocked -> phone/email shown', String(await blocked.isVisible('[data-hb-fallback]')));
+  await blocked.close();
   await p.goto(base + '/availability', { waitUntil: 'load' });
   const cal = await p.evaluate(() => document.querySelectorAll('button.day').length);
   await p.click('button.day:not([disabled])'); const pick = await p.isVisible('[data-picked]');
