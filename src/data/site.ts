@@ -41,8 +41,13 @@ export const site = {
   // Venue facts (from the live Pricing page, Dec 2026)
   capacity: { min: 100, max: 320 },
   accessFrom: '9 AM',
-  endTime: null as string | null, // [fill in]
-  opening: null as string | null, // [fill in] e.g. "Spring 2027"
+  endTime: 'music ends at 11 PM and guests depart by midnight',
+  opening: 'spring 2027',
+  officeHours: 'Monday–Thursday, 9 AM–5 PM (Friday through Sunday the team is hosting events)',
+  hotels: [
+    { name: 'Holiday Inn Express Plainwell', address: '371 12th St., Plainwell, MI 49080', drive: 'about 5 minutes' },
+    { name: 'Gun Lake Casino Resort', address: '1123 129th Ave., Wayland, MI 49348', drive: 'about 20 minutes' },
+  ],
   bookingYears: '2027 & 2028',
   pricesUpdated: 'December 2026',
 

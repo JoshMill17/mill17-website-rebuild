@@ -12,10 +12,10 @@ const rooms = [
   { id: 'grand-hall', eyebrow: 'Reception', title: 'The Grand Hall', image: images.hallReception, second: images.hallChandeliers,
     body: [`The heart of Mill 17: exposed timber columns, original brick walls, tall factory windows and crystal chandeliers. The hall is climate-controlled and seats ${site.capacity.min} to ${site.capacity.max} guests for dinner and dancing.`,
       'Guest tables, specialty tables, chairs and floor-length linens in black, white or ivory are included, and our team handles setup and teardown.'],
-    facts: [`${site.capacity.min}–${site.capacity.max} guests`, 'Climate-controlled', 'Basic A/V included', 'Dance floor: [fill in]'] },
+    facts: [`${site.capacity.min}–${site.capacity.max} guests`, 'Climate-controlled', 'Basic A/V included', 'Dance floor sized to your party (30×30 ft minimum)'] },
   { id: 'riverside', eyebrow: 'Ceremony', title: 'Riverside Ceremony', image: images.ceremony, second: images.indoorCeremony,
     body: ['Exchange vows on the bank of the Kalamazoo River, steps from the reception. The riverside ceremony site is included with every rental at no additional site fee.',
-      'Prefer to stay indoors? The Grand Hall can host the ceremony too. Rain plan: [fill in].'],
+      "Prefer to stay indoors? The Grand Hall can host the ceremony too. If rain is in the forecast, let us know two days ahead and we'll set the ceremony up in the Grand Hall; if the call is made on the day, guests sit at the reception layout in the hall."],
     facts: ['No additional site fee', 'Riverfront setting', 'Indoor option'],
     more: { href: '/journal/riverside-ceremony-plainwell', text: 'Planning a riverside ceremony' } },
   { id: 'suites', eyebrow: 'Getting ready', title: 'Two Private Suites', image: images.suite, second: images.candles,
@@ -79,7 +79,6 @@ const rooms = [
       <div class="video">
         <iframe src="https://player.vimeo.com/video/1149088967?dnt=1&title=0&byline=0&portrait=0" title="Mill 17 venue video tour" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
-      <p class="caption">Video shows renderings of the finished venue. <Fill text="[verify]" /></p>
     </div>
   </section>
 </Base>

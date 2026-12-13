@@ -16,13 +16,13 @@ export const faqs: Faq[] = [
   { group: 'The venue', q: 'Where is Mill 17?',
     a: `Mill 17 is at ${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}, in downtown Plainwell on the Kalamazoo River, between Kalamazoo and Grand Rapids.` },
   { group: 'The venue', q: 'When does Mill 17 open?',
-    a: 'Mill 17 is under construction and is booking weddings for 2027 and 2028. Opening date: [fill in].', fill: true },
+    a: 'Mill 17 opens in spring 2027 and is booking weddings for 2027 and 2028.' },
   { group: 'The venue', q: 'Is there a place to get ready on site?',
     a: 'Yes. Mill 17 has two private getting-ready suites, one for each side of the wedding party, included with every venue rental.' },
   { group: 'The venue', q: 'Is there parking?',
     a: 'Yes. Complimentary on-site parking is included with every rental.' },
   { group: 'The venue', q: 'Is the venue accessible?',
-    a: 'Accessibility details (entrances, restrooms, elevator): [fill in].', fill: true },
+    a: 'Yes. Mill 17 is fully accessible for every guest, with an elevator serving all levels.' },
 
   // Pricing & booking
   { group: 'Pricing & booking', q: 'How much does it cost to get married at Mill 17?',
@@ -32,7 +32,7 @@ export const faqs: Faq[] = [
   { group: 'Pricing & booking', q: "What isn't included?",
     a: 'Catering, bar service, décor, florals, photography, music and officiant are booked separately. Catering comes from one of five approved caterers; bar service is managed in-house.' },
   { group: 'Pricing & booking', q: 'How do we reserve a date?',
-    a: `Check open dates on the Availability page, then schedule a private tour. Deposit and payment schedule: [fill in].`, fill: true },
+    a: `Check open dates on the Availability page, then schedule a private tour. A 50% deposit reserves your date, and the balance is due six months before your event.` },
   { group: 'Pricing & booking', q: 'Can we tour the venue?',
     a: `Yes. Schedule a private tour online or call ${site.phone}.` },
 
@@ -42,21 +42,21 @@ export const faqs: Faq[] = [
   { group: 'Food & drink', q: 'How does the bar work?',
     a: `Bar service is managed in-house, with packages from $23 to $33 per person. A ${barTerms.serviceFee} service fee and ${barTerms.salesTax} sales tax apply, with a ${fmtUSD(barTerms.minimum)} minimum bar spend.` },
   { group: 'Food & drink', q: 'Can we bring our own alcohol?',
-    a: 'Outside alcohol policy: [fill in].', fill: true },
+    a: "No. All alcohol is served through Mill 17's in-house bar service; outside alcohol isn't permitted." },
 
   // The day
   { group: 'The day', q: 'Can we have our ceremony outside?',
-    a: 'Yes. The riverside ceremony grounds on the Kalamazoo River are available at no additional site fee. Rain plan: [fill in].', fill: true },
+    a: 'Yes. The riverside ceremony grounds on the Kalamazoo River are available at no additional site fee. If rain is in the forecast, let us know two days ahead and we\'ll set the ceremony up in the Grand Hall. If the call is made on the day, guests sit at the reception layout in the Grand Hall for the ceremony.' },
   { group: 'The day', q: 'What time can we arrive, and when does the event end?',
-    a: 'Couples have exclusive access from 9 AM. End time: [fill in].', fill: true },
+    a: 'Couples have exclusive access from 9 AM. Music ends at 11 PM, and guests depart by midnight.' },
   { group: 'The day', q: 'Can we choose our own photographer, DJ and florist?',
     a: 'Yes. You are free to choose your own music, décor, photography and planning professionals.' },
   { group: 'The day', q: 'Are there décor restrictions?',
-    a: 'Rules for candles, confetti, sparklers and wall hangings: [fill in].', fill: true },
+    a: 'Enclosed candles, wall hangings, petal tosses and an outdoor sparkler send-off are all welcome. Glitter and confetti are not allowed.' },
   { group: 'The day', q: 'Can we hold our rehearsal at Mill 17?',
-    a: 'Rehearsal availability and timing: [fill in].', fill: true },
+    a: 'Yes. Rehearsals run one hour at Mill 17 the day before your wedding, scheduled with our team.' },
   { group: 'The day', q: 'Are there hotels nearby?',
-    a: 'Nearby lodging and room blocks: [fill in].', fill: true },
+    a: `Yes. ${site.hotels.map(h => `${h.name} is ${h.drive} away`).join(', and ')}. See Plan Your Visit for addresses.` },
 ];
 
 // Homepage preview, picked by question so reordering the list above can't change it.

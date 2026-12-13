@@ -38,7 +38,7 @@ Mill 17 runs its own bar. Packages are priced per guest: Beer & Wine $23, House 
 For 150 guests on the House Bar package, that's 150 × $27 = $4,050, plus fee and tax, for about **$5,150**.
 
 ### Catering
-Catering comes from one of five exclusive partners: Distinctive Catering, KJ Catering, All In Hospitality, Millennium Catering & Events and Radisson Catering. Each sets its own per-guest pricing. <mark class="fill">fill in typical range</mark>
+Catering comes from one of five exclusive partners: Distinctive Catering, KJ Catering, All In Hospitality, Millennium Catering & Events and Radisson Catering. Each sets its own per-guest pricing, so ask each caterer for a quote at your guest count.
 
 ### Enhancements
 Optional add-ons include the Token & Tap retro arcade, continental breakfast and mimosas, walk-away service and a late-night gourmet pizza station.
@@ -51,7 +51,7 @@ For a prime-season Saturday with 150 guests on the House Bar package:
 |---|---|
 | Venue rental | $10,500 |
 | Bar (incl. fee and tax) | about $5,150 |
-| Catering | <mark class="fill">fill in</mark> |
+| Catering | quoted by your caterer |
 
 Use the [pricing estimator](/pricing#estimate) to try your own guest count and date.
 

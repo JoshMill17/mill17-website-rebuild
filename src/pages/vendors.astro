@@ -1,15 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Fill from '../components/Fill.astro';
 import { caterers } from '../data/site';
 import { images } from '../data/images';
 import { breadcrumbSchema } from '../data/schema';
-const categories = ['Photography', 'Videography', 'DJ & live music', 'Florals & décor', 'Planning & coordination', 'Hair & makeup', 'Cake & desserts', 'Rentals & lighting'];
 ---
 <Base
   title="Preferred Wedding Vendors & Caterers | Mill 17, Plainwell MI"
-  description="Mill 17's five exclusive caterers and recommended West Michigan photographers, DJs, florists and planners who know the venue."
+  description="Mill 17's five exclusive caterers, plus how to choose your own photographer, DJ, florist and planner for a wedding at the Plainwell venue."
   schema={[breadcrumbSchema([{ name: 'Preferred Vendors', path: '/vendors' }])]}
 >
   <PageHero eyebrow="Preferred vendors" title="The team behind the day" image={images.table}
@@ -28,13 +26,13 @@ const categories = ['Photography', 'Videography', 'DJ & live music', 'Florals & 
       </div>
     </div>
   </section>
+  <!-- Recommended vendors (photo, DJ, florals…) are hidden until Mill 17 supplies them: add a
+       `recommended` list and restore the "Vendors who know Mill 17" grid from git history. -->
   <section class="section linen">
-    <div class="wrap">
-      <div class="section-head"><p class="eyebrow">Recommended</p><h2>Vendors who know Mill 17</h2>
-        <p class="intro" style="margin-top:24px">Each listing links to the vendor. Ask them to link back to Mill 17; those links help both of you show up in search.</p></div>
-      <div class="grid g4">
-        {categories.map(c => <div class="cat"><h3 class="h4">{c}</h3><Fill as="p" text="[fill in] 2–3 vendors" /></div>)}
-      </div>
+    <div class="wrap center">
+      <p class="eyebrow">Everything else</p>
+      <h2>You choose the rest of your team</h2>
+      <p class="intro measure" style="margin:24px auto 0">Photography, music, florals, planning and décor are yours to choose. Ask us on your tour and we'll share the vendors who know Mill 17 best.</p>
     </div>
   </section>
 </Base>

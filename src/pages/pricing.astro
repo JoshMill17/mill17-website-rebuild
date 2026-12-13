@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Figure from '../components/Figure.astro';
-import Fill from '../components/Fill.astro';
 import { site, venuePricing, included, barPackages, barTerms, caterers, enhancements, fmtUSD } from '../data/site';
 import { images } from '../data/images';
 import { breadcrumbSchema } from '../data/schema';
@@ -44,7 +43,7 @@ const img = { arcade: images.arcade, candles: images.candles, table: images.tabl
               <td class="num">{fmtUSD(s.friday)}</td><td class="num">{fmtUSD(s.saturday)}</td><td class="num">{fmtUSD(s.sunday)}</td></tr>))}
           </tbody>
         </table>
-        <p class="caption" style="margin-top:16px"><Fill text="Deposit and payment schedule: [fill in]. Weekday and holiday rates: [fill in]." /></p>
+        <p class="caption" style="margin-top:16px">A 50% deposit reserves your date; the balance is due six months before your event. Weekday (Monday–Thursday) and holiday dates are quoted on request.</p>
       </div>
       <div class="card">
         <h3>What's included</h3>
@@ -86,7 +85,7 @@ const img = { arcade: images.arcade, candles: images.candles, table: images.tabl
         <h2>Five exclusive caterers</h2>
         <p class="intro" style="margin-top:24px">Choose from five trusted catering partners. Each one knows the kitchen, the hall and the timeline. Outside caterers are not permitted.</p>
         <ul class="caterers">{caterers.map(c => <li><a href={c.url} rel="noopener">{c.name}</a></li>)}</ul>
-        <p class="caption">Catering is contracted directly with your caterer. Typical per-guest range: <Fill text="[fill in]" /></p>
+        <p class="caption">Catering is contracted directly with your caterer, and each sets its own per-guest pricing.</p>
       </div>
     </div>
   </section>
@@ -104,7 +103,6 @@ const img = { arcade: images.arcade, candles: images.candles, table: images.tabl
             <Figure image={img[e.image as keyof typeof img]} ratio="1/1" sizes="(max-width: 860px) 50vw, 25vw" />
             <h3>{e.name}</h3>
             <p>{e.detail}</p>
-            <p class="caption"><Fill text="Price: [fill in]" /></p>
           </div>
         ))}
       </div>

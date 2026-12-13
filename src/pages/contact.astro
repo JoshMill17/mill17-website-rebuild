@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Fill from '../components/Fill.astro';
 import { site } from '../data/site';
 import { breadcrumbSchema } from '../data/schema';
 const pid = site.honeybookFormId;
@@ -41,7 +40,7 @@ const pid = site.honeybookFormId;
           <p><a class="link" href={site.mapsUrl} rel="noopener" data-track="directions_click">Get directions</a></p>
           <p class="eyebrow" style="margin-top:32px">Call or email</p>
           <p><a href={`tel:${site.phoneE164}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
-          <p class="caption"><Fill text="Office hours: [fill in]" /></p>
+          <p class="caption">Office hours: {site.officeHours}.</p>
         </div>
         <div class="map">
           <iframe title="Map to Mill 17, 140 W. Allegan St., Plainwell, MI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"

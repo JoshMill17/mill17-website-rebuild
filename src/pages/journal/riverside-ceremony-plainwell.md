@@ -21,7 +21,7 @@ The river gives you a natural backdrop with no extra décor needed, and your gue
 
 ## The indoor option
 
-Every outdoor ceremony needs a backup. Mill 17's climate-controlled Grand Hall can host the ceremony with the same timber-and-brick character. Rain call timing: <mark class="fill">fill in</mark>
+Every outdoor ceremony needs a backup. Mill 17's climate-controlled Grand Hall can host the ceremony with the same timber-and-brick character. Make the rain call two days ahead and the team sets the ceremony up in the Grand Hall. If the call comes on the day itself, guests sit at the reception layout in the hall for the ceremony.
 
 ## Questions to ask on your tour
 
