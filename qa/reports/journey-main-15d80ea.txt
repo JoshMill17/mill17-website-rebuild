@@ -1,0 +1,34 @@
+chromium @320 menu opens / closes on Escape               true / true
+chromium @320 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+chromium @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+chromium @390 menu opens / closes on Escape               true / true
+chromium @390 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+chromium @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+chromium popup on / : shown / focus inside / Esc closes / not again true / true / true / true
+chromium popup when entering on /pricing (expect false)   false
+chromium consent @320x568: shown / screen covered / overlaps chat launcher true / 79% / true
+chromium consent: Enter on Accept -> hidden, stored, focus after true / granted / BUTTON
+chromium consent: gone after reload / footer link reopens true / true
+chromium home tab order (first 12)                        a:Skip to content > a:RSVP > button:× > a: > a:The Venue > a:Pricing > a:Availability > a:Gallery > a:FAQ > a:Contact > a:Book a Tour > a:Schedule a Tour
+chromium gallery lightbox open / focus inside / Esc returns focus true / true / true
+chromium contact: HoneyBook form loads / iframe title     true / Mill 17 inquiry form
+chromium contact: HoneyBook blocked -> phone/email shown  true
+chromium availability: date buttons / pick shows CTA      13 / true
+webkit   @320 menu opens / closes on Escape               true / true
+webkit   @320 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+webkit   @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+webkit   @320 JS errors                                   Failed to load resource: the server responded with a status of 404 ()
+webkit   @390 menu opens / closes on Escape               true / true
+webkit   @390 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+webkit   @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+webkit   @390 JS errors                                   Failed to load resource: the server responded with a status of 404 ()
+webkit   popup on / : shown / focus inside / Esc closes / not again true / true / true / true
+webkit   popup when entering on /pricing (expect false)   false
+webkit   consent @320x568: shown / screen covered / overlaps chat launcher true / 79% / true
+webkit   consent: Enter on Accept -> hidden, stored, focus after true / granted / BUTTON
+webkit   consent: gone after reload / footer link reopens true / true
+webkit   home tab order (first 12)                        button:× > summary:How much does it c > summary:Can we bring our o > summary:Can we bring our o > summary:Can we choose our  > button:Questions? Ask us > body:Skip to content  B[NO-FOCUS-RING] > button:× > summary:How much does it c > summary:Can we bring our o > summary:Can we bring our o > summary:Can we choose our 
+webkit   gallery lightbox open / focus inside / Esc returns focus true / true / true
+webkit   contact: HoneyBook form loads / iframe title     true / Mill 17 inquiry form
+webkit   contact: HoneyBook blocked -> phone/email shown  true
+webkit   availability: date buttons / pick shows CTA      13 / true

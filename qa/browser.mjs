@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const base = process.argv[2].replace(/\/$/, ''), label = process.argv[3] || 'run';
-const routes = ['/', '/our-space', '/pricing', '/availability', '/gallery', '/faq', '/contact', '/visit', '/vendors', '/events', '/bridal-open-house', '/journal', '/journal/wedding-venue-cost-kalamazoo', '/this-page-does-not-exist'];
+const routes = ['/', '/our-space', '/pricing', '/availability', '/gallery', '/faq', '/contact', '/visit', '/vendors', '/events', '/bridal-open-house', '/journal', '/journal/wedding-venue-cost-kalamazoo', '/privacy', '/this-page-does-not-exist'];
 const views = [[320, 640], [375, 667], [390, 844], [768, 1024], [1440, 900]];
 const shotRoutes = ['/', '/pricing', '/availability', '/contact', '/journal/wedding-venue-cost-kalamazoo'];
 const axeSrc = readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
@@ -12,6 +12,9 @@ const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chro
 const out = {};
 for (const r of routes) for (const [w, h] of views) {
   const p = await b.newPage(); const key = `${r} @${w}`; const rec = out[key] = { console: [], failed: [] };
+  // The open house invitation is a modal shown only when the home page is the first page of a visit;
+  // mark the visit as started so it doesn't cover what we're checking. The cookie banner stays, so axe audits it.
+  await p.evaluateOnNewDocument(() => { try { sessionStorage.setItem('m17-visit', '1'); } catch {} });
   await p.setViewport({ width: w, height: h, isMobile: w < 768, hasTouch: w < 1024, deviceScaleFactor: w < 768 ? 2 : 1 });
   p.on('console', m => { if (['error', 'warning'].includes(m.type())) rec.console.push(m.type() + ': ' + m.text().slice(0, 160)); });
   p.on('pageerror', e => rec.console.push('pageerror: ' + e.message.slice(0, 160)));

@@ -1,27 +1,31 @@
 # Mill 17 launch readiness
 
-**Date:** December 13, 2026 · **Build:** working tree on top of `87cc932`, chat assistant committed and pushed on branch `chatbot` (`129b8d4`, owned by a parallel session; preview at https://chatbot.mill17-website-rebuild-emh.pages.dev); this session's fixes outside the chat files are still uncommitted · **Scope:** the www.mill17events.com rebuild, an Astro static site on Cloudflare Pages with one Pages Function (`/api/chat`)
+**Date:** December 13, 2026 · **Build:** `main` at `ec746e3` (pushed): the chat assistant (merged in `8153ae4`), the open house pop-up and HubSpot RSVP (`70a4d63`), the privacy policy (`aa8aec1`), pop-up-on-home-only plus a cookie consent banner (`15d80ea`) and a compact phone banner (`ec746e3`), all by a parallel session, plus this session's launch-QA fixes (`f07829f`) · **Scope:** the www.mill17events.com rebuild, an Astro static site on Cloudflare Pages with one Pages Function (`/api/chat`)
 
-This replaces the December 10 report. Since then, the 44 `[fill in]` placeholders were answered, the contact form moved to HoneyBook, and a chat assistant was added.
+This replaces the December 10 report. Since then:
+- the 44 `[fill in]` placeholders were answered
+- the contact form moved to HoneyBook
+- a chat assistant was added
+- the open house got a pop-up invitation and a HubSpot RSVP form
+- a privacy policy was published
 
 ## Verdict: CONDITIONAL GO
 
 The site is ready on engineering: content, search, accessibility and the primary journey. Nothing on www.mill17events.com has been verified yet: it still serves the old site, and DNS has not moved. Launch once these five conditions hold:
 
-1. **Ship from a commit.** The chat is pushed on `chatbot`. Two pieces aren't on the branch yet:
-   - the chat price-answer follow-up (awaiting approval in the chat session)
-   - this session's `contact.astro` fix and QA files (uncommitted)
-
-   Commit both, merge to `main`, and re-run `npm test` and `npm run check:launch` on that commit.
-2. **Publish a privacy policy.** HoneyBook collects names, emails and phone numbers. GA4 requires a policy, and visitors' chat questions go to Cloudflare Workers AI. Without one, the site should not run analytics or the chat.
+1. **Settle the giveaway wording.**
+   - The $500 giveaway still says "terms and conditions apply" with no terms on the site (#4c).
+   - The pop-up and the cookie banner are fixed: the pop-up appears on the home page only, at the start of a visit, and the banner is compact on phones.
+2. **Have the venue approve the privacy policy.** `/privacy` is published and linked from every footer. It covers HoneyBook, HubSpot and reCAPTCHA, GA4 and the Cloudflare chat. The wording is new, though, and someone at Mill 17 should confirm it's accurate. I didn't review it as legal advice.
 3. **Redeploy after the open house.** The open house ends Sunday, Dec 20 at 6 PM. The home banner, `/bridal-open-house`, its Event markup, `llms.txt` and the chat's knowledge all switch to "past event" only at build time. Redeploy that evening, or launch after Dec 20.
 4. **Pass the production checklist below.** It covers indexability, redirects, the HoneyBook form landing a lead, and tags arriving in GA4.
-5. **Decide on the chat at launch.** It's built, tested and safe to ship. The Workers AI binding is set for Production and Preview. On Workers Free, if the daily allowance runs out it answers from the FAQ instead of billing. Confirm you want it live on day one (see Decisions).
+5. **Decide on the chat at launch.** (Merged to `main`, 44/44 tests, `check:launch` no blockers.) It's built, tested and safe to ship. The Workers AI binding is set for Production and Preview. On Workers Free, if the daily allowance runs out it answers from the FAQ instead of billing. Confirm you want it live on day one (see Decisions).
 
 The few things that matter most:
 - **The chat's no-AI fallback gave wrong answers to the questions it suggests.** "Where can our guests stay?" returned the guest-capacity answer, and "Is there a deposit?" returned nothing. **Fixed** and covered by a regression test.
 - **On phones the full-screen chat let keyboard and screen-reader users wander into the hidden page behind it.** Its own hidden launcher also stayed focusable. **Fixed**: it is modal on phones and non-modal on desktop, with tests.
-- **The privacy policy is the one open item with legal weight.** It needs your text or decision.
+- **The cookie banner and pop-up are fixed.** On a first visit the banner is 118 px tall on phones, the pop-up shows only on the home page, and neither slows the page. The open items are the giveaway rules (#4c) and one test RSVP (#4e).
+- **Privacy policy:** published (`/privacy`); venue to confirm the wording.
 - **Production is unverified.** Everything below was tested locally, in Cloudflare's Pages emulator with a production build.
 
 ---
@@ -49,10 +53,16 @@ None open. The December 10 P0s are closed:
 |---|---|---|---|---|---|
 | 1 | Chat → `/api/chat` FAQ fallback (`functions/api/chat.js`) | When Workers AI is unbound, errors, or runs out of free allowance, answers come from keyword matching. The starter button "Where can our guests stay?" returned the capacity FAQ. "Is there a deposit?" got no answer, though the site states a 50% deposit. The `hold→reserve` synonym also sent deposit questions to "How many guests can Mill 17 **hold**?" | Rare words now outweigh common ones (idf), a match must hit the FAQ's question, deposit/payment synonyms added, the ambiguous `hold` synonym removed | Done | **Fixed ✔︎**. `tests/chat.test.mjs`, "every starter question…" (all 4 starters, 2 deposit wordings, off-topic → phone number); 15/15 chat tests |
 | 2 | Chat on phones (`Chat.astro`) | The chat covers the screen at ≤640 px, but Tab moved focus to the skip link, header and RSVP behind it. Screen readers could browse the hidden page (`aria-modal="false"`). The faded-out launcher stayed focusable on every screen size: focus on an invisible control. | Modal on phones (page behind is `inert`, `aria-modal="true"`), non-modal floating panel on desktop, re-evaluated on rotate/resize; launcher gets `visibility:hidden` while open (applied by the chat session from my diagnosis) | Done | **Fixed ✔︎**. Browser tests "chat on a phone…" (12 Tabs never reach the page; nothing left inert after closing) and "chat: opens…" (desktop non-modal) |
-| 3 | `/contact` HoneyBook embed | HoneyBook injects its form iframe with no `title`; axe "frame-title" (serious) at 390 and 1440 px | Page script names the iframe "Mill 17 inquiry form" as soon as it appears | Done; **not yet committed** | **Fixed ✔︎** locally (`qa/reports/journey-2026-12-13.txt`, `browser-after-2026-12-13.txt`: axe 0). The `chatbot` preview still shows it (title `null`) until this file is committed. |
-| 4 | Release | The chat is pushed on `chatbot` (`129b8d4`; its commit message is wrong, a copy of the previous one, and the follow-up commit records that). This session's `contact.astro` fix and `qa/` updates are uncommitted. | Approve the chat follow-up push; commit this session's files; merge `chatbot` to `main`; re-run `npm test`, `check:launch` and `qa/` against the preview | You | **Blocked ✖** (your approval) |
-| 4a | Chat, live AI answers | On the deployed preview, Workers AI answered "How much does a Saturday wedding in June cost?" with "I don't have that detail". The real answer is $10,500 (prime season). Price is couples' first question. | Chat session: explicit month-by-month rates in the knowledge, a prompt rule to give exact figures, default model now `@cf/google/gemma-4-26b-a4b-it` (more neurons per reply, so fewer replies before the free allowance switches to FAQ answers), plus a test for every month; 37/37 locally | Chat session; you approve the push | **Fixed ◐**. Not yet deployed; re-test the June Saturday, March Friday and "cheapest date" wordings on the preview |
-| 5 | Site-wide | No privacy policy page. Needed for GA4's terms, the HoneyBook form (personal data) and the chat (questions go to Cloudflare Workers AI; the function stores nothing) | Venue supplies or approves the policy text; add `/privacy` and a footer link | Mill 17 / you | **Blocked ✖** |
+| 3 | `/contact` HoneyBook embed | HoneyBook injects its form iframe with no `title`; axe "frame-title" (serious) at 390 and 1440 px | Page script names the iframe "Mill 17 inquiry form" as soon as it appears | Done (`f07829f`) | **Fixed ✔︎**. Locally axe 0 (`browser-after-2026-12-13.txt`). On the deployed `chatbot` preview the iframe title reads "Mill 17 inquiry form" in Chromium and WebKit. |
+| 4 | Release | The chat work was on `chatbot` only. (`129b8d4` has a wrong commit message, a copy of the previous one, recorded in the follow-up rather than rewriting pushed history.) | Merged to `main` (`8153ae4`) and pushed | Done | **Fixed ✔︎**. On `main` (`aa8aec1`): clean `npm ci`, build, 44/44 tests twice, `check:launch` no blockers; crawl, journeys and axe on the production build (`qa/reports/*-main-2026-12-13.*`) |
+| 4a | Chat, live AI answers | On the deployed preview, Workers AI answered "How much does a Saturday wedding in June cost?" with "I don't have that detail". The real answer is $10,500, and price is couples' first question. | Chat session: month-by-month rates in the knowledge, a rule to give exact figures, model `@cf/google/gemma-4-26b-a4b-it` with thinking off (it returned empty or cut-off replies with thinking on), and a test for every month. The larger model uses more of the free daily allowance per reply. | Done (`835b644`, `6f15e0a`) | **Fixed ✔︎** on the preview. The chat session reports June Saturday $10,500, March Friday $8,500 and cheapest $8,000 (off-season Sunday), the rain plan, no outside wine, no date confirmation, and Spanish. My own check with a new wording, "What would a Friday in October cost us?", got "$9,500 … prime season" (correct). |
+| 5 | Site-wide | No privacy policy page. Needed for GA4's terms, the HoneyBook form (personal data), HubSpot RSVPs and the chat (questions go to Cloudflare Workers AI; the function stores nothing) | `/privacy` added (parallel session, `aa8aec1`), linked from every footer and in the sitemap | Done; venue to confirm the wording | **Fixed ✔︎** technically: 200, indexable, axe clean, no overflow at 320 and 1440 px. **Content needs the venue's approval.** |
+| 4b | Open house pop-up (`OpenHousePopup.astro`) | It opened 2.5 s into the first visit on every page, and its photo became the page's main content (LCP): `/pricing` mobile went from 176 ms to 2,876 ms | Now renders only on `/`, and only when the home page starts the visit (parallel session, `15d80ea`) | Done | **Fixed ✔︎**. Fresh-profile Lighthouse mobile, median of 3: `/` 2.35 s (LCP is the hero photo), `/pricing` 1.38 s (intro text); the pop-up is never the LCP element (`qa/reports/lh-main-15d80ea/`). Journeys in Chromium and WebKit: shown on `/`, focus inside, Escape closes, not again, none when the visit starts on `/pricing` (`journey-main-15d80ea.txt`). |
+| 4c | `/bridal-open-house`, pop-up | The page and pop-up promote a $500 giveaway with "terms and conditions apply", but no terms exist on the site. The old Wix `/official-rules` covers a different giveaway (the 2027 venue rental, entries closed Sept 30) and is redirected to `/pricing`. | Supply rules for the $500 prize and link them, or remove the line and any implied drawing | You / Mill 17 | **Blocked ✖** (needs you) |
+| 4d | Pop-up on `/contact` and `/availability` | It interrupted couples mid-inquiry or picking a date | Home page only (`15d80ea`) | Done | **Fixed ✔︎**. No pop-up markup off `/` |
+| 4e | HubSpot RSVP tracking (`/bridal-open-house`) | (a) The message origin check was unanchored, so another site could fake a lead. (b) RSVP counting listens for HubSpot's legacy `hsFormCallback` message, which the newer `hs-form-frame` embed may not send, so RSVPs may never be counted. RSVPs share `generate_lead` with inquiries (`form_name` tells them apart). | (a) Anchored (`15d80ea`). (b) Verify with one test RSVP you approve; consider a separate `open_house_rsvp` event. | Parallel session; you approve the test | (a) **Fixed ✔︎**. (b) **Open**, unverified |
+| 4f | Cookie banner on phones (`Consent.astro`) | It was 207–231 px tall on phones. With the sticky header and tour bar, fixed UI covered 79% of a 320×568 screen (48% at 390×844), and the banner sat over the chat launcher. | One line with inline buttons at ≤640 px; the chat launcher is hidden until the visitor chooses (parallel session, `ec746e3`) | Done | **Fixed ✔︎**. Chromium and WebKit: banner 118 px, buttons 40 px; fixed UI 59% at 320×568 (mostly the header and tour bar), 47% at 375×667, 37% at 390×844; no launcher overlap; launcher back after a choice; no horizontal scroll at any width |
+| 4g | Cookie banner focus | After Accept or Decline, keyboard focus stayed on the now-hidden button | Focus returns to the "Cookie settings" link when reopened from it, otherwise to `#main` (`ec746e3`) | Done | **Fixed ✔︎**. Chromium and WebKit, 5 widths: first choice → `main`; reopen then Decline → "Cookie settings" link |
 | 6 | Open house (home banner, `/bridal-open-house`, Event schema, `llms.txt`, chat knowledge) | All switch to post-event content **at build time**. Only the top notice bar removes itself in the browser. Without a rebuild after 6 PM on Dec 20, the site advertises a past event. | Redeploy after 6 PM on Dec 20 (Pages → Deployments → Retry deployment), or set up a Pages deploy hook on a schedule. If launch is after Dec 20, the launch deploy covers it. | You | **Open**, dated |
 | 7 | Analytics | GTM and GA4 have no container or property yet | Create them, set `PUBLIC_GTM_ID`, verify per the plan below | You (access) | Code **Fixed ✔︎** with Google mocked; receipt in GA4 **unverified** |
 | 8 | HoneyBook redirect | After a submission, HoneyBook must send visitors to `/contact/thanks` (the only confirmed-lead signal) | At cutover only: in HoneyBook, set the form's redirect to `https://www.mill17events.com/contact/thanks`. Before cutover the old Wix site uses the same form. | You | **Fixed ◐**. Page exists, is noindex, and fires `generate_lead` once per tab |
@@ -77,8 +87,8 @@ None open. The December 10 P0s are closed:
 - `X-Robots-Tag: noindex` on every path of the branch host. This confirms on real Cloudflare that the `*.pages.dev` header rule keeps preview hosts out of search.
 - crawl clean (`qa/reports/crawl-chatbot-preview-2026-12-13.json`)
 - journeys pass in Chromium and WebKit: menu, tour bar, landscape, lightbox, HoneyBook form plus its blocked fallback, availability (`journey-chatbot-preview-2026-12-13.txt`)
-- axe: only the uncommitted `frame-title` item (`browser-chatbot-preview-2026-12-13.txt`)
-- live `/api/chat` answers from Workers AI (`X-Chat-Source: ai`). The hotels answer is correct; the price answer failed (#4a).
+- axe at `129b8d4`: only the `frame-title` item (`browser-chatbot-preview-2026-12-13.txt`). Fixed in `f07829f` and confirmed on the preview.
+- live `/api/chat` answers from Workers AI (`X-Chat-Source: ai`). At `129b8d4` the hotels answer was correct but the price answer failed; at `6f15e0a` the price answer is correct (#4a).
 
 Checked and fine:
 - **Crawl** (`qa/reports/crawl-production-2026-12-13.json`; production build in the Pages emulator, canonical origin www):
@@ -150,7 +160,7 @@ The chat costs about 5–29 KB and **no measurable paint time**: differences are
 - **WebKit** (Playwright): 320 and 390 px, plus 740×360 landscape.
 - **Emulation only:** no real-device testing.
 - **Screen readers:** NVDA and VoiceOver were not run. Names, roles, modality and focus were checked via the DOM and keyboard runs.
-- **Workers AI:** tested locally with a stub; the FAQ fallback was tested for real through the emulator. On the deployed preview I made only 2 live AI calls, to spare the free daily allowance.
+- **Workers AI:** tested locally with a stub; the FAQ fallback was tested for real through the emulator. On the deployed preview I made only 3 live AI calls, to spare the free daily allowance.
 - **No lint or type-check tooling** exists in the repo, so none was run. Build, 36 tests (×3), `check:launch`, crawl, axe, Lighthouse, journeys and analytics checks were run.
 
 ---
@@ -172,7 +182,10 @@ The business goal is a couple **booking a tour** or **sending an inquiry**. Even
 | `tour_click` | Click on a `[data-track="tour_click"]` link to the HoneyBook scheduler (header, tour bar, main, footer, chat). A **hand-off, not a booked tour.** | `link_location`, `page_path`, `link_text` | **Yes** |
 | `phone_click` | Click on a `tel:` link | `link_location`, `page_path` | **Yes** |
 | `generate_lead` | `/contact/thanks` loaded (HoneyBook's after-submit redirect), once per tab. The best on-site lead signal; still reconcile with HoneyBook's inbox. | `form_name` | **Yes** |
-| `email_click`, `directions_click`, `rsvp_click` | `mailto:`, Get directions, RSVP links | `link_location`, `page_path` | No |
+| `email_click`, `directions_click`, `rsvp_click` | `mailto:`, Get directions, RSVP email fallback links | `link_location`, `page_path` | No |
+| `generate_lead` (`form_name=open_house_rsvp`) | HubSpot RSVP submitted on `/bridal-open-house` (until Dec 20). **Unverified** (#4e). It shares the key event with inquiries. | `form_name` | Shares `generate_lead` |
+| `popup_view`, `popup_click` | Open house pop-up shown (home page, start of a visit) and its "Learn more & RSVP" clicked | `popup_name`, `page_path` | No |
+| `consent_choice` | Accept or Decline in the cookie banner | `consent` (granted/denied) | No |
 | `chat_open`, `chat_question`, `chat_link` | First chat open per tab, each question, each link clicked in a reply | `page_path`, `question_source` (typed/suggestion); **never the question text** | No |
 
 **GA4 receipt (needs your container and property):**
@@ -182,9 +195,13 @@ The business goal is a couple **booking a tour** or **sending an inquiry**. Even
 4. Send one inquiry marked **TEST** through `/contact`. Expect it in HoneyBook, and one `generate_lead` in DebugView. Delete the test lead. Add your IPs under Data streams → Define internal traffic, and set the filter to Active.
 5. Mark `tour_click`, `phone_click` and `generate_lead` as key events.
 
-**Consent (as built):**
-- analytics storage granted, ads storage denied, no banner
-- a policy choice for you (see Decisions)
+**Consent (as built, `15d80ea`):**
+- opt-in cookie banner on every page
+- analytics storage **denied** until the visitor clicks Accept; advertising always denied
+- the choice is kept in `localStorage` (`m17-consent`) and applied before GTM loads on later pages; the footer "Cookie settings" link reopens the banner
+- verified with Google mocked (`qa/analytics.mjs`): first visit `default: denied`; Accept → `update: granted` plus one `consent_choice`; next page `default: granted`
+
+**Effect on reporting:** GA4 sees full data only from visitors who accept. With consent mode, GA4 may model some of the rest, but expect lower counts than an opt-out setup. Compare lead counts with HoneyBook, not GA4 alone.
 
 ---
 
@@ -195,7 +212,6 @@ The business goal is a couple **booking a tour** or **sending an inquiry**. Even
 1. **Commit and gate.** Approve and merge the `chatbot` commit plus today's fixes to `main`. In the repo, run `npm ci`, then `npm run build`, `npm test` and `npm run check:launch`. Expect 36/36 and **No blockers**. Stop if not.
 2. **Production variables.** Cloudflare → Workers & Pages → mill17-website-rebuild → Settings → Variables (Production):
    - set `PUBLIC_POC=false` and `PUBLIC_GTM_ID`
-   - optionally set `PUBLIC_RSVP_URL` (only before Dec 20)
    - confirm the `AI` binding (or `CHAT_AI=off` to launch the chat in FAQ-only mode)
 
    Redeploy. **Expect:** a green build. `curl -I https://mill17-website-rebuild-emh.pages.dev/pricing` shows `X-Robots-Tag: noindex`, and the HTML has no `noindex` meta.
@@ -225,6 +241,8 @@ The business goal is a couple **booking a tour** or **sending an inquiry**. Even
    - `/contact`: send one **TEST** inquiry. You land on `/contact/thanks`, **and** the lead appears in HoneyBook.
    - `/availability`: pick a date and its rate shows
    - Open the chat, tap "How much does a wedding cost?": a correct answer with a `/pricing` link. The response header `X-Chat-Source` should be `ai`.
+   - In a private window, the cookie banner shows; Accept hides it, and it stays hidden on the next page.
+   - **Before Dec 20 only:** in a private window opened on `/`, wait for the open house pop-up, close it, and reload: it shouldn't return. On `/bridal-open-house`, submit one RSVP marked **TEST**. It should arrive in HubSpot, with one `generate_lead` (`form_name=open_house_rsvp`) in DebugView. Then delete the test contact.
 
    **If the inquiry doesn't arrive in HoneyBook, roll back.** It is the business.
 10. **Tags.** Run GA4 steps 2–4 above in Tag Assistant and DebugView, and publish the GTM container only after they pass. **Expect:** one `page_view` per load and one event per click.
@@ -259,14 +277,20 @@ DNS back to Wix is the full rollback; Pages "Rollback" covers a bad deploy.
 ## Decisions and access I need from you
 
 1. **Approve the `chatbot` commit and merge**, then redeploy the preview so I can re-run the QA suite against the real host.
-2. **Privacy policy:** text from the venue, or approval of a draft. It should mention HoneyBook, GA4 (if used) and the chat (questions are processed by Cloudflare Workers AI and not stored).
+2. **Privacy policy:** `/privacy` is live on `main`. Have the venue confirm it's accurate, particularly what HoneyBook, HubSpot, GA4 and the chat collect.
 3. **Chat on day one?**
    - Options: Workers AI on, as configured now; FAQ-only (`CHAT_AI=off`); or the chat off until after launch.
    - Also confirm the Cloudflare plan: on Workers Free, an exhausted allowance falls back to the FAQ instead of billing.
 4. **Analytics and consent:**
    - GTM container and GA4 property, or their IDs
-   - confirm "analytics on, ads off, no banner" (common for US-only venues), or ask for a consent banner
-5. **Launch date relative to Dec 20.** Launching before means a redeploy on the 20th, plus `PUBLIC_RSVP_URL` if RSVPs shouldn't go by email.
+   - an opt-in banner is now built (analytics off until Accept). Confirm that's the stance you want; opt-out (analytics on, ads off, no banner) is common for US-only venues and gives fuller numbers
+5. **Launch date relative to Dec 20.** Launching before means:
+   - fixing the pop-up (#4b–#4d)
+   - verifying the HubSpot RSVP (#4e)
+   - a redeploy after 6 PM on the 20th
+
+   Launching after avoids all three.
+5a. **$500 giveaway rules.** Send the official rules for the open house prize, or approve removing "terms and conditions apply". The old Wix rules cover the 2027 venue-rental giveaway, not this prize.
 6. **AI crawler policy.**
    - `robots.txt` allows all crawlers, including training crawlers (`GPTBot`, `Google-Extended`, `Applebot-Extended`, `ClaudeBot`).
    - Allowing AI *search* crawlers helps the venue get cited; allowing *training* is a separate choice with no ranking benefit.

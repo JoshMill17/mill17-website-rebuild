@@ -8,6 +8,7 @@ const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chro
 const open = async (url, w = 1280) => { const p = await b.newPage(); await p.setViewport({ width: w, height: 800 }); const google = [];
   await p.setRequestInterception(true);
   p.on('request', r => { const u = r.url(); if (/google|doubleclick|hbportal|vimeo/.test(u)) { if (/googletagmanager/.test(u)) google.push(u); return r.respond({ status: 200, contentType: 'text/javascript', body: '' }); } r.continue(); });
+  await p.evaluateOnNewDocument(() => { try { sessionStorage.setItem('m17-visit', '1'); } catch {} }); // no open house popup
   await p.evaluateOnNewDocument(() => { document.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.href.startsWith(location.origin)) e.preventDefault(); }); });
   await p.goto(url, { waitUntil: 'load' }); return { p, google }; };
 const events = p => p.evaluate(() => (window.dataLayer || []).filter(x => x && x.event).map(x => JSON.stringify(x)));
@@ -33,5 +34,16 @@ const out = [];
 // 5) page views: static pages, one gtm.js per page load, no client-side router
 { const { p } = await open('http://127.0.0.1:8799/pricing?gtm_debug=x');
   out.push(['second page load, gtm.js count', (await events(p)).filter(e => e.includes('gtm.js')).length]); await p.close(); }
+// 6) consent: analytics denied until the visitor accepts; Accept pushes an update; a returning visitor's choice
+//    is the default on the next page, before GTM loads. (Runs last: pages share localStorage.)
+{ const consentOf = p => p.evaluate(() => [...window.dataLayer].filter(x => x && x[0] === 'consent').map(x => `${x[1]}:${x[2].analytics_storage}`));
+  const { p } = await open('http://127.0.0.1:8799/pricing?gtm_debug=x');
+  await p.evaluate(() => localStorage.removeItem('m17-consent')); await p.reload({ waitUntil: 'load' });
+  const first = await consentOf(p); const bannerShown = await p.$eval('[data-consent]', n => !n.hidden);
+  await p.click('[data-consent-choice="granted"]'); const afterAccept = await consentOf(p);
+  const choiceEvt = (await events(p)).filter(e => e.includes('consent_choice'));
+  await p.goto('http://127.0.0.1:8799/faq?gtm_debug=x', { waitUntil: 'load' }); const nextPage = await consentOf(p);
+  out.push(['consent first visit (banner shown)', bannerShown, first], ['after Accept', afterAccept, choiceEvt], ['next page (returning, granted)', nextPage]);
+  await p.evaluate(() => localStorage.removeItem('m17-consent')); await p.close(); }
 for (const r of out) console.log(r.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join('  '));
 await b.close(); srv.close();
