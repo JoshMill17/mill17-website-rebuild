@@ -24,7 +24,6 @@ Set these in Cloudflare Pages → Settings → Variables and secrets (Production
 | Variable | Preview | Production | What it does |
 |---|---|---|---|
 | `PUBLIC_POC` | unset | `false` | Unset = preview mode: `noindex`, sample calendar data, proof-of-concept notes, URLs on pages.dev |
-| `PUBLIC_INQUIRY_ENDPOINT` | optional | needed for a real form | URL the inquiry form POSTs JSON to. Unset: the form opens the visitor's email app with the inquiry filled in |
 | `PUBLIC_GTM_ID` | unset | `GTM-XXXXXXX` | Loads Google Tag Manager, only on www.mill17events.com (or with `?gtm_debug` from GTM Preview) |
 | `PUBLIC_RSVP_URL` | optional | until Dec 20, 2026 | Open house RSVP form. Unset: RSVP by email |
 | `SITE_URL` | | | Overrides the site origin (rarely needed) |
@@ -36,10 +35,11 @@ Set these in Cloudflare Pages → Settings → Variables and secrets (Production
 | Home | `/` | Nine-section layout from the guide: hero, at-a-glance facts, story, spaces, pricing teaser, open-house banner, FAQ preview, Instagram strip, closing tour CTA |
 | The Venue | `/our-space` | Replaces the blank live page. Grand Hall, riverside ceremony, suites, Token & Tap, what's included, Vimeo tour |
 | Pricing | `/pricing` | Venue, bar, catering and enhancements, plus an interactive **venue + bar estimator** |
-| Availability | `/availability` | Interactive 2027–2028 rate calendar. Preview shows **sample** open/booked dates; production shows rates only until it is connected to real bookings |
+| Availability | `/availability` | Interactive 2027–2028 rate calendar. Preview shows **sample** open/booked dates; production shows rates only (HoneyBook can't publish booked dates), and "Tour & check this date" goes to the HoneyBook tour scheduler |
 | Gallery | `/gallery` | Filterable masonry grid and lightbox; every rendering is labeled |
 | FAQ | `/faq` | 20 answer-first questions, grouped |
-| Contact | `/contact` | Inquiry form (POSTs to `PUBLIC_INQUIRY_ENDPOINT`, else hands off to email), tour CTA, map |
+| Contact | `/contact` | Mill 17's **HoneyBook contact form** (embedded; inquiries arrive in HoneyBook as leads), tour CTA, map. Shows phone and email if HoneyBook fails to load |
+| Thank you | `/contact/thanks` | Where HoneyBook sends visitors after they submit (set at launch). Counts the lead (`generate_lead`); `noindex` and kept out of the sitemap |
 | Plan Your Visit | `/visit` | Directions, drive times, airports, hotels |
 | Vendors | `/vendors` | Five caterers + recommended-vendor slots |
 | Celebrations | `/events` | Non-wedding events |
@@ -73,7 +73,7 @@ Striped gold markers flag facts only the Mill 17 team can supply. Search the cod
 
 1. Fill the markers above; replace renderings with real photos as they come.
 2. Decide the logo wording ("Wedding" vs "Weddings") and supply an SVG logo.
-3. Wire the contact form and availability calendar to HoneyBook (or the chosen CRM).
+3. HoneyBook: the contact form and tour scheduler are already Mill 17's own (`honeybookFormId` and `tourUrl` in `site.ts`). Once www.mill17events.com points at this site, open the contact form in HoneyBook and set its after-submit redirect ("Your own custom URL") to `https://www.mill17events.com/contact/thanks`, then send one test inquiry and confirm it lands in HoneyBook. Don't change the redirect before the domain moves: the old Wix site uses the same form.
 4. Set `PUBLIC_POC=false` so the `noindex` tag is removed; until then the POC stays out of search engines.
 5. Redirects: every old Wix URL is already mapped in `public/_redirects` (301s). At launch:
    - point both `mill17events.com` and `www.mill17events.com` at this Pages project (Custom domains), with the bare domain redirecting to `www`;

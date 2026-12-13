@@ -27,6 +27,9 @@ export const site = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=140+W+Allegan+St+Plainwell+MI+49080',
   geo: null as null | { lat: number; lng: number }, // [fill in] from Google Maps
   tourUrl: 'https://mill17.hbportal.co/schedule/6aeca2647ef52e5726923c76',
+  // Mill 17's HoneyBook contact form (the same form the old Wix site embeds). Inquiries land in
+  // HoneyBook as new leads. Its fields and its after-submit redirect are edited in HoneyBook, not here.
+  honeybookFormId: '693b034887a07000368af924',
   social: {
     instagram: 'https://www.instagram.com/mill17events.mi/',
     facebook: 'https://www.facebook.com/Mill17Events',

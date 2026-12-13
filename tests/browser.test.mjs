@@ -52,32 +52,23 @@ test('no horizontal scrolling at 320px on key pages', { skip: !CHROME && 'Chrome
   }
 });
 
-test('inquiry form: empty submit marks fields invalid and shows no success', { skip: !CHROME && 'Chrome not found' }, async () => {
-  const p = await page('/contact', 1280);
-  await p.click('[data-submit]');
-  const s = await p.evaluate(() => ({
-    thanks: !document.querySelector('[data-thanks]').hidden,
-    invalid: [...document.querySelectorAll('[aria-invalid="true"]')].map(e => e.name),
-    errorsShown: [...document.querySelectorAll('.err:not([hidden])')].map(e => e.id),
-    focused: document.activeElement?.name,
-  }));
-  assert.equal(s.thanks, false);
-  assert.deepEqual(s.invalid.sort(), ['email', 'name']);
-  assert.deepEqual(s.errorsShown.sort(), ['e-email', 'e-name']);
-  assert.equal(s.focused, 'name');
+test('inquiry form: if HoneyBook is blocked, phone and email appear instead of an empty space', { skip: !CHROME && 'Chrome not found' }, async () => {
+  const p = await browser.newPage();
+  await p.setRequestInterception(true);
+  p.on('request', r => /honeybook\.com/.test(r.url()) ? r.abort() : r.continue());
+  await p.setViewport({ width: 1280, height: 800 });
+  await p.goto(base + '/contact', { waitUntil: 'load' });
+  await p.waitForFunction(() => !document.querySelector('[data-hb-fallback]').hidden, { timeout: 15000 });
+  assert.match(await p.$eval('[data-hb-fallback]', e => e.textContent), /\(269\) 359-0286/);
   await p.close();
 });
 
-test('inquiry form: a failed endpoint keeps the details and shows an error, not a success', { skip: !CHROME && 'Chrome not found' }, async () => {
-  const p = await page('/contact', 1280);
-  await p.evaluate(() => { document.querySelector('[data-form]').dataset.endpoint = '/__qa-endpoint-that-fails'; });
-  await p.type('#f-name', 'QA Test'); await p.type('#f-email', 'qa@example.test');
-  await p.click('[data-submit]');
-  await p.waitForFunction(() => document.querySelector('[data-status]').textContent.trim().length > 0);
-  const s = await p.evaluate(() => ({ thanks: !document.querySelector('[data-thanks]').hidden, name: document.querySelector('#f-name').value, status: document.querySelector('[data-status]').textContent }));
-  assert.equal(s.thanks, false);
-  assert.equal(s.name, 'QA Test');
-  assert.match(s.status, /didn't go through/);
+test('thanks page: counts one lead per tab, not one per reload', { skip: !CHROME && 'Chrome not found' }, async () => {
+  const p = await page('/contact/thanks', 1280);
+  const count = () => p.evaluate(() => (window.dataLayer || []).filter(e => e.event === 'generate_lead').length);
+  assert.equal(await count(), 1);
+  await p.reload({ waitUntil: 'load' });
+  assert.equal(await count(), 0);
   await p.close();
 });
 

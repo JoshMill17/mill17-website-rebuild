@@ -4,7 +4,7 @@
 //   npm run check:launch
 //
 // Uses the same PUBLIC_* variables you will set in Cloudflare Pages, so set them in your shell first
-// to check the real configuration (e.g. $env:PUBLIC_INQUIRY_ENDPOINT='https://…' in PowerShell).
+// to check the real configuration (e.g. $env:PUBLIC_GTM_ID='GTM-XXXXXXX' in PowerShell).
 import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -22,7 +22,7 @@ const blockers = [], warnings = [];
 for (const p of pages) {
   const fills = (p.html.match(/<mark class="fill"/g) || []).length;
   if (fills) blockers.push(`${p.path}: ${fills} [fill in] marker(s) visible to visitors`);
-  if (p.path !== '/404' && /<meta name="robots" content="[^"]*noindex/.test(p.html)) blockers.push(`${p.path}: noindex in a production build`);
+  if (!['/404', '/contact/thanks'].includes(p.path) && /<meta name="robots" content="[^"]*noindex/.test(p.html)) blockers.push(`${p.path}: noindex in a production build`);
   if (/proof of concept/i.test(p.html)) blockers.push(`${p.path}: "proof of concept" text`);
   if (/Sample calendar/.test(p.html)) blockers.push(`${p.path}: sample calendar data`);
   const canonical = (p.html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
@@ -34,7 +34,10 @@ const sitemap = walk(out).filter(f => /sitemap-\d+\.xml$/.test(f)).map(f => read
 for (const loc of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) if (!loc[1].startsWith(ORIGIN)) blockers.push(`sitemap lists ${loc[1]}`);
 if (!readFileSync(join(out, 'robots.txt'), 'utf8').includes(`Sitemap: ${ORIGIN}/sitemap-index.xml`)) blockers.push('robots.txt does not point at the production sitemap');
 
-if (!process.env.PUBLIC_INQUIRY_ENDPOINT) warnings.push('PUBLIC_INQUIRY_ENDPOINT not set: the inquiry form will open the visitor\'s email app instead of submitting');
+const contact = pages.find(p => p.path === '/contact')?.html || '';
+if (!/class="hb-p-[0-9a-f]{24}-1/.test(contact) || !contact.includes('placement-controller.min.js')) blockers.push('/contact: HoneyBook inquiry form embed missing');
+if (!pages.some(p => p.path === '/contact/thanks')) blockers.push('/contact/thanks missing: HoneyBook\'s after-submit redirect would 404');
+warnings.push('Manual step: in HoneyBook, set the contact form\'s after-submit redirect to https://www.mill17events.com/contact/thanks (only once the domain points at this site)');
 if (!process.env.PUBLIC_GTM_ID) warnings.push('PUBLIC_GTM_ID not set: no analytics will load');
 if (!process.env.PUBLIC_RSVP_URL && new Date() < new Date('2026-12-20T18:00:00-05:00')) warnings.push('PUBLIC_RSVP_URL not set: open house RSVP goes by email');
 if (/^# https:\/\/mill17-website-rebuild\.pages\.dev/m.test(readFileSync(join(root, 'public/_redirects'), 'utf8'))) warnings.push('pages.dev -> www redirect in public/_redirects is still commented out (uncomment once the custom domain is live)');

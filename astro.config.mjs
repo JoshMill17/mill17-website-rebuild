@@ -12,6 +12,7 @@ export default defineConfig({
   site,
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [sitemap()],
+  // /contact/thanks is only reached after a HoneyBook submission (and is noindex), so it stays out of the sitemap.
+  integrations: [sitemap({ filter: page => !/\/contact\/thanks$/.test(page) })],
   devToolbar: { enabled: false },
 });

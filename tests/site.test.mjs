@@ -90,10 +90,21 @@ test('availability calendar uses no invalid ARIA grid roles', () => {
   assert.doesNotMatch(html, /role="(grid|gridcell|columnheader)"/);
 });
 
-test('inquiry form never claims success without an endpoint response', () => {
-  // The success panel may only be revealed in the code path after a successful fetch.
-  const src = readFileSync(new URL('../src/pages/contact.astro', import.meta.url), 'utf8');
-  const reveal = src.indexOf('thanks.hidden = false');
-  assert.ok(reveal > src.indexOf('if (!res.ok) throw'), 'success state shown before the endpoint confirmed');
-  assert.equal(src.split('thanks.hidden = false').length, 2, 'success state revealed in more than one place');
+test('contact page embeds Mill 17\'s HoneyBook form, with a phone/email fallback', () => {
+  const html = pages.find(p => p.path === '/contact').html;
+  assert.match(html, /class="hb-p-693b034887a07000368af924-1/, 'HoneyBook placement div missing');
+  assert.match(html, /placement-controller\.min\.js/, 'HoneyBook loader script missing');
+  assert.match(html, /data-hb-fallback[^>]*hidden/, 'fallback message missing or visible by default');
+  assert.doesNotMatch(html, /<form\b/, 'a second (non-HoneyBook) form is still on the page');
+});
+
+test('/contact/thanks exists, is noindex, counts the lead and is not in the sitemap', () => {
+  const p = pages.find(x => x.path === '/contact/thanks');
+  assert.ok(p, '/contact/thanks not built: HoneyBook\'s after-submit redirect would 404');
+  assert.match(p.html, /<meta name="robots" content="[^"]*noindex/);
+  // Astro may inline the page script or bundle it into /_astro/*.js: look in both.
+  const scripts = [p.html, ...[...p.html.matchAll(/<script[^>]*src="(\/_astro\/[^"]+)"/g)].map(m => readFileSync(join(dist, m[1]), 'utf8'))];
+  assert.ok(scripts.some(s => s.includes('generate_lead')), '/contact/thanks does not fire generate_lead');
+  const sitemap = walk(dist).filter(f => /sitemap-\d+\.xml$/.test(f)).map(f => readFileSync(f, 'utf8')).join('');
+  assert.doesNotMatch(sitemap, /\/contact\/thanks/);
 });

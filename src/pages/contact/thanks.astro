@@ -1,0 +1,29 @@
+---
+// Where Mill 17's HoneyBook contact form sends visitors after they submit (HoneyBook → contact form
+// settings → after submission → "Your own custom URL": https://www.mill17events.com/contact/thanks).
+// Reaching this page is the only place a website lead is counted (generate_lead).
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+---
+<Base title="Thank you | Mill 17" description="Thanks for reaching out to Mill 17 Weddings & Events. We'll be in touch soon." noindex>
+  <section class="section center">
+    <div class="narrow">
+      <p class="eyebrow">Inquiry received</p>
+      <h1>Thank you. We'll be in touch soon.</h1>
+      <p class="intro" style="margin-top:24px">The fastest way to know if Mill 17 is right is to see it in person.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Pick a tour time</a>
+        <a class="link" href="/pricing">See pricing</a>
+      </div>
+      <p class="caption" style="margin-top:32px">Questions in the meantime? Call <a href={`tel:${site.phoneE164}`}>{site.phone}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { track } from '../../scripts/track';
+  // Count each submission once: a reload or a return visit to this page in the same tab doesn't add a lead.
+  if (!sessionStorage.getItem('m17_lead_counted')) {
+    sessionStorage.setItem('m17_lead_counted', '1');
+    track('generate_lead', { form_name: 'honeybook_inquiry' });
+  }
+</script>
