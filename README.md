@@ -25,7 +25,6 @@ Set these in Cloudflare Pages → Settings → Variables and secrets (Production
 |---|---|---|---|
 | `PUBLIC_POC` | unset | `false` | Unset = preview mode: `noindex`, sample calendar data, proof-of-concept notes, URLs on pages.dev |
 | `PUBLIC_GTM_ID` | unset | `GTM-XXXXXXX` | Loads Google Tag Manager, only on www.mill17events.com (or with `?gtm_debug` from GTM Preview) |
-| `PUBLIC_RSVP_URL` | optional | until Dec 20, 2026 | Open house RSVP form. Unset: RSVP by email |
 | `SITE_URL` | | | Overrides the site origin (rarely needed) |
 | `CHAT_MODEL` | optional | runtime | Workers AI model for the chat assistant. Default `@cf/google/gemma-4-26b-a4b-it` (~250 free answers a day); `@cf/meta/llama-3.1-8b-instruct-fp8-fast` is cheaper (~400) but less accurate |
 | `CHAT_AI` | optional | runtime | `off` makes the chat answer from the FAQ only (no AI calls) |

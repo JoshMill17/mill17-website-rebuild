@@ -7,8 +7,6 @@ export const isPOC = import.meta.env.PUBLIC_POC !== 'false';
 /** Google Tag Manager container (GTM-XXXXXXX). Unset: no tags load at all. */
 export const gtmId: string = import.meta.env.PUBLIC_GTM_ID || '';
 
-/** Bridal Open House RSVP form. Unset: RSVP goes by email. */
-export const rsvpUrl: string = import.meta.env.PUBLIC_RSVP_URL || '';
 
 /** The only hostname allowed to load analytics, so previews and local testing never reach reporting. */
 export const productionHost = 'www.mill17events.com';

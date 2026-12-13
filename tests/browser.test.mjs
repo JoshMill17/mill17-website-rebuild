@@ -44,8 +44,16 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-const page = async (path, width = 390) => {
-  const p = await browser.newPage();
+// Every test page starts with the one-time open house invitation already "seen", so it can't pop up
+// over whatever a test is clicking. The popup's own tests opt back in with { popup: true }.
+const newPage = async ({ popup = false } = {}) => {
+  // Popup tests get a fresh profile (empty localStorage), like a first-time visitor.
+  const p = popup ? await (await browser.createBrowserContext()).newPage() : await browser.newPage();
+  if (!popup) await p.evaluateOnNewDocument(() => { try { localStorage.setItem('m17-open-house-popup', 'seen'); } catch {} });
+  return p;
+};
+const page = async (path, width = 390, opts) => {
+  const p = await newPage(opts);
   await p.setViewport({ width, height: 800, isMobile: width < 768, hasTouch: width < 768 });
   await p.goto(base + path, { waitUntil: 'load' });
   return p;
@@ -71,7 +79,7 @@ test('no horizontal scrolling at 320px on key pages', { skip: !CHROME && 'Chrome
 });
 
 test('inquiry form: if HoneyBook is blocked, phone and email appear instead of an empty space', { skip: !CHROME && 'Chrome not found' }, async () => {
-  const p = await browser.newPage();
+  const p = await newPage();
   await p.setRequestInterception(true);
   p.on('request', r => /honeybook\.com/.test(r.url()) ? r.abort() : r.continue());
   await p.setViewport({ width: 1280, height: 800 });
@@ -192,5 +200,57 @@ test('chat on a phone: the launcher sits above the Call / Tour bar and the chat 
   await p.click('[data-chat-close]');
   assert.equal(await p.evaluate(() => document.documentElement.classList.contains('chat-lock')), false);
   assert.equal(await p.evaluate(() => [...document.body.children].some(n => n.inert)), false, 'page is usable again after closing');
+  await p.close();
+});
+
+// ---------- Bridal Open House invitation (one-time popup) ----------
+// Only meaningful until the event ends; after that the build leaves the popup out and these skip.
+const ohEnds = Date.parse(readFileSync(new URL('../src/data/site.ts', import.meta.url), 'utf8').match(/endsAt: new Date\('([^']+)'\)/)[1]);
+const ohSkip = !CHROME ? 'Chrome not found' : Date.now() >= ohEnds ? 'open house is over' : false;
+const ohOpen = p => p.waitForSelector('dialog.oh[open]', { timeout: 6000 });
+
+test('open house popup: appears once after a moment, as a modal that Escape closes, and never again', { skip: ohSkip }, async () => {
+  const p = await page('/pricing', 1280, { popup: true });
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not shown immediately');
+  await ohOpen(p);
+  assert.equal(await p.evaluate(() => !!document.activeElement?.closest('dialog.oh')), true, 'focus moves into the invitation');
+  assert.match(await p.$eval('dialog.oh', d => d.textContent), /Sunday, December 20, 2026[\s\S]*\$500/);
+  assert.ok(await p.evaluate(() => (window.dataLayer || []).some(e => e.event === 'popup_view' && e.popup_name === 'open_house')));
+  await p.keyboard.press('Escape');
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false);
+  await p.goto(base + '/faq', { waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 3500));
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'shown only once per visitor');
+  await p.close();
+});
+
+test('open house popup: "Maybe later" and the backdrop close it; "Learn more & RSVP" goes to the open house page', { skip: ohSkip }, async () => {
+  let p = await page('/', 390, { popup: true });
+  await ohOpen(p);
+  await p.click('.oh-later');
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'Maybe later closes it');
+  await p.close();
+
+  p = await page('/', 1280, { popup: true });
+  await ohOpen(p);
+  await p.mouse.click(20, 400); // the dimmed backdrop, outside the card
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'backdrop click closes it');
+  await p.close();
+
+  p = await page('/', 1280, { popup: true });
+  await ohOpen(p);
+  await p.$eval('dialog.oh', d => Promise.all(d.getAnimations().map(a => a.finished.catch(() => {}))));
+  await Promise.all([p.waitForNavigation(), p.click('[data-oh-cta]')]);
+  assert.equal(new URL(p.url()).pathname.replace(/\.html$/, ''), '/bridal-open-house');
+  await new Promise(r => setTimeout(r, 3000));
+  assert.equal(await p.$('dialog.oh'), null, 'no invitation on the open house page itself');
+  await p.close();
+});
+
+test('open house popup: does not interrupt a visitor who has the chat open', { skip: ohSkip }, async () => {
+  const p = await page('/', 1280, { popup: true });
+  await p.click('[data-chat-open]');
+  await new Promise(r => setTimeout(r, 3500));
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false);
   await p.close();
 });

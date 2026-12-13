@@ -128,6 +128,10 @@ export const openHouse = {
   end: '2026-12-20T18:00:00-05:00',
   // After this moment the site switches to the post-event version automatically (at build time).
   endsAt: new Date('2026-12-20T18:00:00-05:00'),
+  free: true,
+  giveaway: '$500 toward your Mill 17 wedding', // attendees are entered; "terms and conditions apply" (as on the Wix page)
+  // RSVPs go to Mill 17's HubSpot form, the same one the Wix page embeds.
+  hubspot: { portalId: '51308913', formId: '52b8235e-27b4-431c-897d-e7d0db931831', region: 'na1' },
 };
 
 export const fmtUSD = (n: number) => '$' + n.toLocaleString('en-US');

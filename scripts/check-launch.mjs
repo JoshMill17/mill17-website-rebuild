@@ -39,7 +39,6 @@ if (!/class="hb-p-[0-9a-f]{24}-1/.test(contact) || !contact.includes('placement-
 if (!pages.some(p => p.path === '/contact/thanks')) blockers.push('/contact/thanks missing: HoneyBook\'s after-submit redirect would 404');
 warnings.push('Manual step: in HoneyBook, set the contact form\'s after-submit redirect to https://www.mill17events.com/contact/thanks (only once the domain points at this site)');
 if (!process.env.PUBLIC_GTM_ID) warnings.push('PUBLIC_GTM_ID not set: no analytics will load');
-if (!process.env.PUBLIC_RSVP_URL && new Date() < new Date('2026-12-20T18:00:00-05:00')) warnings.push('PUBLIC_RSVP_URL not set: open house RSVP goes by email');
 if (/^# https:\/\/mill17-website-rebuild\.pages\.dev/m.test(readFileSync(join(root, 'public/_redirects'), 'utf8'))) warnings.push('pages.dev -> www redirect in public/_redirects is still commented out (uncomment once the custom domain is live)');
 
 rmSync(out, { recursive: true, force: true });

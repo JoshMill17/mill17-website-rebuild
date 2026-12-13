@@ -1,0 +1,101 @@
+---
+// One-time Bridal Open House invitation. Shown once per visitor (localStorage), a moment after their
+// first page loads, as a native modal <dialog> (focus stays inside, Escape closes, focus returns).
+// Never shown on the open house page itself or the inquiry thank-you page, never while the chat is
+// open, and never once the event has started to end: the build leaves it out after the event, and
+// the browser checks the date too, so a site that isn't rebuilt never advertises a past event.
+import Figure from './Figure.astro';
+import { openHouse } from '../data/site';
+import { images } from '../data/images';
+const path = Astro.url.pathname.replace(/\.html$/, '');
+// "$500 toward your Mill 17 wedding" → bold amount + the rest.
+const [prize, ...prizeFor] = openHouse.giveaway.split(' ');
+const active = new Date() < openHouse.endsAt && !['/bridal-open-house', '/contact/thanks', '/404'].includes(path);
+---
+{active && (
+  <dialog class="oh" data-oh data-ends={openHouse.endsAt.toISOString()} aria-labelledby="oh-title" aria-describedby="oh-desc">
+    <div class="oh-inner" tabindex="-1" autofocus>
+      <button type="button" class="oh-close" data-oh-close aria-label="Close invitation">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+      </button>
+      <div class="oh-head">
+        <p class="eyebrow">You're invited</p>
+        <h2 id="oh-title">{openHouse.name}</h2>
+        <p class="oh-sub">Free, exclusively for engaged couples</p>
+      </div>
+      <Figure image={images.hallChandeliers} ratio="16/7" class="oh-fig" sizes="(max-width: 600px) 100vw, 560px" />
+      <div class="oh-body">
+        <p class="oh-date">{openHouse.date}</p>
+        <p class="oh-time">{openHouse.time} <span class="sep">·</span> Plainwell, MI</p>
+        <p id="oh-desc" class="oh-desc">Explore our historic venue, enjoy samples from three of our catering partners and picture your wedding at Mill 17. Attend for a chance to win <strong>{prize}</strong>{' '}{prizeFor.join(' ')}.</p>
+        <a class="btn btn-primary oh-cta" href="/bridal-open-house" data-oh-cta>Learn more &amp; RSVP</a>
+        <button type="button" class="oh-later" data-oh-close>Maybe later</button>
+        <p class="oh-note">Mill 17 is currently under construction.</p>
+      </div>
+    </div>
+  </dialog>
+)}
+
+<script>
+  import { track } from '../scripts/track';
+  const KEY = 'm17-open-house-popup';
+  const dlg = document.querySelector('[data-oh]') as HTMLDialogElement | null;
+  const seen = () => { try { return !!localStorage.getItem(KEY); } catch { return true; } };
+  const chatOpen = () => !!document.querySelector('#chat-panel:not([hidden])');
+
+  if (dlg && typeof dlg.showModal === 'function' && !seen() && Date.now() < Date.parse(dlg.dataset.ends!)) {
+    setTimeout(() => {
+      if (seen() || chatOpen() || document.querySelector('dialog[open]')) return;
+      dlg.showModal();
+      try { localStorage.setItem(KEY, 'seen'); } catch {}
+      track('popup_view', { popup_name: 'open_house', page_path: location.pathname });
+    }, 2500);
+    dlg.querySelectorAll('[data-oh-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+    // A click on the dimmed backdrop (outside the card) closes it too.
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    dlg.querySelector('[data-oh-cta]')?.addEventListener('click', () => track('popup_click', { popup_name: 'open_house' }));
+  }
+</script>
+
+<style>
+  .oh {
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0;
+    border-radius: var(--radius); background: var(--ivory); color: var(--ink); overflow: auto;
+    box-shadow: 0 30px 80px rgba(20, 20, 16, .35);
+  }
+  .oh[open] { animation: oh-in .35s cubic-bezier(.2, .8, .2, 1); }
+  .oh::backdrop { background: rgba(38, 38, 32, .6); backdrop-filter: blur(3px); }
+  @keyframes oh-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  :global(html:has(dialog.oh[open])) { overflow: hidden; }
+
+  .oh-inner { position: relative; border-top: 3px solid var(--brass); }
+  .oh-inner:focus { outline: none; } /* focus starts on the card, so no button shows a ring on open */
+  .oh-close {
+    position: absolute; top: 8px; right: 8px; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: var(--radius); background: transparent; color: var(--charcoal); cursor: pointer;
+  }
+  .oh-close:hover { background: var(--linen); }
+  .oh-head { text-align: center; padding: 36px 56px 22px; }
+  .oh-head .eyebrow { margin-bottom: 10px; }
+  .oh-head h2 { font-size: clamp(34px, 6vw, 46px); line-height: 1.05; }
+  .oh-sub { margin: 10px 0 0; font: italic 400 20px/1.3 var(--serif); color: var(--sage); }
+  .oh :global(.oh-fig) { margin: 0 24px; }
+  .oh-body { text-align: center; padding: 24px 32px 28px; }
+  .oh-date { margin: 0; font: 500 clamp(26px, 4.4vw, 32px)/1.15 var(--serif); color: var(--charcoal); }
+  .oh-time { margin: 6px 0 0; font-size: 15px; letter-spacing: .06em; color: var(--ink-soft); }
+  .sep { color: var(--brass-deep); margin: 0 6px; }
+  .oh-desc { margin: 16px auto 0; max-width: 440px; font-size: 15.5px; line-height: 1.6; }
+  .oh-cta { display: flex; width: 100%; margin-top: 22px; }
+  .oh-later {
+    margin-top: 10px; background: none; border: 0; padding: 10px; cursor: pointer;
+    font: 500 12px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .oh-later:hover { color: var(--charcoal); }
+  .oh-note { margin: 8px 0 0; font-size: 13px; font-style: italic; color: var(--ink-soft); }
+  @media (max-width: 480px) {
+    .oh-head { padding: 32px 44px 18px; }
+    .oh :global(.oh-fig) { margin: 0 16px; }
+    .oh-body { padding: 20px 20px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .oh[open] { animation: none; } }
+</style>
