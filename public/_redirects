@@ -30,6 +30,7 @@
 /tour               https://mill17.hbportal.co/schedule/6aeca2647ef52e5726923c76   302
 /book-a-tour        https://mill17.hbportal.co/schedule/6aeca2647ef52e5726923c76   302
 
-# 4) AT LAUNCH ONLY: once www.mill17events.com points here, uncomment so the preview
-#    address forwards to the real domain (keeps one canonical home for search engines).
-https://mill17-website-rebuild-emh.pages.dev/*  https://www.mill17events.com/:splat  301
+# 4) The pages.dev preview is NOT redirected here: Pages _redirects only matches paths, so a
+#    domain-level rule is ignored. It stays out of search via X-Robots-Tag: noindex (_headers)
+#    and every page's canonical points at www.mill17events.com. For a hard redirect, use a
+#    Cloudflare Bulk Redirect rule instead.

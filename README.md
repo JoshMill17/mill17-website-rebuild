@@ -84,7 +84,7 @@ Striped gold markers flag facts only the Mill 17 team can supply. Search the cod
 4. Set `PUBLIC_POC=false` so the `noindex` tag is removed; until then the POC stays out of search engines.
 5. Redirects: every old Wix URL is already mapped in `public/_redirects` (301s). At launch:
    - point both `mill17events.com` and `www.mill17events.com` at this Pages project (Custom domains), with the bare domain redirecting to `www`;
-   - uncomment the last rule in `public/_redirects` so the pages.dev preview forwards to the real domain;
+   - the pages.dev preview stays reachable but out of search (noindex header, canonical to www); Pages `_redirects` cannot redirect a whole domain, so use a Cloudflare Bulk Redirect if a hard redirect is wanted;
    - run `npm run check:redirects -- https://www.mill17events.com` and confirm it passes;
    - submit the sitemap to Google Search Console and Bing Webmaster Tools.
 6. Validate structured data with Google's Rich Results Test.
