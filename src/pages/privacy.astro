@@ -1,0 +1,74 @@
+---
+// Privacy policy. Plain-language draft describing what this site actually does: HoneyBook
+// (inquiries, tours), HubSpot (open house RSVPs), Google Analytics via GTM (if configured),
+// Cloudflare (hosting and the chat assistant) and two browser-storage flags.
+// Keep it in step with the site: if a form, tracker or service changes, update this page.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+import { breadcrumbSchema } from '../data/schema';
+const updated = 'December 13, 2026';
+const addr = `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;
+---
+<Base
+  title="Privacy Policy | Mill 17, Plainwell MI"
+  description="How Mill 17 Weddings & Events collects, uses and protects information from visitors to mill17events.com."
+  schema={[breadcrumbSchema([{ name: 'Privacy Policy', path: '/privacy' }])]}
+>
+  <PageHero eyebrow={`Last updated ${updated}`} title="Privacy policy"
+    intro="The short version: we only collect what you choose to send us, we use it to plan your event, and we never sell it." />
+  <section class="section">
+    <div class="narrow prose">
+      <p>This policy explains what information {site.name} ("Mill 17", "we") collects when you visit this website, how we use it and the choices you have. Questions? Email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={`tel:${site.phoneE164}`}>{site.phone}</a>.</p>
+
+      <h2 class="h3">Information you give us</h2>
+      <ul>
+        <li><strong>Inquiries and tours.</strong> When you fill out our contact form or schedule a tour, you share details like your name, email, phone number, event date, guest count and message. These forms are run by <a href="https://www.honeybook.com/privacy" rel="noopener">HoneyBook</a>, the client-management service we use.</li>
+        <li><strong>Open house RSVPs.</strong> When you RSVP to an event, you share your name, email and number of attendees. This form is run by <a href="https://legal.hubspot.com/privacy-policy" rel="noopener">HubSpot</a> and is protected by Google reCAPTCHA (Google's <a href="https://policies.google.com/privacy" rel="noopener">privacy policy</a> and <a href="https://policies.google.com/terms" rel="noopener">terms</a> apply).</li>
+        <li><strong>Email and phone.</strong> If you contact us directly, we keep that conversation so we can reply and plan your event.</li>
+      </ul>
+
+      <h2 class="h3">The chat assistant</h2>
+      <p>The "Ask us" assistant answers questions from the information on this website. Your questions are sent to <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare</a>, which hosts this site and runs the AI model that writes the answers. We don't save chat conversations or use them to identify you. Your browser keeps the conversation only until you close the tab, or until you press "Start over". Please don't type personal details into the chat; to reach us, use the contact form, phone or email.</p>
+
+      <h2 class="h3">Information collected automatically</h2>
+      <ul>
+        <li><strong>Analytics.</strong> We may use Google Analytics (through Google Tag Manager) to understand which pages are useful, for example how many people view our pricing or click "Book a tour". It records things like pages viewed, approximate location, device and browser type. We have turned off advertising features and ad personalization, and we never send your name, email or phone number to analytics. You can opt out with Google's <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">browser add-on</a>.</li>
+        <li><strong>Hosting logs.</strong> Like any website, our host (Cloudflare) processes technical data such as IP addresses to deliver pages and protect the site from abuse.</li>
+        <li><strong>Your browser's storage.</strong> The site remembers a few small settings on your device: that you closed the announcement bar or the event invitation (so we don't show it again), and your chat conversation for the current tab. These contain no personal information and are never sent to us.</li>
+        <li><strong>Embedded services.</strong> HoneyBook and HubSpot forms may set their own cookies when they load, as described in their privacy policies.</li>
+      </ul>
+
+      <h2 class="h3">How we use information</h2>
+      <p>To answer your questions, schedule tours, send RSVP confirmations and reminders, prepare proposals and contracts, plan and run your event, and improve this website. If you enter a giveaway, we use your details to run it and contact the winner.</p>
+
+      <h2 class="h3">How we share information</h2>
+      <p>We do not sell or rent your personal information. We share it only with the services that help us run our business (like HoneyBook, HubSpot, Google and Cloudflare), with vendors working on your event when you ask us to, or when required by law.</p>
+
+      <h2 class="h3">How long we keep it</h2>
+      <p>We keep inquiry and event records as long as we need them to plan your event and meet our business and legal obligations, then delete them.</p>
+
+      <h2 class="h3">Your choices</h2>
+      <p>You can ask us to see, correct or delete the personal information we hold about you, or to stop sending you emails, by contacting <a href={`mailto:${site.email}`}>{site.email}</a>. Every marketing email includes an unsubscribe link. You can also block or clear cookies in your browser settings.</p>
+
+      <h2 class="h3">Children</h2>
+      <p>This website is meant for adults planning events. We don't knowingly collect information from children under 13.</p>
+
+      <h2 class="h3">Links to other sites</h2>
+      <p>Our site links to other websites, like our social media pages, vendors and map directions. Their privacy practices are their own.</p>
+
+      <h2 class="h3">Changes to this policy</h2>
+      <p>If we change how we handle information, we'll update this page and the date at the top.</p>
+
+      <h2 class="h3">Contact us</h2>
+      <p>{site.name}<br />{addr}<br /><a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`tel:${site.phoneE164}`}>{site.phone}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .prose { max-width: 720px; }
+  .prose h2 { margin: var(--s6) 0 var(--s2); }
+  .prose ul { padding-left: 1.2em; }
+  .prose li { margin-bottom: var(--s2); }
+  .prose a { text-decoration: underline; text-underline-offset: 3px; }
+</style>

@@ -8,6 +8,7 @@ export const chatPages: [string, string, string][] = [
   ['/availability', 'Availability', 'calendar of 2027–2028 dates with the rate for each date'],
   ['/our-space', 'The Venue', 'the Grand Hall, riverside ceremony site, getting-ready suites and Token & Tap arcade'],
   ['/faq', 'FAQ', 'every frequently asked question'],
+  ['/privacy', 'Privacy Policy', 'what information the site and chat collect and how it is used'],
   ['/visit', 'Plan Your Visit', 'directions, parking, drive times, airports and nearby hotels'],
   ['/vendors', 'Vendors', 'the five exclusive caterers'],
   ['/events', 'Celebrations', 'parties, showers, quinceañeras, bar and bat mitzvahs and corporate events'],

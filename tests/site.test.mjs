@@ -129,3 +129,10 @@ test('open house invitation is on every page except the open house page and the 
     else assert.ok(has, `${p.path} is missing the open house invitation`);
   }
 });
+
+test('privacy policy exists, is linked from every page footer and names the services the site uses', () => {
+  const html = pages.find(p => p.path === '/privacy')?.html;
+  assert.ok(html, '/privacy is missing');
+  for (const name of ['HoneyBook', 'HubSpot', 'Cloudflare', 'Google Analytics', 'reCAPTCHA', 'do not sell']) assert.ok(html.includes(name), `privacy policy doesn't mention ${name}`);
+  for (const p of content) assert.match(p.html, /<footer[\s\S]*href="\/privacy"/, `${p.path} has no privacy link in its footer`);
+});
