@@ -64,6 +64,10 @@ const pid = site.honeybookFormId;
   const form = document.querySelector('[data-hb-form]') as HTMLElement;
   const fallback = document.querySelector('[data-hb-fallback]') as HTMLElement;
   setTimeout(() => { if (!form.childElementCount) fallback.hidden = false; }, 10000);
+  // HoneyBook injects its form in an iframe with no title, so screen readers announce an unnamed frame
+  // (axe: frame-title, serious). Name it as soon as it appears.
+  const nameFrame = () => form.querySelectorAll('iframe:not([title])').forEach(f => f.setAttribute('title', 'Mill 17 inquiry form'));
+  new MutationObserver(nameFrame).observe(form, { childList: true, subtree: true });
 </script>
 <style>
   .inquiry { display: grid; gap: var(--s3); }

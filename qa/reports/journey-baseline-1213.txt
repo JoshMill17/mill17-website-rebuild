@@ -1,0 +1,52 @@
+chromium @320 menu opens / closes on Escape               true / true
+chromium @320 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+chromium @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+chromium @390 menu opens / closes on Escape               true / true
+chromium @390 sticky tour bar                             grid -> https://mill17.hbportal.co/schedule/6aeca2647ef52e
+chromium @landscape 740x360 sticky chrome covers (scrolled) 16% of viewport
+chromium home tab order (first 12)                        a:Skip to content > a:RSVP > button:× > a: > a:The Venue > a:Pricing > a:Availability > a:Gallery > a:FAQ > a:Contact > a:Book a Tour > a:Schedule a Tour
+chromium gallery lightbox open / focus inside / Esc returns focus true / true / true
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('form [type=submit]')[22m
+[2m    - locator resolved to <button type="submit" class="chat-send" data-chat-send="" aria-label="Send question" data-astro-cid-cexstz2y="">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    59 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at C:\Users\Josh\Downloads\Mill17\mill17-website-rebuild\qa\journey.mjs:42:11 {
+  log: [
+    "  - waiting for locator('form [type=submit]')",
+    '    - locator resolved to <button type="submit" class="chat-send" data-chat-send="" aria-label="Send question" data-astro-cid-cexstz2y="">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    59 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1
