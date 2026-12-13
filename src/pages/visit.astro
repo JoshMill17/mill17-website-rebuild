@@ -4,11 +4,6 @@ import PageHero from '../components/PageHero.astro';
 import { site } from '../data/site';
 import { images } from '../data/images';
 import { breadcrumbSchema } from '../data/schema';
-// Approximate drive times from Mill 17 (approved Dec 2026; Mill 17 to confirm).
-const drives = [
-  ['Kalamazoo', 'about 20 min'], ['Battle Creek', 'about 35 min'], ['Grand Rapids', 'about 40 min'],
-  ['Holland', 'about 50 min'], ['Lansing', 'about 1 hr 15 min'], ['Chicago', 'about 2 hr 45 min'],
-];
 ---
 <Base
   title="Plan Your Visit | Directions, Parking & Hotels | Mill 17"
@@ -29,12 +24,11 @@ const drives = [
       </div>
       <div>
         <p class="eyebrow">Drive times</p>
-        <table class="table"><tbody>{drives.map(([c, t]) => <tr><td>{c}</td><td style="text-align:right">{t}</td></tr>)}</tbody></table>
+        <table class="table"><tbody>{site.drives.map(([c, t]) => <tr><td>{c}</td><td style="text-align:right">{t}</td></tr>)}</tbody></table>
       </div>
       <div>
         <p class="eyebrow">Flying in</p>
-        <p><strong>Kalamazoo/Battle Creek International (AZO)</strong> about 25 min</p>
-        <p><strong>Gerald R. Ford International, Grand Rapids (GRR)</strong> about 40 min</p>
+        {site.airports.map(([name, t]) => <p><strong>{name}</strong> {t}</p>)}
       </div>
     </div>
   </section>

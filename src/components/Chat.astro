@@ -1,0 +1,384 @@
+---
+// Website chat assistant. The launcher sits bottom-right on every page; answers come from
+// POST /api/chat (functions/api/chat.js), which reads /chat-knowledge.json.
+// The conversation lives in sessionStorage, so it follows the visitor from page to page and is
+// gone when the tab closes. Nothing personal is sent to analytics (only that a question was asked).
+import { site } from '../data/site';
+import { chatPages, chatStarters } from '../data/chat';
+const links = Object.fromEntries(chatPages.map(([path, label]) => [path, label]));
+---
+<div class="chat" data-chat data-links={JSON.stringify(links)} data-phone={site.phone} data-phone-e164={site.phoneE164}
+  data-email={site.email} data-tour={site.tourUrl}>
+  <button type="button" class="chat-launch" data-chat-open aria-expanded="false" aria-controls="chat-panel">
+    <svg class="chat-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="M4 5.5h16v10H9.5L5.5 19v-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M8 9.5h8M8 12h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+    </svg>
+    <span class="chat-launch-text">Questions? <em>Ask us</em></span>
+  </button>
+
+  <section id="chat-panel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+    <header class="chat-head">
+      <div>
+        <p class="chat-eyebrow">Mill 17 · Weddings &amp; Events</p>
+        <h2 id="chat-title" class="chat-title">How can we <span class="accent">help?</span></h2>
+      </div>
+      <button type="button" class="chat-close" data-chat-close aria-label="Close chat">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+      </button>
+    </header>
+
+    <div class="chat-log" data-chat-log role="log" aria-live="polite" aria-label="Conversation" tabindex="-1">
+      <div class="msg bot">
+        <p>Hello! Ask me anything about Mill 17: pricing, dates, catering, the bar, the space or getting here.</p>
+      </div>
+      <div class="starters" data-chat-starters>
+        {chatStarters.map(q => <button type="button" class="starter" data-q>{q}</button>)}
+      </div>
+    </div>
+
+    <form class="chat-form" data-chat-form>
+      <label for="chat-input" class="sr-only">Your question</label>
+      <textarea id="chat-input" rows="1" maxlength="600" placeholder="Type your question…" data-chat-input enterkeyhint="send"></textarea>
+      <button type="submit" class="chat-send" data-chat-send aria-label="Send question">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </form>
+    <div class="chat-foot">
+      <p>Automated answers from our FAQ and pricing. For anything else, <a href={`tel:${site.phoneE164}`}>call {site.phone}</a>.</p>
+      <button type="button" class="chat-reset" data-chat-reset hidden>Start over</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { track } from '../scripts/track';
+
+  type Msg = { role: 'user' | 'assistant'; content: string };
+  const KEY = 'm17-chat';
+  const root = document.querySelector('[data-chat]') as HTMLElement;
+  const launch = root.querySelector('[data-chat-open]') as HTMLButtonElement;
+  const panel = root.querySelector('#chat-panel') as HTMLElement;
+  const log = root.querySelector('[data-chat-log]') as HTMLElement;
+  const starters = root.querySelector('[data-chat-starters]') as HTMLElement;
+  const form = root.querySelector('[data-chat-form]') as HTMLFormElement;
+  const input = root.querySelector('[data-chat-input]') as HTMLTextAreaElement;
+  const send = root.querySelector('[data-chat-send]') as HTMLButtonElement;
+  const reset = root.querySelector('[data-chat-reset]') as HTMLButtonElement;
+  const links: Record<string, string> = JSON.parse(root.dataset.links || '{}');
+  const { phone = '', phoneE164 = '', email = '', tour = '' } = root.dataset;
+  const small = matchMedia('(max-width: 640px)');
+
+  let messages: Msg[] = [];
+  let busy = false;
+  try { messages = JSON.parse(sessionStorage.getItem(KEY) || '{}').messages || []; } catch {}
+  const save = (open = !panel.hidden) => { try { sessionStorage.setItem(KEY, JSON.stringify({ messages, open })); } catch {} };
+
+  // ---------- Rendering: plain text in, safe DOM out (no innerHTML) ----------
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const paths = Object.keys(links).sort((a, b) => b.length - a.length).map(esc).join('|');
+  const token = new RegExp(`(\\*\\*[^*]+\\*\\*)|(${esc(phone)})|(${esc(email)})|(${esc(tour)}\\S*)|(?<![\\w/.])(${paths})(?![\\w-])`, 'g');
+
+  function link(href: string, label: string, trackAs?: string) {
+    const a = document.createElement('a');
+    a.href = href; a.textContent = label;
+    if (trackAs) a.dataset.track = trackAs;
+    if (href.startsWith('http')) a.rel = 'noopener';
+    return a;
+  }
+
+  function inline(text: string, into: HTMLElement) {
+    let last = 0;
+    for (const m of text.matchAll(token)) {
+      into.append(text.slice(last, m.index));
+      const [all, bold, ph, em, tu, path] = m;
+      if (bold) { const b = document.createElement('strong'); b.textContent = bold.slice(2, -2); into.append(b); }
+      else if (ph) into.append(link(`tel:${phoneE164}`, ph));
+      else if (em) into.append(link(`mailto:${em}`, em));
+      else if (tu) into.append(link(tour, 'schedule a tour', 'tour_click'));
+      else if (path) into.append(link(path, links[path], 'chat_link'));
+      last = (m.index || 0) + all.length;
+    }
+    into.append(text.slice(last));
+  }
+
+  function format(text: string, into: HTMLElement) {
+    into.replaceChildren();
+    let list: HTMLElement | null = null;
+    for (const raw of text.replace(/\r/g, '').split('\n')) {
+      const line = raw.trim();
+      const item = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (item) {
+        if (!list) { list = document.createElement('ul'); into.append(list); }
+        const li = document.createElement('li'); inline(item[1], li); list.append(li);
+      } else if (line) {
+        list = null;
+        const p = document.createElement('p'); inline(line.replace(/^#+\s*/, ''), p); into.append(p);
+      } else list = null;
+    }
+  }
+
+  function bubble(role: Msg['role'], content: string) {
+    const div = document.createElement('div');
+    div.className = `msg ${role === 'user' ? 'user' : 'bot'}`;
+    if (role === 'user') { const p = document.createElement('p'); p.textContent = content; div.append(p); }
+    else format(content, div);
+    log.append(div);
+    return div;
+  }
+
+  const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  const toBottom = () => { log.scrollTop = log.scrollHeight; };
+
+  function renderAll() {
+    log.querySelectorAll('.msg:not(:first-child), .typing').forEach(n => n.remove());
+    starters.hidden = messages.length > 0;
+    for (const m of messages) bubble(m.role, m.content);
+    reset.hidden = messages.length === 0;
+    toBottom();
+  }
+
+  // ---------- Open / close ----------
+  // On phones the chat covers the whole page, so it behaves as a modal there: the page behind is made
+  // inert (no Tab focus, hidden from screen readers). On larger screens it floats beside the page and
+  // stays non-modal, so visitors can keep reading and clicking while it's open.
+  const behind = () => [...document.body.children].filter(n => n !== root && n.tagName !== 'SCRIPT') as HTMLElement[];
+  function setModal(on: boolean) {
+    panel.setAttribute('aria-modal', String(on));
+    behind().forEach(n => { n.inert = on; });
+    document.documentElement.classList.toggle('chat-lock', on);
+  }
+  function open(focus = true) {
+    panel.hidden = false;
+    launch.setAttribute('aria-expanded', 'true');
+    root.classList.add('is-open');
+    setModal(small.matches);
+    toBottom();
+    if (focus) input.focus({ preventScroll: true });
+    save(true);
+  }
+  function close() {
+    panel.hidden = true;
+    launch.setAttribute('aria-expanded', 'false');
+    root.classList.remove('is-open');
+    setModal(false);
+    launch.focus({ preventScroll: true });
+    save(false);
+  }
+  // Rotating a tablet or resizing a window across the phone breakpoint switches modes while open.
+  small.addEventListener('change', () => { if (!panel.hidden) setModal(small.matches); });
+
+  launch.addEventListener('click', () => {
+    open();
+    try { if (!sessionStorage.getItem('m17-chat-opened')) { sessionStorage.setItem('m17-chat-opened', '1'); track('chat_open', { page_path: location.pathname }); } } catch {}
+  });
+  root.querySelector('[data-chat-close]')!.addEventListener('click', close);
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  reset.addEventListener('click', () => { messages = []; save(); renderAll(); input.focus(); });
+
+  // A link inside the chat: on phones the chat covers the page, so close it before leaving.
+  log.addEventListener('click', e => {
+    const a = (e.target as Element).closest('a');
+    if (a && small.matches && a.getAttribute('href')?.startsWith('/')) save(false);
+  });
+
+  // ---------- Asking ----------
+  const failText = `Sorry, I can't answer right now. Please call ${phone} or send an inquiry on /contact.`;
+
+  async function ask(question: string, source: 'typed' | 'suggestion') {
+    question = question.trim().slice(0, 600);
+    if (!question || busy) return;
+    busy = true; send.disabled = true;
+    messages.push({ role: 'user', content: question });
+    starters.hidden = true; reset.hidden = false;
+    bubble('user', question);
+    const typing = document.createElement('div');
+    typing.className = 'typing'; typing.setAttribute('aria-label', 'Mill 17 is typing');
+    typing.append(...[0, 1, 2].map(() => document.createElement('i')));
+    log.append(typing); toBottom();
+    track('chat_question', { question_source: source, page_path: location.pathname });
+
+    let answer = '';
+    let out: HTMLElement | null = null;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        body: JSON.stringify({ messages: messages.slice(-8) }),
+      });
+      if (!res.ok || !res.body) throw new Error(res.status === 429 ? await res.text() : String(res.status));
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        answer += decoder.decode(value, { stream: true });
+        if (!answer.trim()) continue;
+        const stick = nearBottom();
+        if (!out) { typing.remove(); out = bubble('assistant', ''); }
+        format(answer, out);
+        if (stick) toBottom();
+      }
+      answer = answer.trim();
+      if (!answer) throw new Error('empty');
+    } catch (err) {
+      answer = err instanceof Error && /call|minutes/.test(err.message) ? err.message : failText;
+    } finally {
+      clearTimeout(timer);
+      typing.remove();
+      if (!out) out = bubble('assistant', answer); else format(answer, out);
+      messages.push({ role: 'assistant', content: answer });
+      save(); toBottom();
+      busy = false; send.disabled = false;
+    }
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = input.value;
+    input.value = ''; grow();
+    ask(q, 'typed');
+    input.focus({ preventScroll: true });
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+  });
+  const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; };
+  input.addEventListener('input', grow);
+  starters.addEventListener('click', e => {
+    const b = (e.target as Element).closest('[data-q]');
+    if (b) ask(b.textContent || '', 'suggestion');
+  });
+
+  // ---------- Restore the conversation from the previous page ----------
+  renderAll();
+  try { if (JSON.parse(sessionStorage.getItem(KEY) || '{}').open && !small.matches) open(false); } catch {}
+  root.classList.add('is-ready');
+</script>
+
+<style>
+  .chat { --chat-gap: 24px; font-family: var(--sans); }
+
+  /* ---------- Launcher ---------- */
+  .chat-launch {
+    position: fixed; right: var(--chat-gap); bottom: var(--chat-gap); z-index: 65;
+    display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 22px 0 18px;
+    background: var(--charcoal); color: var(--ivory); border: 0; border-radius: var(--radius); cursor: pointer;
+    font: 500 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase;
+    box-shadow: 0 10px 30px rgba(43, 41, 38, .28), inset 0 0 0 1px rgba(201, 161, 90, .55);
+    opacity: 0; transform: translateY(8px); transition: opacity .4s ease, transform .4s ease, background .2s;
+  }
+  .chat.is-ready .chat-launch { opacity: 1; transform: none; }
+  .chat-launch:hover { background: var(--loam); }
+  .chat-launch:focus-visible { outline: 2px solid var(--brass-deep); outline-offset: 3px; }
+  .chat-icon { color: var(--brass); flex: none; }
+  .chat-launch em { font: italic 400 19px/1 var(--serif); letter-spacing: .01em; text-transform: none; color: var(--brass); margin-left: 4px; }
+  /* Hidden while the chat is open: visibility also takes it out of the Tab order and screen readers,
+     after the fade (and straight back on close, so focus can return to it). */
+  .chat.is-open .chat-launch { opacity: 0; pointer-events: none; transform: translateY(8px); visibility: hidden; transition: opacity .4s ease, transform .4s ease, visibility 0s .4s; }
+  :global(body:has([data-menu][aria-expanded="true"])) .chat-launch { display: none; }
+
+  /* ---------- Panel ---------- */
+  .chat-panel {
+    position: fixed; right: var(--chat-gap); bottom: var(--chat-gap); z-index: 70;
+    width: min(400px, calc(100vw - 2 * var(--chat-gap))); height: min(640px, calc(100dvh - 2 * var(--chat-gap)));
+    display: flex; flex-direction: column; background: var(--ivory); color: var(--ink);
+    border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 28px 70px rgba(43, 41, 38, .26), 0 2px 8px rgba(43, 41, 38, .08);
+    animation: chat-in .28s cubic-bezier(.2, .8, .2, 1);
+  }
+  .chat-panel[hidden] { display: none; }
+  @keyframes chat-in { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+
+  .chat-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: 22px 20px 20px 24px; background: var(--charcoal); color: var(--ivory);
+    border-bottom: 3px solid var(--brass);
+  }
+  .chat-eyebrow { margin: 0 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--brass); }
+  .chat-title { font: 500 30px/1.05 var(--serif); color: var(--ivory); margin: 0; }
+  .chat-title .accent { color: var(--willow); }
+  .chat-close {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -6px 0 0;
+    background: transparent; color: var(--linen); border: 0; border-radius: var(--radius); cursor: pointer;
+  }
+  .chat-close:hover { background: rgba(255, 248, 239, .08); color: var(--ivory); }
+  .chat-close:focus-visible { outline: 2px solid var(--brass); outline-offset: 0; }
+
+  .chat-log {
+    flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 24px 24px 12px;
+    display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth;
+  }
+  .chat-log:focus { outline: none; }
+  /* Messages are added by the script, so these rules can't rely on Astro's scoped attributes. */
+  .chat-log :global(.msg) { max-width: 92%; font-size: 15.5px; line-height: 1.6; overflow-wrap: anywhere; }
+  .chat-log :global(.msg p) { margin: 0; }
+  .chat-log :global(.msg p + p), .chat-log :global(.msg p + ul), .chat-log :global(.msg ul + p) { margin-top: 8px; }
+  .chat-log :global(.msg ul) { margin: 6px 0 0; padding-left: 18px; }
+  .chat-log :global(.msg li) { margin: 2px 0; }
+  .chat-log :global(.msg li::marker) { color: var(--brass-deep); }
+  .chat-log :global(.msg a) { color: var(--charcoal); text-decoration-color: var(--brass-deep); text-underline-offset: 3px; font-weight: 500; }
+  .chat-log :global(.msg a:hover) { color: var(--brass-deep); }
+  .chat-log :global(.bot) { align-self: flex-start; padding-left: 14px; border-left: 2px solid var(--brass); color: var(--ink); }
+  .chat-log :global(.user) { align-self: flex-end; background: var(--linen); color: var(--charcoal); padding: 10px 14px; border-radius: var(--radius); }
+
+  .starters { display: grid; gap: 8px; margin-top: 4px; }
+  .starters[hidden] { display: none; }
+  .starter {
+    text-align: left; font: 400 14.5px/1.4 var(--sans); color: var(--charcoal); cursor: pointer;
+    background: transparent; border: 1px solid var(--rule); border-radius: var(--radius); padding: 11px 14px;
+    transition: background .2s, border-color .2s;
+  }
+  .starter::after { content: '→'; float: right; color: var(--brass-deep); margin-left: 12px; }
+  .starter:hover { background: var(--linen); border-color: var(--willow); }
+
+  .chat-log :global(.typing) { align-self: flex-start; display: flex; gap: 5px; padding: 8px 0 8px 16px; border-left: 2px solid var(--brass); }
+  .chat-log :global(.typing i) { width: 6px; height: 6px; border-radius: 50%; background: var(--brass-deep); animation: chat-dot 1.2s infinite ease-in-out; }
+  .chat-log :global(.typing i:nth-child(2)) { animation-delay: .15s; }
+  .chat-log :global(.typing i:nth-child(3)) { animation-delay: .3s; }
+  @keyframes chat-dot { 0%, 80%, 100% { opacity: .25; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+
+  .chat-form {
+    display: flex; align-items: flex-end; gap: 8px; margin: 0 16px; padding: 8px 8px 8px 14px;
+    background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); transition: border-color .2s;
+  }
+  .chat-form:focus-within { border-color: var(--sage); }
+  .chat-form textarea {
+    flex: 1; resize: none; border: 0; outline: none; background: transparent; color: var(--ink);
+    font: 400 16px/1.5 var(--sans); padding: 8px 0; max-height: 120px;
+  }
+  .chat-form textarea::placeholder { color: #8a8378; }
+  .chat-send {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius);
+    background: var(--charcoal); color: var(--brass); cursor: pointer; transition: background .2s;
+  }
+  .chat-send:hover { background: var(--loam); }
+  .chat-send:disabled { opacity: .45; cursor: default; }
+  .chat-send:focus-visible { outline: 2px solid var(--brass-deep); outline-offset: 2px; }
+
+  .chat-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 18px 14px; }
+  .chat-foot p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+  .chat-foot a { color: var(--charcoal); text-underline-offset: 2px; }
+  .chat-reset { flex: none; background: none; border: 0; padding: 4px 0; cursor: pointer; font: 500 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass-deep); }
+  .chat-reset[hidden] { display: none; }
+  .chat-reset:hover { color: var(--charcoal); }
+
+  /* Tablet and phone: the Call / Schedule a Tour bar sits at the bottom, so the launcher rides above it. */
+  @media (max-width: 860px) {
+    .chat-launch { --chat-gap: 16px; bottom: calc(56px + 16px + env(safe-area-inset-bottom)); right: 16px; min-height: 48px; padding: 0 16px 0 14px; }
+  }
+  /* Phone: compact launcher, and the chat fills the screen. */
+  @media (max-width: 640px) {
+    .chat-launch { width: 52px; height: 52px; padding: 0; justify-content: center; }
+    .chat-launch-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .chat-icon { width: 24px; height: 24px; }
+    .chat-panel { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
+    .chat-head { padding: calc(18px + env(safe-area-inset-top)) 16px 16px 20px; }
+    .chat-title { font-size: 28px; }
+    .chat-log { padding: 20px 20px 12px; }
+    .chat-form { margin: 0 12px; }
+  }
+  :global(html.chat-lock), :global(html.chat-lock body) { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { .chat-panel { animation: none; } .chat-log { scroll-behavior: auto; } }
+</style>

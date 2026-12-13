@@ -27,6 +27,14 @@ Set these in Cloudflare Pages → Settings → Variables and secrets (Production
 | `PUBLIC_GTM_ID` | unset | `GTM-XXXXXXX` | Loads Google Tag Manager, only on www.mill17events.com (or with `?gtm_debug` from GTM Preview) |
 | `PUBLIC_RSVP_URL` | optional | until Dec 20, 2026 | Open house RSVP form. Unset: RSVP by email |
 | `SITE_URL` | | | Overrides the site origin (rarely needed) |
+| `CHAT_MODEL` | optional | runtime | Workers AI model for the chat assistant. Default `@cf/meta/llama-3.1-8b-instruct-fp8-fast` |
+| `CHAT_AI` | optional | runtime | `off` makes the chat answer from the FAQ only (no AI calls) |
+
+### Chat assistant
+
+The "Questions? Ask us" chat (`src/components/Chat.astro`) posts to the Pages Function `functions/api/chat.js`, which answers with Cloudflare Workers AI. It needs a **Workers AI binding named `AI`** (Pages project → Settings → Bindings, for both Production and Preview). Without the binding, or when Workers AI errors or the free allowance (10,000 neurons a day, about 300–400 answers) runs out, it answers from the FAQ by keyword match instead.
+
+What it knows is `/chat-knowledge.json`, generated at build time from `src/data/site.ts` and `src/data/faq.ts`, so editing a fact there updates the chat on the next deploy. Because it's generated at build time, date-based facts (the Bridal Open House) drop out only on the next deploy after the event. Nothing visitors type is stored or sent to analytics; only `chat_open` and `chat_question` events are counted.
 
 ## What's here
 

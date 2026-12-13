@@ -48,6 +48,15 @@ export const site = {
     { name: 'Holiday Inn Express Plainwell', address: '371 12th St., Plainwell, MI 49080', drive: 'about 5 minutes' },
     { name: 'Gun Lake Casino Resort', address: '1123 129th Ave., Wayland, MI 49348', drive: 'about 20 minutes' },
   ],
+  // Approximate drive times from Mill 17 (approved Dec 2026; Mill 17 to confirm).
+  drives: [
+    ['Kalamazoo', 'about 20 min'], ['Battle Creek', 'about 35 min'], ['Grand Rapids', 'about 40 min'],
+    ['Holland', 'about 50 min'], ['Lansing', 'about 1 hr 15 min'], ['Chicago', 'about 2 hr 45 min'],
+  ] as [string, string][],
+  airports: [
+    ['Kalamazoo/Battle Creek International (AZO)', 'about 25 min'],
+    ['Gerald R. Ford International, Grand Rapids (GRR)', 'about 40 min'],
+  ] as [string, string][],
   bookingYears: '2027 & 2028',
   pricesUpdated: 'December 2026',
 

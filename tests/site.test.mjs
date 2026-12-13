@@ -95,7 +95,7 @@ test('contact page embeds Mill 17\'s HoneyBook form, with a phone/email fallback
   assert.match(html, /class="hb-p-693b034887a07000368af924-1/, 'HoneyBook placement div missing');
   assert.match(html, /placement-controller\.min\.js/, 'HoneyBook loader script missing');
   assert.match(html, /data-hb-fallback[^>]*hidden/, 'fallback message missing or visible by default');
-  assert.doesNotMatch(html, /<form\b/, 'a second (non-HoneyBook) form is still on the page');
+  assert.doesNotMatch(html, /<form\b(?![^>]*data-chat-form)/, 'a second (non-HoneyBook) inquiry form is still on the page');
 });
 
 test('/contact/thanks exists, is noindex, counts the lead and is not in the sitemap', () => {
