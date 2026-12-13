@@ -308,15 +308,16 @@ test('cookie banner: compact on small phones, keeps the chat launcher out from u
 });
 
 test('cookie banner: accepts on its own after 20 seconds of undecided browsing, counted across pages, and says so', { skip: !CHROME && 'Chrome not found' }, async () => {
-  const p = await page('/faq', 1280, { consent: true });
+  // Start as if the banner had already been on screen for 17 s earlier in this visit.
+  const p = await newPage({ consent: true });
+  await p.evaluateOnNewDocument(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('m17-consent-ms', '17000'); } });
+  await p.goto(base + '/faq', { waitUntil: 'load' });
   await p.waitForSelector('[data-consent]:not([hidden])');
   assert.match(await p.$eval('[data-consent]', el => el.textContent), /unless you decline/);
   assert.equal(await p.evaluate(() => localStorage.getItem('m17-consent')), null, 'nothing decided yet');
-  // Pretend this visit has been undecided for 19 s (time is counted from the first page), then move on.
-  await p.evaluate(() => sessionStorage.setItem('m17-consent-start', String(Date.now() - 19000)));
-  await p.goto(base + '/pricing', { waitUntil: 'load' });
+  await p.goto(base + '/pricing', { waitUntil: 'load' }); // time on /faq carries over
   assert.equal(await p.$eval('[data-consent]', el => el.hidden), false, 'still asking on the next page');
-  await p.waitForFunction(() => localStorage.getItem('m17-consent') === 'granted', { timeout: 4000 });
+  await p.waitForFunction(() => localStorage.getItem('m17-consent') === 'granted', { timeout: 6000 });
   assert.equal(await p.$eval('[data-consent]', el => el.hidden), true, 'banner closes once accepted');
   assert.ok(await p.evaluate(() => (window.dataLayer || []).some(e => e.event === 'consent_choice' && e.consent === 'granted' && e.method === 'timeout')));
   await p.close();
@@ -324,9 +325,26 @@ test('cookie banner: accepts on its own after 20 seconds of undecided browsing, 
   // Declining stops the clock for good.
   const q = await page('/faq', 1280, { consent: true });
   await q.waitForSelector('[data-consent]:not([hidden])');
-  await q.evaluate(() => sessionStorage.setItem('m17-consent-start', String(Date.now() - 19000)));
+  await q.evaluate(() => sessionStorage.setItem('m17-consent-ms', '19000'));
   await q.click('[data-consent-choice="denied"]');
   await new Promise(r => setTimeout(r, 1500));
   assert.equal(await q.evaluate(() => localStorage.getItem('m17-consent')), 'denied');
   await q.close();
+});
+
+test('cookie banner: time in a background tab does not count toward accepting', { skip: !CHROME && 'Chrome not found' }, async () => {
+  const p = await page('/faq', 1280, { consent: true });
+  // Load as a tab the visitor hasn't looked at yet, with 19 s of the 20 s already used up.
+  await p.evaluateOnNewDocument(() => {
+    window.__vis = 'hidden';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis });
+    sessionStorage.setItem('m17-consent-ms', '19000');
+  });
+  await p.goto(base + '/pricing', { waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 3000));
+  assert.equal(await p.evaluate(() => localStorage.getItem('m17-consent')), null, 'hidden tab never accepts');
+  await p.evaluate(() => { window.__vis = 'visible'; document.dispatchEvent(new Event('visibilitychange')); });
+  assert.equal(await p.evaluate(() => localStorage.getItem('m17-consent')), null, 'not at the instant it becomes visible');
+  await p.waitForFunction(() => localStorage.getItem('m17-consent') === 'granted', { timeout: 4000 });
+  await p.close();
 });

@@ -4,8 +4,9 @@
 // storage denied (see the GTM snippet in Base.astro), so no analytics cookies are set. If a visitor
 // browses for AUTO_MS without choosing, the banner (which says so) records "granted" on its own;
 // "Decline" or the footer's "Cookie settings" link turns analytics off any time. The choice is kept
-// in localStorage ('m17-consent' = 'granted' | 'denied'); the time spent undecided is counted across
-// pages from sessionStorage 'm17-consent-start'. Advertising storage is always denied.
+// in localStorage ('m17-consent' = 'granted' | 'denied'). Only time the page is actually visible
+// counts, added up across pages in sessionStorage 'm17-consent-ms', so a background tab never
+// accepts for someone who hasn't seen the banner. Advertising storage is always denied.
 ---
 <section class="consent" data-consent role="region" aria-label="Cookie consent" hidden>
   <p class="consent-title">Cookies</p>
@@ -20,7 +21,7 @@
   import { track } from '../scripts/track';
   const KEY = 'm17-consent';
   const box = document.querySelector('[data-consent]') as HTMLElement | null;
-  const START = 'm17-consent-start';
+  const SEEN = 'm17-consent-ms';
   const AUTO_MS = 20000; // undecided this long, across pages, counts as accepting
   const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   // Google consent mode reads an Arguments object from the dataLayer, the same shape gtag.js pushes.
@@ -42,24 +43,38 @@
   let autoTimer = 0;
   const choose = (choice: string, method: 'click' | 'timeout') => {
     clearTimeout(autoTimer);
-    try { localStorage.setItem(KEY, choice); sessionStorage.removeItem(START); } catch {}
+    try { localStorage.setItem(KEY, choice); sessionStorage.removeItem(SEEN); } catch {}
     gtag('consent', 'update', { analytics_storage: choice });
     track('consent_choice', { consent: choice, method });
     const hadFocus = box!.contains(document.activeElement);
     show(false);
     if (hadFocus) returnFocus();
   };
-  // Accept on the visitor's behalf once they've been undecided for AUTO_MS, but never while they're
-  // in the banner (focus or pointer inside it): check again a little later instead.
+  // Accept on the visitor's behalf once the banner has been on screen for AUTO_MS in total, but never
+  // while they're in the banner (focus or pointer inside it): check again a little later instead.
+  // Visible time is banked in sessionStorage whenever the page is hidden or left.
+  let banked = 0, visibleSince = 0;
+  const visibleMs = () => banked + (visibleSince ? Date.now() - visibleSince : 0);
+  const bank = () => {
+    banked = visibleMs(); visibleSince = 0; clearTimeout(autoTimer);
+    try { sessionStorage.setItem(SEEN, String(banked)); } catch {}
+  };
+  const tick = () => {
+    if (stored() || box!.hidden || document.visibilityState !== 'visible') return;
+    if (visibleMs() < AUTO_MS) { autoTimer = window.setTimeout(tick, AUTO_MS - visibleMs()); return; }
+    if (box!.contains(document.activeElement) || box!.matches(':hover')) { autoTimer = window.setTimeout(tick, 5000); return; }
+    choose('granted', 'timeout');
+  };
+  const resume = () => {
+    if (stored() || document.visibilityState !== 'visible' || visibleSince) return;
+    visibleSince = Date.now();
+    tick();
+  };
   const scheduleAuto = () => {
-    let start = Date.now();
-    try { start = Number(sessionStorage.getItem(START)) || start; sessionStorage.setItem(START, String(start)); } catch {}
-    const tick = () => {
-      if (stored() || box!.hidden) return;
-      if (box!.contains(document.activeElement) || box!.matches(':hover')) { autoTimer = window.setTimeout(tick, 5000); return; }
-      choose('granted', 'timeout');
-    };
-    autoTimer = window.setTimeout(tick, Math.max(0, start + AUTO_MS - Date.now()));
+    try { banked = Number(sessionStorage.getItem(SEEN)) || 0; } catch {}
+    document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? resume() : bank()));
+    addEventListener('pagehide', bank);
+    resume();
   };
 
   if (box) {
