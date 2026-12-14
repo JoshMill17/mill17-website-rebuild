@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mill 17 Brand Guide</title>
+<style>
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; src: url('../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; src: url('../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 400; font-style: italic; src: url('../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-weight: 300; src: url('../node_modules/@fontsource/jost/files/jost-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-weight: 400; src: url('../node_modules/@fontsource/jost/files/jost-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-weight: 500; src: url('../node_modules/@fontsource/jost/files/jost-latin-500-normal.woff2') format('woff2'); }
+
+:root {
+  --charcoal:#2f322a; --loam:#41483b; --sage:#6d7969; --willow:#b0b7a2; --linen:#f1e1d0;
+  --ivory:#fff8ef; --brass:#c9a15a; --brass-deep:#7d5a20; --ink:#2b2926; --ink-soft:#4a4540; --rule:#d9cbb8;
+  --serif:'Cormorant Garamond', Georgia, serif; --sans:'Jost', 'Avenir Next', sans-serif;
+}
+@page { size: 11in 8.5in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--sans); font-size: 10.5pt; line-height: 1.6; color: var(--ink); background: var(--ivory);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 11in; height: 8.5in; position: relative; overflow: hidden; page-break-after: always; background: var(--ivory); padding: .7in .8in .6in; }
+.page:last-child { page-break-after: auto; }
+.dark { background: var(--charcoal); color: var(--linen); }
+.loam { background: var(--loam); color: var(--linen); }
+.linen { background: var(--linen); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--charcoal); margin: 0; line-height: 1.08; }
+.dark h1, .dark h2, .dark h3, .loam h2, .loam h3 { color: var(--ivory); }
+h1 { font-size: 64pt; letter-spacing: -.01em; }
+h2 { font-size: 34pt; }
+h3 { font-size: 17pt; font-weight: 600; line-height: 1.2; }
+.accent { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--sage); }
+.dark .accent { color: var(--willow); }
+.eyebrow { display: block; font-weight: 500; font-size: 8.5pt; letter-spacing: .22em; text-transform: uppercase; color: var(--brass-deep); margin-bottom: 10pt; }
+.dark .eyebrow { color: var(--brass); }
+.loam .eyebrow { color: #d4b06c; }
+.intro { font-weight: 300; font-size: 13pt; line-height: 1.55; color: var(--ink-soft); max-width: 6.4in; margin: 14pt 0 0; }
+.dark .intro { color: var(--linen); }
+p { margin: 0 0 8pt; }
+.small { font-size: 8.5pt; line-height: 1.5; color: var(--ink-soft); }
+.dark .small { color: var(--willow); }
+.folio { position: absolute; left: .8in; right: .8in; bottom: .35in; display: flex; justify-content: space-between; font-size: 7.5pt; letter-spacing: .2em; text-transform: uppercase; color: var(--sage); }
+.dark .folio { color: var(--willow); }
+.head { margin-bottom: 26pt; }
+.rule { height: 1px; background: var(--brass); width: 64pt; margin: 18pt 0; }
+.grid { display: grid; gap: 22pt; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+ul.ticks { list-style: none; padding: 0; margin: 0; }
+ul.ticks li { padding: 5pt 0 5pt 16pt; border-bottom: 1px solid var(--rule); position: relative; }
+ul.ticks li::before { content: ''; position: absolute; left: 0; top: 12.5pt; width: 7pt; height: 1px; background: var(--brass-deep); }
+.dark ul.ticks li { border-color: #4a4e43; }
+.dark ul.ticks li::before { background: var(--brass); }
+
+/* Cover */
+.cover { padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.cover .photo { background: url('../public/images/mill17-exterior-riverfront-sunset.jpg') center/cover; }
+.cover .text { padding: .9in .8in; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .logo { width: 1.5in; }
+.cover h1 { font-size: 56pt; margin-top: 18pt; }
+
+/* Logo page */
+.logo-tile { height: 2.6in; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
+.logo-tile img { height: 1.9in; }
+.logo-tile.ivory { background: var(--ivory); border: 1px solid var(--rule); }
+.logo-tile.linen { background: var(--linen); }
+.logo-tile.charcoal { background: var(--charcoal); }
+.logo-tile.photo { background: linear-gradient(rgba(47,50,42,.45), rgba(47,50,42,.45)), url('../public/images/mill17-grand-hall-chandeliers.jpg') center/cover; }
+.cap { font-size: 8.5pt; margin-top: 7pt; color: var(--ink-soft); }
+.dont { color: #8a2f22; }
+
+/* Color */
+.swatch { border-radius: 2px; overflow: hidden; border: 1px solid var(--rule); background: #fff; }
+.swatch .chip { height: 1.05in; padding: 9pt 11pt; display: flex; align-items: flex-end; font-family: var(--serif); font-size: 17pt; }
+.swatch .meta { padding: 8pt 11pt 10pt; font-size: 8pt; line-height: 1.45; color: var(--ink-soft); }
+.swatch .meta b { font-weight: 500; color: var(--ink); font-size: 8.5pt; letter-spacing: .04em; }
+.swatch .hex { font-family: var(--sans); letter-spacing: .08em; text-transform: uppercase; display: block; margin: 2pt 0 4pt; color: var(--ink); }
+.ratio { display: flex; height: 16pt; border-radius: 2px; overflow: hidden; margin-top: 18pt; }
+.ratio div { display: flex; align-items: center; padding-left: 6pt; font-size: 7pt; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Type */
+.spec { display: grid; grid-template-columns: 1.15in 1fr; gap: 0 18pt; align-items: baseline; padding: 11pt 0; border-bottom: 1px solid var(--rule); }
+.spec .lbl { font-size: 7.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-deep); font-weight: 500; }
+.spec .lbl span { display: block; letter-spacing: .04em; text-transform: none; color: var(--ink-soft); font-weight: 400; margin-top: 2pt; }
+.face { font-size: 46pt; line-height: 1; color: var(--charcoal); }
+
+/* Elements */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30pt; padding: 0 18pt; font-weight: 500; font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; border-radius: 2px; border: 1px solid transparent; }
+.btn-primary { background: var(--charcoal); color: var(--ivory); }
+.btn-brass { background: var(--brass); color: var(--charcoal); }
+.btn-secondary { border-color: var(--charcoal); color: var(--charcoal); }
+.btn-secondary.on-dark { border-color: var(--linen); color: var(--linen); }
+.link { font-weight: 500; font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; border-bottom: 1px solid var(--brass-deep); padding-bottom: 2pt; }
+.link.on-dark { border-color: var(--brass); color: var(--linen); }
+.demo { padding: 18pt; border-radius: 2px; display: flex; gap: 14pt; align-items: center; flex-wrap: wrap; }
+.ornament { display: flex; align-items: center; gap: 10pt; color: var(--brass-deep); max-width: 3in; }
+.ornament::before, .ornament::after { content: ''; flex: 1; height: 1px; background: var(--brass); }
+.ornament span { font-family: var(--serif); font-style: italic; font-size: 18pt; line-height: 1; }
+
+/* Photos */
+.ph { background-size: cover; background-position: center; border-radius: 2px; }
+.photos { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1.75in 1.75in; gap: 8pt; }
+.photos .tall { grid-row: span 2; }
+
+/* Voice */
+.say { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1.5px solid var(--charcoal); }
+.say > div { padding: 8pt 12pt 8pt 0; border-bottom: 1px solid var(--rule); font-size: 9.5pt; }
+.say .th { font-size: 7.5pt; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--brass-deep); }
+.say .yes { font-family: var(--serif); font-size: 13pt; line-height: 1.3; color: var(--charcoal); }
+.say .no { color: #7a6f66; text-decoration: line-through; text-decoration-color: #b7a99a; }
+blockquote { margin: 0; font-family: var(--serif); font-style: italic; font-size: 20pt; line-height: 1.3; color: var(--charcoal); }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover dark">
+  <div class="text">
+    <div>
+      <img class="logo" src="../public/images/mill17-logo-light.png" alt="Mill 17 logo">
+      <h1>Brand <span class="accent">guide</span></h1>
+      <p class="intro" style="max-width:3.6in">Brick, timber &amp; river. How Mill 17 looks, sounds and shows up, for anyone making something with our name on it.</p>
+    </div>
+    <div class="small" style="letter-spacing:.18em;text-transform:uppercase;font-size:7.5pt">Mill 17 Weddings &amp; Events · Plainwell, Michigan · Version 1 · December 2026</div>
+  </div>
+  <div class="photo"></div>
+</section>
+
+<!-- 2. Who we are -->
+<section class="page">
+  <div class="grid g2" style="gap:48pt;align-items:start">
+    <div>
+      <span class="eyebrow">Who we are</span>
+      <h2>A historic riverfront mill, <span class="accent">made for your wedding.</span></h2>
+      <p class="intro">Mill 17 is a restored 1887 paper mill on the Kalamazoo River in downtown Plainwell. We kept the timber, the brick and the big windows, and added everything a wedding day needs.</p>
+      <div class="rule"></div>
+      <p class="small" style="max-width:4in">The “17” comes from the mill’s history: this was Building 17 of the old paper mill complex. When we tell the story, we tell it straight, using the dates and facts on the website.</p>
+    </div>
+    <div>
+      <span class="eyebrow">What the brand stands on</span>
+      <h3 style="margin-bottom:10pt">Four ideas behind everything we make</h3>
+      <ul class="ticks">
+        <li><b style="font-weight:500">Rooted in place.</b> The river, the brick, Plainwell. The building is the hero, so let it show.</li>
+        <li><b style="font-weight:500">One celebration at a time.</b> Each couple gets the whole venue, from 9 AM until the last dance.</li>
+        <li><b style="font-weight:500">Transparent.</b> We publish our prices and give straight answers. No guesswork, no surprise rental invoices.</li>
+        <li><b style="font-weight:500">Warm, not fussy.</b> Elegant enough for a wedding, relaxed enough for a late-night pizza station and an arcade.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>Mill 17 Brand Guide</span><span>02 · Who we are</span></div>
+</section>
+
+<!-- 3. Logo -->
+<section class="page">
+  <div class="head">
+    <span class="eyebrow">Logo</span>
+    <h2>The mill, the river, <span class="accent">the number.</span></h2>
+  </div>
+  <div class="grid g4" style="gap:14pt">
+    <div><div class="logo-tile ivory"><img src="../public/images/mill17-logo-dark.png" alt=""></div><div class="cap"><b style="font-weight:500">Dark logo</b> on Ivory or white</div></div>
+    <div><div class="logo-tile linen"><img src="../public/images/mill17-logo-dark.png" alt=""></div><div class="cap"><b style="font-weight:500">Dark logo</b> on Linen</div></div>
+    <div><div class="logo-tile charcoal"><img src="../public/images/mill17-logo-light.png" alt=""></div><div class="cap"><b style="font-weight:500">Light logo</b> on Charcoal or Loam</div></div>
+    <div><div class="logo-tile photo"><img src="../public/images/mill17-logo-light.png" alt=""></div><div class="cap"><b style="font-weight:500">Light logo</b> on photos, with a dark overlay</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:22pt;gap:40pt">
+    <div>
+      <h3 style="margin-bottom:6pt">Do</h3>
+      <ul class="ticks">
+        <li>Use the files as supplied: <i>mill17-logo-dark.png</i> and <i>mill17-logo-light.png</i>.</li>
+        <li>Leave clear space around the frame of at least the height of the “17”.</li>
+        <li>Keep it at least 0.75 in (about 72 px) tall so the windows and “Wedding &amp; Events” stay legible.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:6pt" class="dont">Don’t</h3>
+      <ul class="ticks">
+        <li>Stretch, rotate, recolor, outline or add shadows to it.</li>
+        <li>Place the dark logo on a busy photo or the light logo on a pale background.</li>
+        <li>Rebuild the wordmark in another typeface. Use the artwork.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>Mill 17 Brand Guide</span><span>03 · Logo</span></div>
+</section>
+
+<!-- 4. Color -->
+<section class="page">
+  <div class="head" style="margin-bottom:20pt">
+    <span class="eyebrow">Color</span>
+    <h2>Brick, timber <span class="accent">&amp; river.</span></h2>
+    <p class="intro" style="margin-top:8pt;font-size:11.5pt">Mostly warm neutrals, deep greens for weight, and brass used sparingly as the accent.</p>
+  </div>
+  <div class="grid g4" style="gap:12pt">
+    <div class="swatch"><div class="chip" style="background:#2f322a;color:#fff8ef">Charcoal</div><div class="meta"><span class="hex">#2F322A · RGB 47 50 42</span>Dark sections, primary buttons, headings, nav text.</div></div>
+    <div class="swatch"><div class="chip" style="background:#41483b;color:#fff8ef">Loam</div><div class="meta"><span class="hex">#41483B · RGB 65 72 59</span>Footer and alternate dark bands.</div></div>
+    <div class="swatch"><div class="chip" style="background:#6d7969;color:#fff8ef">Sage</div><div class="meta"><span class="hex">#6D7969 · RGB 109 121 105</span>Large headings, italic accents and icons only. Not for small text.</div></div>
+    <div class="swatch"><div class="chip" style="background:#b0b7a2;color:#2f322a">Willow</div><div class="meta"><span class="hex">#B0B7A2 · RGB 176 183 162</span>Dividers, tints, and accents on dark backgrounds.</div></div>
+    <div class="swatch"><div class="chip" style="background:#fff8ef;color:#2f322a;border-bottom:1px solid #d9cbb8">Ivory</div><div class="meta"><span class="hex">#FFF8EF · RGB 255 248 239</span>Page background. Our “white.”</div></div>
+    <div class="swatch"><div class="chip" style="background:#f1e1d0;color:#2f322a">Linen</div><div class="meta"><span class="hex">#F1E1D0 · RGB 241 225 208</span>Light section bands; text on dark.</div></div>
+    <div class="swatch"><div class="chip" style="background:#c9a15a;color:#2f322a">Brass</div><div class="meta"><span class="hex">#C9A15A · RGB 201 161 90</span>The accent. Use it on dark backgrounds only: buttons, labels, thin rules.</div></div>
+    <div class="swatch"><div class="chip" style="background:#7d5a20;color:#fff8ef">Brass Deep</div><div class="meta"><span class="hex">#7D5A20 · RGB 125 90 32</span>Brass for light backgrounds: small labels and link underlines.</div></div>
+  </div>
+  <div class="ratio">
+    <div style="flex:50;background:#fff8ef;color:#6d7969;border:1px solid #d9cbb8">Ivory &amp; Linen ~60%</div>
+    <div style="flex:28;background:#2f322a;color:#b0b7a2">Charcoal &amp; Loam ~30%</div>
+    <div style="flex:7;background:#6d7969;color:#fff8ef">Sage</div>
+    <div style="flex:5;background:#c9a15a;color:#2f322a">Brass</div>
+  </div>
+  <p class="small" style="margin-top:8pt">Body text is Ink <b style="font-weight:500">#2B2926</b> (secondary text #4A4540) on Ivory, never pure black. Hairlines are Rule <b style="font-weight:500">#D9CBB8</b>. These pairings were picked to meet WCAG AA contrast for text on the website.</p>
+  <div class="folio"><span>Mill 17 Brand Guide</span><span>04 · Color</span></div>
+</section>
+
+<!-- 5. Typography -->
+<section class="page">
+  <div class="grid" style="grid-template-columns:1fr 1.35fr;gap:44pt">
+    <div>
+      <span class="eyebrow">Typography</span>
+      <h2>Two typefaces. <span class="accent">That’s it.</span></h2>
+      <div style="margin-top:26pt">
+        <div class="face" style="font-family:var(--serif);font-weight:500">Cormorant Garamond</div>
+        <p class="small" style="margin-top:6pt">Headlines, display numbers and italic accent words. Medium 500 and SemiBold 600, plus Italic 400. Fallback: Georgia.</p>
+      </div>
+      <div style="margin-top:18pt">
+        <div class="face" style="font-family:var(--sans);font-weight:400;font-size:40pt">Jost</div>
+        <p class="small" style="margin-top:6pt">Body copy, labels, buttons and navigation. Light 300, Regular 400 and Medium 500. Fallback: Avenir Next, then Arial.</p>
+      </div>
+      <p class="small" style="margin-top:18pt">Both are free from Google Fonts, so anyone on the team can install them.</p>
+    </div>
+    <div>
+      <div class="spec"><div class="lbl">Eyebrow<span>Jost 500 · caps · +22% tracking · Brass Deep</span></div><div class="eyebrow" style="margin:0">Now booking weddings</div></div>
+      <div class="spec"><div class="lbl">Headline<span>Cormorant 500 · tight leading</span></div><div style="font-family:var(--serif);font-weight:500;font-size:30pt;line-height:1.05;color:var(--charcoal)">Where history <span class="accent">meets your day</span></div></div>
+      <div class="spec"><div class="lbl">Subhead<span>Cormorant 600</span></div><div style="font-family:var(--serif);font-weight:600;font-size:17pt;color:var(--charcoal)">Everything for the day, under one roof</div></div>
+      <div class="spec"><div class="lbl">Intro<span>Jost 300 · larger size</span></div><div style="font-weight:300;font-size:12.5pt;line-height:1.5;color:var(--ink-soft)">Original brick and timber on the Kalamazoo River in Plainwell, Michigan.</div></div>
+      <div class="spec"><div class="lbl">Body<span>Jost 400 · 1.6–1.7 line height</span></div><div style="font-size:10.5pt">Rental includes tables, chairs, linens, two suites, setup and teardown, and the riverside ceremony site.</div></div>
+      <div class="spec"><div class="lbl">Button / link<span>Jost 500 · caps · +16% tracking</span></div><div style="font-weight:500;font-size:8.5pt;letter-spacing:.16em;text-transform:uppercase">Book a tour</div></div>
+      <p class="small" style="margin-top:12pt">The signature move: a Cormorant headline that ends in a <span class="accent" style="font-size:11pt">Sage italic phrase</span>. Use it once per headline, at most.</p>
+    </div>
+  </div>
+  <div class="folio"><span>Mill 17 Brand Guide</span><span>05 · Typography</span></div>
+</section>
+
+<!-- 6. Elements & photography -->
+<section class="page">
+  <div class="grid" style="grid-template-columns:1fr 1.25fr;gap:40pt">
+    <div>
+      <span class="eyebrow">Graphic elements</span>
+      <h2 style="font-size:28pt">Quiet details, <span class="accent">squared corners.</span></h2>
+      <p class="small" style="margin-top:10pt">There are three button styles and no others. Corners are nearly square (2 px). We use no gradients, drop shadows or icons-as-decoration.</p>
+      <div class="demo" style="background:var(--ivory);border:1px solid var(--rule);margin-top:12pt">
+        <span class="btn btn-primary">Book a tour</span><span class="btn btn-secondary">See pricing</span><span class="link">Read the FAQ</span>
+      </div>
+      <div class="demo dark" style="margin-top:8pt">
+        <span class="btn btn-brass">Book a tour</span><span class="btn btn-secondary on-dark">See pricing</span><span class="link on-dark">Read the FAQ</span>
+      </div>
+      <p class="small" style="margin-top:14pt"><b style="font-weight:500">Ornament:</b> a thin brass rule broken by a Cormorant italic character. It separates sections in print and on the web.</p>
+      <div class="ornament" style="margin-top:6pt"><span>17</span></div>
+    </div>
+    <div>
+      <span class="eyebrow">Photography</span>
+      <div class="photos">
+        <div class="ph tall" style="background-image:url('../public/images/mill17-riverside-ceremony.jpg')"></div>
+        <div class="ph" style="background-image:url('../public/images/mill17-grand-hall-chandeliers.jpg')"></div>
+        <div class="ph" style="background-image:url('../public/images/mill17-candlelit-place-setting.jpg')"></div>
+        <div class="ph" style="background-image:url('../public/images/mill17-exterior-fountain-sign.jpg')"></div>
+        <div class="ph" style="background-image:url('../public/images/mill17-late-night-pizza-station.jpg')"></div>
+      </div>
+      <ul class="ticks" style="margin-top:12pt;font-size:9.5pt">
+        <li>Show the real building: brick, timber beams, big windows and the river.</li>
+        <li>Use warm, natural light. Candlelight and golden hour are better than flash.</li>
+        <li>Show real Mill 17 events only. No stock photos, and nothing from another venue.</li>
+        <li>Leave room for type, and darken a photo (Charcoal at 40–50%) before putting text on it.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>Mill 17 Brand Guide</span><span>06 · Elements &amp; photography</span></div>
+</section>
+
+<!-- 7. Voice -->
+<section class="page">
+  <div class="grid" style="grid-template-columns:1fr 1.3fr;gap:44pt">
+    <div>
+      <span class="eyebrow">Voice</span>
+      <h2>Warm, plain-spoken, <span class="accent">specific.</span></h2>
+      <p class="intro" style="font-size:11.5pt">We sound like a host walking you through the building: friendly, confident, and honest about the details.</p>
+      <ul class="ticks" style="margin-top:16pt">
+        <li><b style="font-weight:500">Short sentences.</b> Say the thing, then stop.</li>
+        <li><b style="font-weight:500">Concrete over clever.</b> Use real numbers, real times and real places.</li>
+        <li><b style="font-weight:500">Speak to the couple.</b> “You” and “your day,” and “we” for Mill 17.</li>
+        <li><b style="font-weight:500">Only say what’s true.</b> No invented reviews, awards or superlatives we can’t back up.</li>
+        <li><b style="font-weight:500">Sentence case</b> for headlines. Save all caps for eyebrows and buttons.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="say">
+        <div class="th">We say</div><div class="th">Instead of</div>
+        <div class="yes">One celebration at a time, from 9 AM until the last dance.</div><div class="no">Unforgettable all-day experiences for your special day!</div>
+        <div class="yes">Published prices for 2027 and 2028, with no guesswork.</div><div class="no">Contact us for a custom quote tailored to your dream vision.</div>
+        <div class="yes">Straight answers on price, catering and the day itself.</div><div class="no">Everything you’ve ever wanted to know about our amazing venue!!</div>
+        <div class="yes">Walk the hall. Stand by the river.</div><div class="no">Experience the magic of West Michigan’s #1 premier venue.</div>
+      </div>
+      <p class="small" style="margin-top:14pt"><b style="font-weight:500">Naming:</b> write “Mill 17” with a space and a numeral, never “Mill Seventeen” or “Mill17.” The full name is “Mill 17 Weddings &amp; Events.” Our city is “Plainwell, Michigan” (or “Plainwell, MI” where space is tight).</p>
+      <p class="small"><b style="font-weight:500">Contact:</b> 140 W. Allegan St., Plainwell, MI 49080 · mill17events.com</p>
+    </div>
+  </div>
+  <div class="folio"><span>Mill 17 Brand Guide</span><span>07 · Voice</span></div>
+</section>
+
+<!-- 8. Quick reference -->
+<section class="page dark">
+  <span class="eyebrow">Quick reference</span>
+  <h2>Everything on <span class="accent">one page.</span></h2>
+  <div class="grid g3" style="margin-top:26pt;gap:36pt">
+    <div>
+      <h3 style="font-size:14pt;margin-bottom:8pt">Color</h3>
+      <ul class="ticks" style="font-size:9pt">
+        <li>Charcoal #2F322A</li><li>Loam #41483B</li><li>Sage #6D7969</li><li>Willow #B0B7A2</li>
+        <li>Ivory #FFF8EF</li><li>Linen #F1E1D0</li><li>Brass #C9A15A</li><li>Brass Deep #7D5A20</li><li>Ink #2B2926</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:14pt;margin-bottom:8pt">Type</h3>
+      <ul class="ticks" style="font-size:9pt">
+        <li>Headlines: Cormorant Garamond 500</li><li>Accent: Cormorant Italic, in Sage</li><li>Body: Jost 400, intros in Jost 300</li>
+        <li>Labels and buttons: Jost 500, all caps, tracked</li><li>Fallbacks: Georgia and Avenir Next/Arial</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:14pt;margin-bottom:8pt">Remember</h3>
+      <ul class="ticks" style="font-size:9pt">
+        <li>Ivory, not white. Ink, not black.</li><li>Use Brass on dark backgrounds and Brass Deep on light ones.</li>
+        <li>Use real photos of the mill only.</li><li>Keep corners square, with no shadows or gradients.</li><li>Be warm, plain and specific, and only say what’s true.</li>
+      </ul>
+    </div>
+  </div>
+  <div style="position:absolute;right:.8in;bottom:.75in;display:flex;align-items:center;gap:16pt">
+    <div class="small" style="text-align:right;line-height:1.6">Mill 17 Weddings &amp; Events<br>140 W. Allegan St., Plainwell, MI 49080<br>mill17events.com</div>
+    <img src="../public/images/mill17-logo-light.png" alt="" style="height:.95in">
+  </div>
+  <div class="folio"><span>Mill 17 Brand Guide</span><span>08 · Quick reference</span></div>
+</section>
+
+</body>
+</html>
