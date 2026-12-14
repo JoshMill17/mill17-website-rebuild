@@ -8,7 +8,7 @@ const active = new Date() < openHouse.endsAt;
 ---
 {active && (
   <aside class="notice" aria-label="Announcement" data-notice data-ends={openHouse.endsAt.toISOString()}>
-    <p><strong>{openHouse.name}</strong> <span class="sep">·</span> {openHouse.date}, {openHouse.time} <span class="sep">·</span> <a href="/bridal-open-house">RSVP</a></p>
+    <p><strong>{openHouse.name}</strong> <span class="sep">·</span> {openHouse.date}, {openHouse.time} <span class="sep">·</span> Walk-Ins Welcome! <span class="sep">·</span> <a href="/bridal-open-house">Learn More</a></p>
     <button type="button" aria-label="Dismiss announcement" data-dismiss>×</button>
   </aside>
 )}

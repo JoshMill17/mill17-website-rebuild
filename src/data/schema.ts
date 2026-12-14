@@ -65,7 +65,7 @@ export function openHouseSchema() {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: `${openHouse.name} at ${site.shortName}`,
-    description: 'Engaged couples tour Mill 17, taste samples from three catering partners and plan their wedding day. RSVP required.',
+    description: 'Engaged couples tour Mill 17, taste samples from three catering partners and plan their wedding day. Walk-ins welcome; RSVPs encouraged.',
     startDate: openHouse.start,
     endDate: openHouse.end,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',

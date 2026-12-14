@@ -46,7 +46,7 @@ export const GET: APIRoute = () => {
     `TRAVEL: drive times from Mill 17: ${site.drives.map(([c, t]) => `${c} ${t}`).join(', ')}. Airports: ${site.airports.map(([n, t]) => `${n} ${t}`).join('; ')}. Free on-site parking.`,
     `HOTELS: ${site.hotels.map(h => `${h.name}, ${h.address} (${h.drive} away)`).join('; ')}. No room blocks are published.`,
     `ACCESSIBILITY: fully accessible for every guest, with an elevator serving all levels.`,
-    ...(upcomingOpenHouse ? [`EVENT: ${openHouse.name}, free for engaged couples, ${openHouse.date}, ${openHouse.time}, at Mill 17: catering samples from three caterers, self-guided tours of the venue (still under construction) and wedding inspiration. Attendees can win ${openHouse.giveaway} (terms and conditions apply). Free admission, no booking commitment, RSVP required on /bridal-open-house.`] : []),
+    ...(upcomingOpenHouse ? [`EVENT: ${openHouse.name}, free for engaged couples, ${openHouse.date}, ${openHouse.time}, at Mill 17: catering samples from three caterers, self-guided tours of the venue (still under construction) and wedding inspiration. Attendees can win ${openHouse.giveaway} (terms and conditions apply). Free admission, no booking commitment, walk-ins welcome, RSVPs encouraged on /bridal-open-house.`] : []),
     `SOCIAL: Instagram ${site.social.instagram}; Facebook ${site.social.facebook}.`,
   ];
   const body = {
