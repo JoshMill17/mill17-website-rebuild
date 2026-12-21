@@ -14,7 +14,10 @@ export const chatPages: [string, string, string][] = [
   ['/events', 'Celebrations', 'parties, showers, quinceañeras, bar and bat mitzvahs and corporate events'],
   ['/gallery', 'Gallery', 'photos and renderings'],
   ['/contact', 'Contact', 'send an inquiry (HoneyBook form), phone, email and office hours'],
-  ['/bridal-open-house', 'Bridal Open House', `${openHouse.name}, ${openHouse.date}, ${openHouse.time}`],
+  // Only until the open house ends (checked at build time).
+  ...(new Date() < openHouse.endsAt
+    ? [['/bridal-open-house', 'Bridal Open House', `${openHouse.name}, ${openHouse.date}, ${openHouse.time}`] as [string, string, string]]
+    : []),
   ['/journal', 'Journal', 'planning articles'],
 ];
 

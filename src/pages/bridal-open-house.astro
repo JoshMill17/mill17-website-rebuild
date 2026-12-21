@@ -11,8 +11,10 @@ const rsvpMail = `mailto:${site.email}?subject=Bridal%20Open%20House%20RSVP`;
 const past = new Date() >= openHouse.endsAt;
 ---
 <Base
-  title="Bridal Open House, Dec 20, 2026 | Mill 17, Plainwell MI"
-  description="Engaged? Tour Mill 17 free on Sunday, Dec 20, 2026, 3–6 PM. Taste samples from three caterers, explore the venue and enter to win $500. Walk-ins welcome."
+  title={past ? 'Bridal Open House | Mill 17, Plainwell MI' : 'Bridal Open House, Dec 20, 2026 | Mill 17, Plainwell MI'}
+  description={past
+    ? 'Our Bridal Open House has ended. Thank you to every couple who joined us at Mill 17 in Plainwell, Michigan. Missed it? Schedule a private tour any time.'
+    : 'Engaged? Tour Mill 17 free on Sunday, Dec 20, 2026, 3–6 PM. Taste samples from three caterers, explore the venue and enter to win $500. Walk-ins welcome.'}
   schema={[breadcrumbSchema([{ name: 'Bridal Open House', path: '/bridal-open-house' }]), ...(past ? [] : [openHouseSchema()])]}
 >
   <section class="hero dark">
@@ -20,7 +22,7 @@ const past = new Date() >= openHouse.endsAt;
       <div>
         <p class="eyebrow">{past ? 'Thank you for coming' : "You're invited · Free for engaged couples"}</p>
         <h1>Bridal Open House</h1>
-        <p class="when">{openHouse.date}<br /><span class="accent">{openHouse.time} · {site.address.city}, Michigan</span></p>
+        {!past && <p class="when">{openHouse.date}<br /><span class="accent">{openHouse.time} · {site.address.city}, Michigan</span></p>}
         <p class="intro">{past
           ? "Thank you to every couple who joined us. Missed it? Schedule a private tour any time."
           : 'Imagine your wedding at Mill 17. Explore our historic riverfront venue at your own pace, savor complimentary bites from three of our catering partners and discover the possibilities for your day.'}</p>
