@@ -1,0 +1,47 @@
+---
+// Click-to-play Vimeo video. Shows a still until someone presses play, so no Vimeo code loads
+// with the page. Without JavaScript the still is a plain link to the video on Vimeo.
+// The video's embed setting in Vimeo must allow www.mill17events.com, or the player shows an error.
+import Figure from './Figure.astro';
+import type { SiteImage } from '../data/images';
+import type { VimeoRef } from '../data/site';
+interface Props { video: VimeoRef; title: string; poster: SiteImage; position?: string; sizes?: string }
+const { video, title, poster, position, sizes } = Astro.props;
+const page = `https://vimeo.com/${video.id}${video.hash ? `/${video.hash}` : ''}`;
+const player = `https://player.vimeo.com/video/${video.id}?${video.hash ? `h=${video.hash}&` : ''}autoplay=1&dnt=1&title=0&byline=0&portrait=0`;
+---
+<div class="video" style={`aspect-ratio:${video.ratio ?? '16/9'}`}>
+  <a href={page} rel="noopener" aria-label={`Play video: ${title}`} data-vimeo={player} data-title={title}>
+    <Figure image={poster} position={position} sizes={sizes} />
+    <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
+  </a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('a[data-vimeo]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let people open it in a new tab
+    e.preventDefault();
+    const f = document.createElement('iframe');
+    f.src = a.dataset.vimeo!;
+    f.title = a.dataset.title!;
+    f.allow = 'autoplay; fullscreen; picture-in-picture';
+    f.allowFullscreen = true;
+    a.replaceWith(f);
+    f.focus();
+  }));
+</script>
+
+<style>
+  .video { position: relative; overflow: hidden; background: var(--charcoal); }
+  .video a { position: absolute; inset: 0; display: block; }
+  .video :global(.fig), .video :global(.fig img) { width: 100%; height: 100%; }
+  .video :global(.fig img) { object-fit: cover; transition: transform .6s ease; }
+  .video a:hover :global(img) { transform: scale(1.02); }
+  .video a:focus-visible { outline-offset: -6px; outline-color: var(--ivory); }
+  /* The iframe is added by script, so it has no scoped-style attribute */
+  .video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .play { position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: var(--charcoal); box-shadow: 0 4px 28px rgba(0,0,0,.35); transition: background .2s; }
+  .play svg { margin-left: 4px; }
+  .video a:hover .play { background: #d8b471; }
+  @media (max-width: 640px) { .play { width: 68px; height: 68px; margin: -34px 0 0 -34px; } }
+</style>

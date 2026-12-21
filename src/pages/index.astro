@@ -4,6 +4,7 @@ import Figure from '../components/Figure.astro';
 import Facts from '../components/Facts.astro';
 import FaqList from '../components/FaqList.astro';
 import Fill from '../components/Fill.astro';
+import VimeoVideo from '../components/VimeoVideo.astro';
 import { site, venuePricing, openHouse, fmtUSD } from '../data/site';
 import { images } from '../data/images';
 import { faqPreview } from '../data/faq';
@@ -41,6 +42,19 @@ const openHouseActive = new Date() < openHouse.endsAt;
 
   <!-- 2. At a glance -->
   <div id="facts"><Facts /></div>
+
+  <!-- Exterior video -->
+  {site.exteriorVideo && (
+    <section class="section linen">
+      <div class="wrap">
+        <div class="section-head center exterior-head">
+          <p class="eyebrow">See it from outside</p>
+          <h2>The mill on the river</h2>
+        </div>
+        <VimeoVideo video={site.exteriorVideo} title="The outside of Mill 17 in Plainwell, Michigan" poster={images.exteriorVideoStill} sizes="(max-width: 1288px) 100vw, 1240px" />
+      </div>
+    </section>
+  )}
 
   <!-- 3. Story -->
   <section class="section">
@@ -195,6 +209,8 @@ const openHouseActive = new Date() < openHouse.endsAt;
   .scroll-cue span { display: block; margin: 0 auto; width: 1px; height: 100%; background: var(--brass); animation: cue 2.4s ease-in-out infinite; }
   @keyframes cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
   @media (max-width: 860px) { .scroll-cue { display: none; } .hero { min-height: 88svh; } .hero :global(.chip) { top: auto; bottom: 12px; } }
+
+  .exterior-head { margin-bottom: var(--s6); }
 
   .story-imgs { position: relative; padding-bottom: 18%; }
   .story-imgs :global(.a) { width: 78%; }

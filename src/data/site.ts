@@ -5,6 +5,10 @@
 // Values set to `null` are facts only the Mill 17 team can supply. They render as
 // visible [fill in] markers on the site (see components/Fill.astro).
 
+// A Vimeo video. From https://vimeo.com/123456789/abcdef1234 the id is '123456789' and the hash is
+// 'abcdef1234' (only unlisted videos have a hash). ratio defaults to 16/9.
+export interface VimeoRef { id: string; hash?: string; ratio?: string }
+
 export const site = {
   name: 'Mill 17 Weddings & Events',
   shortName: 'Mill 17',
@@ -37,6 +41,10 @@ export const site = {
     theKnot: null as string | null,
     weddingWire: null as string | null,
   },
+
+  // Exterior video on the homepage (unlisted on Vimeo, so the hash is required).
+  // Set this to null to take the section off the page.
+  exteriorVideo: { id: '1149088967', hash: '7ebfebe51a', ratio: '256/135' } as VimeoRef | null,
 
   // Venue facts (from the live Pricing page, Dec 2026)
   capacity: { min: 100, max: 320 },
