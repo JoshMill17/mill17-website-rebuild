@@ -114,10 +114,10 @@ test('/contact/thanks exists, is noindex, counts the lead and is not in the site
 
 test('open house page: January 2027 details, the Facebook event, and nothing left from the December event', () => {
   const html = pages.find(p => p.path === '/bridal-open-house').html;
-  for (const text of ['Saturday, January 23, 2027', '10 AM – 1 PM', '140 W. Allegan St.', 'https://www.facebook.com/events/1593495859496439/', 'enter our wedding giveaway in person', 'Official giveaway rules and eligibility requirements apply', 'Parking and entrance information will be shared', 'under construction', 'Schedule a private tour']) {
+  for (const text of ['Saturday, January 23, 2027', '10 AM – 1 PM', '140 W. Allegan St.', 'https://www.facebook.com/events/1593495859496439/', 'enter our wedding giveaway in person', 'Official giveaway rules and eligibility requirements apply', 'Venue address', 'Guest parking', '211 N. Main St., Plainwell, MI 49080', 'under construction', 'Schedule a private tour']) {
     assert.ok(html.includes(text), `open house page is missing: ${text}`);
   }
-  assert.doesNotMatch(html, /December 20|Dec 20|\$500|RSVP|hsforms|catering partners/i, 'December open house content is still on the page');
+  assert.doesNotMatch(html, /December 20|Dec 20|\$500|RSVP|hsforms|will be shared|catering partners/i, 'December open house content is still on the page');
 });
 
 test('post-event open house page: no event details, and it stands in for /bridal-open-house', () => {

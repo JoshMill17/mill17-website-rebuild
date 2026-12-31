@@ -46,7 +46,7 @@ export const GET: APIRoute = () => {
     `TRAVEL: drive times from Mill 17: ${site.drives.map(([c, t]) => `${c} ${t}`).join(', ')}. Airports: ${site.airports.map(([n, t]) => `${n} ${t}`).join('; ')}. Free on-site parking.`,
     `HOTELS: ${site.hotels.map(h => `${h.name}, ${h.address} (${h.drive} away)`).join('; ')}. No room blocks are published.`,
     `ACCESSIBILITY: fully accessible for every guest, with an elevator serving all levels.`,
-    ...(upcomingOpenHouse ? [`EVENT: ${openHouse.name}, ${openHouse.date}, ${openHouse.time}, at Mill 17 (still under construction): explore the venue, see the progress and meet the team. GIVEAWAY: ${openHouse.giveaway} ${openHouse.giveawayTerms} Responding to the Facebook event does not enter anyone. The prize details, eligibility rules, parking and entrance for this event are not published yet. ${openHouse.parking} Details on /bridal-open-house.`] : []),
+    ...(upcomingOpenHouse ? [`EVENT: ${openHouse.name}, ${openHouse.date}, ${openHouse.time}, at Mill 17 (still under construction): explore the venue, see the progress and meet the team. GIVEAWAY: ${openHouse.giveaway} ${openHouse.giveawayTerms} Responding to the Facebook event does not enter anyone. The prize details and eligibility rules are not published yet. Guest parking for this event: ${openHouse.parking.address} (the venue address is ${site.address.street}). Details on /bridal-open-house.`] : []),
     `SOCIAL: Instagram ${site.social.instagram}; Facebook ${site.social.facebook}.`,
   ];
   const body = {

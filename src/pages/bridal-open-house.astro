@@ -50,9 +50,11 @@ import { breadcrumbSchema, openHouseSchema } from '../data/schema';
       <p class="eyebrow">Plan your visit</p>
       <h2>{openHouse.date}</h2>
       <p class="h3 visit-time">{openHouse.time}</p>
-      <p class="intro visit-place">Mill 17 Wedding &amp; Events<br />{site.address.street}, {site.address.city}, {site.address.region}</p>
-      <p>{openHouse.parking}</p>
-      <div class="actions"><a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a><a class="link" href={site.mapsUrl} rel="noopener" data-track="directions_click">Get directions</a></div>
+      <div class="grid g2 places">
+        <div><h3 class="h4">Venue address</h3><p>Mill 17 Wedding &amp; Events<br />{site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}</p><a class="link" href={site.mapsUrl} rel="noopener" data-track="directions_click">Map of the venue</a></div>
+        <div><h3 class="h4">Guest parking</h3><p>Please park at<br />{openHouse.parking.address}</p><a class="link" href={openHouse.parking.mapsUrl} rel="noopener" data-track="directions_click">Directions to parking</a></div>
+      </div>
+      <div class="actions"><a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a></div>
     </div>
   </section>
 
@@ -95,5 +97,6 @@ import { breadcrumbSchema, openHouseSchema } from '../data/schema';
   .note { margin-top: var(--s6); text-align: center; font-style: italic; }
   .giveaway-text { max-width: 600px; margin-block: var(--s3); }
   .visit-time { font-style: italic; font-weight: 400; color: var(--sage); margin: 8px 0 0; }
-  .visit-place { margin-block: var(--s3); }
+  .places { margin-block: var(--s4) var(--s6); }
+  .places p { margin: 8px 0 12px; }
 </style>

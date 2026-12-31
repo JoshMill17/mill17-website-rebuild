@@ -22,7 +22,11 @@ export const openHouse = {
   // Entry is in person at the event only: a Facebook response is not an entry.
   giveaway: 'Attend our Bridal Open House and enter our wedding giveaway in person for a chance to celebrate your special day at Mill 17.',
   giveawayTerms: 'Official giveaway rules and eligibility requirements apply.',
-  parking: 'Parking and entrance information will be shared prior to the event.', // replace when confirmed
+  // Guests park here; the venue itself is at site.address (140 W. Allegan St.). Both are correct.
+  parking: {
+    address: '211 N. Main St., Plainwell, MI 49080',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=211+N+Main+St+Plainwell+MI+49080',
+  },
   // Also promote the event in the announcement bar (every page) and the home page banner section?
   siteWidePromo: false,
 };
