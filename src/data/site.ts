@@ -130,16 +130,20 @@ export const enhancements = [
 
 export const openHouse = {
   name: 'Bridal Open House',
-  date: 'Sunday, December 20, 2026',
-  time: '3:00 – 6:00 PM',
-  start: '2026-12-20T15:00:00-05:00',
-  end: '2026-12-20T18:00:00-05:00',
-  // After this moment the site switches to the post-event version automatically (at build time).
-  endsAt: new Date('2026-12-20T18:00:00-05:00'),
-  free: true,
-  giveaway: '$500 toward your Mill 17 wedding', // attendees are entered; "terms and conditions apply" (as on the Wix page)
-  // RSVPs go to Mill 17's HubSpot form, the same one the Wix page embeds.
-  hubspot: { portalId: '51308913', formId: '52b8235e-27b4-431c-897d-e7d0db931831', region: 'na1' },
+  date: 'Saturday, January 23, 2027',
+  time: '10 AM – 1 PM',
+  start: '2027-01-23T10:00:00-05:00',
+  end: '2027-01-23T13:00:00-05:00',
+  // The popup stops at this moment in the browser; the rest of the site switches to the post-event
+  // version at the next build after it.
+  endsAt: new Date('2027-01-23T13:00:00-05:00'),
+  facebookUrl: 'https://www.facebook.com/events/1593495859496439/',
+  // Entry is in person at the event only: a Facebook response is not an entry.
+  giveaway: 'Attend our Bridal Open House and enter our wedding giveaway in person for a chance to celebrate your special day at Mill 17.',
+  giveawayTerms: 'Official giveaway rules and eligibility requirements apply.',
+  parking: 'Parking and entrance information will be shared prior to the event.', // replace when confirmed
+  // Also promote the event in the announcement bar (every page) and the home page banner section?
+  siteWidePromo: false,
 };
 
 export const fmtUSD = (n: number) => '$' + n.toLocaleString('en-US');

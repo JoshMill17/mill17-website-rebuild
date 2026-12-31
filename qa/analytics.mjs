@@ -8,7 +8,7 @@ const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chro
 const open = async (url, w = 1280) => { const p = await b.newPage(); await p.setViewport({ width: w, height: 800 }); const google = [];
   await p.setRequestInterception(true);
   p.on('request', r => { const u = r.url(); if (/google|doubleclick|hbportal|vimeo/.test(u)) { if (/googletagmanager/.test(u)) google.push(u); return r.respond({ status: 200, contentType: 'text/javascript', body: '' }); } r.continue(); });
-  await p.evaluateOnNewDocument(() => { try { sessionStorage.setItem('m17-visit', '1'); } catch {} }); // no open house popup
+  await p.evaluateOnNewDocument(() => { try { localStorage.setItem('m17-open-house-seen', String(Date.now())); } catch {} }); // no open house popup
   await p.evaluateOnNewDocument(() => { document.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.href.startsWith(location.origin)) e.preventDefault(); }); });
   await p.goto(url, { waitUntil: 'load' }); return { p, google }; };
 const events = p => p.evaluate(() => (window.dataLayer || []).filter(x => x && x.event).map(x => JSON.stringify(x)));

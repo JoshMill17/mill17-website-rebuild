@@ -7,7 +7,7 @@ for (const [eng, type] of [['chromium', chromium], ['webkit', webkit]]) {
   // --- mobile: menu, overflow, primary CTA
   for (const w of [320, 390]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 700 }, isMobile: eng === 'chromium', hasTouch: true });
-    await ctx.addInitScript(() => { try { sessionStorage.setItem('m17-visit', '1'); localStorage.setItem('m17-consent', 'denied'); } catch {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem('m17-open-house-seen', String(Date.now())); localStorage.setItem('m17-consent', 'denied'); } catch {} });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
     for (const r of ['/', '/pricing', '/availability', '/contact', '/gallery', '/our-space', '/journal/wedding-venue-cost-kalamazoo']) {
       await p.goto(base + r, { waitUntil: 'load' });
@@ -32,24 +32,24 @@ for (const [eng, type] of [['chromium', chromium], ['webkit', webkit]]) {
   // --- first visit on a phone: open house invitation (home page only) and the cookie banner
   {
     const fresh = async () => { const c = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: eng === 'chromium', hasTouch: true }); return [c, await c.newPage()]; };
-    if (Date.now() < Date.parse('2026-12-20T18:00:00-05:00')) {
+    if (Date.now() < Date.parse('2027-01-23T13:00:00-05:00')) {
       let [pc, pp] = await fresh();
       await pp.addInitScript(() => { try { localStorage.setItem('m17-consent', 'denied'); } catch {} }); // keep the 20 s auto-accept out of it
       await pp.goto(base + '/', { waitUntil: 'load' });
-      const shown = await pp.waitForSelector('dialog.oh[open]', { timeout: 6000 }).then(() => true, () => false);
+      const shown = await pp.waitForSelector('dialog.oh[open]', { timeout: 8000 }).then(() => true, () => false);
       const inside = shown && await pp.evaluate(() => !!document.activeElement?.closest('dialog.oh'));
       await pp.keyboard.press('Escape'); const closed = !(await pp.isVisible('dialog.oh[open]'));
-      await pp.reload({ waitUntil: 'load' }); await pp.waitForTimeout(3500); const again = await pp.isVisible('dialog.oh[open]');
+      await pp.reload({ waitUntil: 'load' }); await pp.waitForTimeout(6000); const again = await pp.isVisible('dialog.oh[open]');
       log(eng, 'popup on / : shown / focus inside / Esc closes / not again', `${shown} / ${inside} / ${closed} / ${!again}`);
       await pc.close();
       [pc, pp] = await fresh();
       await pp.addInitScript(() => { try { localStorage.setItem('m17-consent', 'denied'); } catch {} });
-      await pp.goto(base + '/pricing', { waitUntil: 'load' }); await pp.waitForTimeout(3500);
+      await pp.goto(base + '/pricing', { waitUntil: 'load' }); await pp.waitForTimeout(6000);
       log(eng, 'popup when entering on /pricing (expect false)', String(await pp.isVisible('dialog.oh[open]')));
       await pc.close();
     }
     const [cc, cp] = await fresh();
-    await cp.addInitScript(() => { try { sessionStorage.setItem('m17-visit', '1'); } catch {} });
+    await cp.addInitScript(() => { try { localStorage.setItem('m17-open-house-seen', String(Date.now())); } catch {} });
     await cp.goto(base + '/pricing', { waitUntil: 'load' }); await cp.waitForTimeout(600);
     const banner = await cp.isVisible('[data-consent]');
     const cover = await cp.evaluate(() => { const vh = innerHeight; const els = ['[data-consent]', '.tour-bar', '.top', '[data-chat-open]'].map(s => document.querySelector(s)).filter(Boolean);
@@ -66,7 +66,7 @@ for (const [eng, type] of [['chromium', chromium], ['webkit', webkit]]) {
     await cc.close();
   }
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
-  await ctx.addInitScript(() => { try { sessionStorage.setItem('m17-visit', '1'); localStorage.setItem('m17-consent', 'denied'); } catch {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('m17-open-house-seen', String(Date.now())); localStorage.setItem('m17-consent', 'denied'); } catch {} });
   await p.goto(base + '/', { waitUntil: 'load' });
   const order = [];
   for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return `${e.tagName.toLowerCase()}:${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 18)}${cs.outlineStyle === 'none' && cs.boxShadow === 'none' ? '[NO-FOCUS-RING]' : ''}`; })); }

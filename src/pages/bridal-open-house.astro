@@ -4,71 +4,62 @@ import Figure from '../components/Figure.astro';
 import { site, openHouse } from '../data/site';
 import { images } from '../data/images';
 import { breadcrumbSchema, openHouseSchema } from '../data/schema';
-// RSVPs go to Mill 17's HubSpot form (the same one the Wix page uses). If HubSpot can't load
-// (blocked, offline), visitors get an email link instead of an empty box.
-const hs = openHouse.hubspot;
-const rsvpMail = `mailto:${site.email}?subject=Bridal%20Open%20House%20RSVP`;
 const past = new Date() >= openHouse.endsAt;
 ---
 <Base
-  title={past ? 'Bridal Open House | Mill 17, Plainwell MI' : 'Bridal Open House, Dec 20, 2026 | Mill 17, Plainwell MI'}
+  title={past ? 'Bridal Open House | Mill 17, Plainwell MI' : 'Bridal Open House 2027 | Mill 17 Wedding & Events'}
   description={past
     ? 'Our Bridal Open House has ended. Thank you to every couple who joined us at Mill 17 in Plainwell, Michigan. Missed it? Schedule a private tour any time.'
-    : 'Engaged? Tour Mill 17 free on Sunday, Dec 20, 2026, 3–6 PM. Taste samples from three caterers, explore the venue and enter to win $500. Walk-ins welcome.'}
+    : "Join Mill 17's Bridal Open House in Plainwell, MI, on January 23, 2027, from 10 AM–1 PM. Explore our venue and enter for a chance to win your wedding."}
   schema={[breadcrumbSchema([{ name: 'Bridal Open House', path: '/bridal-open-house' }]), ...(past ? [] : [openHouseSchema()])]}
 >
   <section class="hero dark">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">{past ? 'Thank you for coming' : "You're invited · Free for engaged couples"}</p>
+        <p class="eyebrow">{past ? 'Thank you for coming' : "You're invited"}</p>
         <h1>Bridal Open House</h1>
-        {!past && <p class="when">{openHouse.date}<br /><span class="accent">{openHouse.time} · {site.address.city}, Michigan</span></p>}
+        {!past && <p class="when">{openHouse.date}<br /><span class="accent">{openHouse.time}</span></p>}
         <p class="intro">{past
           ? "Thank you to every couple who joined us. Missed it? Schedule a private tour any time."
-          : 'Imagine your wedding at Mill 17. Explore our historic riverfront venue at your own pace, savor complimentary bites from three of our catering partners and discover the possibilities for your day.'}</p>
+          : 'Explore our historic wedding venue, see the exciting progress taking place, meet our team, and envision your special day at Mill 17.'}</p>
         <div class="actions">
           {past
             ? <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Schedule a Tour</a>
-            : <><a class="btn btn-primary" href="#rsvp">Save your spot</a><a class="link" href="#giveaway">Win $500</a></>}
+            : <><a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a><a class="link" href="#giveaway">Wedding giveaway</a></>}
         </div>
       </div>
-      <Figure image={images.hallChandeliers} ratio="4/5" eager />
+      <Figure image={past ? images.hallChandeliers : images.indoorCeremony} ratio="4/5" eager />
     </div>
   </section>
 
   {!past && (
     <>
-      <section id="giveaway" class="section tight linen center">
+      <section id="giveaway" class="section tight linen center anchor">
         <div class="narrow">
-          <p class="eyebrow">Attend for a chance to win</p>
-          <p class="prize">$500</p>
-          <p class="h3 prize-for">toward your Mill 17 wedding</p>
-          <p class="caption" style="margin-top:16px">Giveaway terms and conditions apply.</p>
-          <p class="h3 walkins">Walk-Ins Welcome!</p>
+          <p class="eyebrow">Wedding giveaway</p>
+          <h2>Attend for a chance to win your wedding!</h2>
+          <p class="intro giveaway-text">{openHouse.giveaway}</p>
+          <p class="caption">{openHouse.giveawayTerms}</p>
         </div>
       </section>
 
       <section class="section">
         <div class="wrap grid g3 what">
-          <div><p class="eyebrow">Taste</p><h2 class="h3">Catering samples</h2><p>Meet three of our five exclusive catering partners and try their food.</p></div>
-          <div><p class="eyebrow">Explore</p><h2 class="h3">Self-guided tours</h2><p>Walk the Grand Hall, the getting-ready suites and the riverfront at your own pace.</p></div>
-          <div><p class="eyebrow">Plan</p><h2 class="h3">Wedding inspiration</h2><p>Meet the team and ask about dates, pricing and packages for 2027 and 2028.</p></div>
+          <div><p class="eyebrow">Explore</p><h2 class="h3">Our historic venue</h2><p>Walk through a restored 1887 paper mill on the Kalamazoo River.</p></div>
+          <div><p class="eyebrow">See</p><h2 class="h3">The latest progress</h2><p>Get a look at the exciting progress taking place at Mill 17.</p></div>
+          <div><p class="eyebrow">Meet</p><h2 class="h3">Our team</h2><p>Ask about dates, pricing and packages for 2027 and 2028.</p></div>
         </div>
         <p class="wrap caption note">Please note: Mill 17 is still under construction. This is a chance to explore the space and picture your wedding in the finished venue.</p>
       </section>
 
-      <section id="rsvp" class="section linen anchor">
+      <section class="section linen center">
         <div class="narrow">
-          <div class="center">
-            <p class="eyebrow">Walk-ins welcome · Engaged couples only</p>
-            <h2>Save your spot</h2>
-            <p class="intro" style="margin:24px auto 0;max-width:560px">Free admission. No booking commitment. RSVPs are encouraged but not required. Save your spot to receive event details and reminders!</p>
-          </div>
-          <div class="rsvp-card">
-            <div class="hs-form-frame rsvp-form" data-rsvp-form data-region={hs.region} data-form-id={hs.formId} data-portal-id={hs.portalId}></div>
-            <p class="rsvp-fallback" data-rsvp-fallback hidden>The RSVP form didn't load. Please <a href={rsvpMail} data-track="rsvp_click">RSVP by email</a> or call <a href={`tel:${site.phoneE164}`}>{site.phone}</a>.</p>
-            <noscript><p>To RSVP, email <a href={rsvpMail}>{site.email}</a> or call {site.phone}.</p></noscript>
-          </div>
+          <p class="eyebrow">Plan your visit</p>
+          <h2>{openHouse.date}</h2>
+          <p class="h3 visit-time">{openHouse.time}</p>
+          <p class="intro visit-place">Mill 17 Wedding &amp; Events<br />{site.address.street}, {site.address.city}, {site.address.region}</p>
+          <p>{openHouse.parking}</p>
+          <div class="actions"><a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a><a class="link" href={site.mapsUrl} rel="noopener" data-track="directions_click">Get directions</a></div>
         </div>
       </section>
     </>
@@ -84,34 +75,12 @@ const past = new Date() >= openHouse.endsAt;
   </section>
 </Base>
 
-{!past && <script is:inline defer src={`https://js.hsforms.net/forms/embed/${hs.portalId}.js`}></script>}
-
-<script>
-  import { track } from '../scripts/track';
-  const form = document.querySelector('[data-rsvp-form]') as HTMLElement | null;
-  if (form) {
-    // HubSpot reports a finished submission with a postMessage from its form frame.
-    window.addEventListener('message', e => {
-      if (!/^https:\/\/([\w-]+\.)*(hsforms\.(com|net)|hubspot\.com)$/.test(e.origin)) return;
-      const d = e.data as { type?: string; eventName?: string } | null;
-      if (d?.type === 'hsFormCallback' && d.eventName === 'onFormSubmitted') track('generate_lead', { form_name: 'open_house_rsvp' });
-    });
-    // If nothing has rendered after 10 seconds, show the email/phone fallback.
-    setTimeout(() => {
-      if (!form.childElementCount) document.querySelector('[data-rsvp-fallback]')?.removeAttribute('hidden');
-    }, 10000);
-  }
-</script>
-
 <style>
   .hero { padding: clamp(64px, 9vw, 120px) 0; }
   .when { font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); line-height: 1.25; color: var(--ivory); margin: var(--s3) 0; }
   .what h2 { margin-bottom: 8px; }
   .note { margin-top: var(--s6); text-align: center; font-style: italic; }
-  .prize { font-family: var(--serif); font-weight: 500; font-size: clamp(72px, 10vw, 120px); line-height: 1; color: var(--charcoal); margin: 0; }
-  .prize-for { font-style: italic; font-weight: 400; color: var(--sage); margin: 8px 0 0; }
-  .walkins { margin-top: var(--s4); color: var(--charcoal); }
-  .rsvp-card { margin-top: var(--s6); background: var(--ivory); border: 1px solid var(--rule); padding: clamp(16px, 4vw, 40px); }
-  .rsvp-form { min-height: 420px; }
-  .rsvp-fallback { margin: 0; text-align: center; }
+  .giveaway-text { max-width: 600px; margin-block: var(--s3); }
+  .visit-time { font-style: italic; font-weight: 400; color: var(--sage); margin: 8px 0 0; }
+  .visit-place { margin-block: var(--s3); }
 </style>

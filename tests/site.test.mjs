@@ -109,15 +109,13 @@ test('/contact/thanks exists, is noindex, counts the lead and is not in the site
   assert.doesNotMatch(sitemap, /\/contact\/thanks/);
 });
 
-test('open house page: RSVPs go to Mill 17\'s HubSpot form, with an email fallback, and the details match the Wix page', () => {
+test('open house page: January 2027 details, the Facebook event, and nothing left from the December event', () => {
   const html = pages.find(p => p.path === '/bridal-open-house').html;
-  if (!/data-rsvp-form/.test(html)) return; // after the event the page switches to its thank-you version
-  assert.match(html, /class="hs-form-frame[^"]*"[^>]*data-form-id="52b8235e-27b4-431c-897d-e7d0db931831"[^>]*data-portal-id="51308913"/, 'HubSpot RSVP form missing');
-  assert.match(html, /js\.hsforms\.net\/forms\/embed\/51308913\.js/, 'HubSpot loader missing');
-  assert.match(html, /data-rsvp-fallback[^>]*hidden/, 'email fallback missing or visible by default');
-  for (const text of ['Free admission', 'No booking commitment', '$500', 'terms and conditions apply', 'under construction', 'Schedule a private tour']) {
+  if (!html.includes('id="giveaway"')) return; // after the event the page switches to its thank-you version
+  for (const text of ['Saturday, January 23, 2027', '10 AM – 1 PM', '140 W. Allegan St.', 'https://www.facebook.com/events/1593495859496439/', 'enter our wedding giveaway in person', 'Official giveaway rules and eligibility requirements apply', 'Parking and entrance information will be shared', 'under construction', 'Schedule a private tour']) {
     assert.ok(html.includes(text), `open house page is missing: ${text}`);
   }
+  assert.doesNotMatch(html, /December 20|Dec 20|\$500|RSVP|hsforms|catering partners/i, 'December open house content is still on the page');
 });
 
 test('open house invitation is only on the home page', () => {

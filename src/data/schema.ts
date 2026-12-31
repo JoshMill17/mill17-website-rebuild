@@ -65,13 +65,14 @@ export function openHouseSchema() {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: `${openHouse.name} at ${site.shortName}`,
-    description: 'Engaged couples tour Mill 17, taste samples from three catering partners and plan their wedding day. Walk-ins welcome; RSVPs encouraged.',
+    description: 'Explore our historic wedding venue, see the exciting progress taking place, meet our team, and envision your special day at Mill 17.',
     startDate: openHouse.start,
     endDate: openHouse.end,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
     location: { '@id': venueId, '@type': 'Place', name: site.name, address: `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}` },
     organizer: { '@id': venueId, '@type': 'Organization', name: site.name, url: site.url },
-    image: [abs(images.hallChandeliers.src)],
+    image: [abs(images.exterior.src)],
+    url: abs('/bridal-open-house'),
   };
 }

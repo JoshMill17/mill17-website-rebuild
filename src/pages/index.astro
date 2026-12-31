@@ -16,7 +16,7 @@ const spaces = [
   { name: 'Two Private Suites', text: 'Bright, private getting-ready suites for each side of the wedding party.', image: images.suite, href: '/our-space#suites' },
   { name: 'Token & Tap', text: 'A private retro bar-cade for cocktail hour or a late-night after-party.', image: images.arcade, href: '/our-space#token-and-tap' },
 ];
-const openHouseActive = new Date() < openHouse.endsAt;
+const openHouseActive = openHouse.siteWidePromo && new Date() < openHouse.endsAt;
 ---
 <Base
   title="Mill 17 | Historic Riverfront Wedding Venue in Plainwell, MI"
@@ -128,8 +128,8 @@ const openHouseActive = new Date() < openHouse.endsAt;
         <div>
           <p class="eyebrow">You're invited · {openHouse.date}</p>
           <h2>Bridal Open House</h2>
-          <p>{openHouse.time}. Tour the venue, taste samples from three of our catering partners and start planning your day. For engaged couples. Walk-ins welcome.</p>
-          <div class="actions"><a class="btn btn-primary" href="/bridal-open-house">Reserve your spot</a></div>
+          <p>{openHouse.time}. Explore our historic venue, see the latest progress, and envision your special day.</p>
+          <div class="actions"><a class="btn btn-primary" href="/bridal-open-house">Learn more</a></div>
         </div>
       </div>
     </section>

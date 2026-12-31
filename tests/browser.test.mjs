@@ -44,13 +44,13 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-// Every test page starts mid-visit (session already started), so the open house invitation can't pop
+// Every test page has already seen the open house invitation today, so it can't pop
 // up over whatever a test is clicking. The popup's own tests opt back in with { popup: true }.
 const newPage = async ({ popup = false, consent = false } = {}) => {
   // Popup tests get a fresh profile (empty localStorage), like a first-time visitor.
   const p = popup || consent ? await (await browser.createBrowserContext()).newPage() : await browser.newPage();
   // Every test page has also already answered the cookie banner, unless a test asks for { consent: true }.
-  await p.evaluateOnNewDocument((popup, consent) => { try { if (!popup) sessionStorage.setItem('m17-visit', '1'); if (!consent) localStorage.setItem('m17-consent', 'denied'); } catch {} }, popup, consent);
+  await p.evaluateOnNewDocument((popup, consent) => { try { if (!popup) localStorage.setItem('m17-open-house-seen', String(Date.now())); if (!consent) localStorage.setItem('m17-consent', 'denied'); } catch {} }, popup, consent);
   return p;
 };
 const page = async (path, width = 390, opts) => {
@@ -204,45 +204,48 @@ test('chat on a phone: the launcher sits above the Call / Tour bar and the chat 
   await p.close();
 });
 
-// ---------- Bridal Open House invitation (one-time popup) ----------
+// ---------- Bridal Open House invitation (popup, at most once every 24 hours) ----------
 // Only meaningful until the event ends; after that the build leaves the popup out and these skip.
 const ohEnds = Date.parse(readFileSync(new URL('../src/data/site.ts', import.meta.url), 'utf8').match(/endsAt: new Date\('([^']+)'\)/)[1]);
 const ohSkip = !CHROME ? 'Chrome not found' : Date.now() >= ohEnds ? 'open house is over' : false;
-const ohOpen = p => p.waitForSelector('dialog.oh[open]', { timeout: 6000 });
+const ohOpen = p => p.waitForSelector('dialog.oh[open]', { timeout: 8000 });
 
-test('open house popup: appears on the home page as the first page of a visit, Escape closes it, and it never returns that visit', { skip: ohSkip }, async () => {
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+test('open house popup: appears about 5 s after the home page loads, Escape closes it, and it returns only after 24 hours', { skip: ohSkip }, async () => {
   const p = await page('/', 1280, { popup: true });
-  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not shown immediately');
+  await wait(3500);
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not shown early');
   await ohOpen(p);
   assert.equal(await p.evaluate(() => !!document.activeElement?.closest('dialog.oh')), true, 'focus moves into the invitation');
-  assert.match(await p.$eval('dialog.oh', d => d.textContent), /Sunday, December 20, 2026[\s\S]*\$500/);
+  assert.match(await p.$eval('dialog.oh', d => d.textContent), /Saturday, January 23, 2027[\s\S]*10 AM – 1 PM[\s\S]*chance to win your wedding/);
   assert.ok(await p.evaluate(() => (window.dataLayer || []).some(e => e.event === 'popup_view' && e.popup_name === 'open_house')));
   await p.keyboard.press('Escape');
   assert.equal(await p.$eval('dialog.oh', d => d.open), false);
   await p.reload({ waitUntil: 'load' });
-  await new Promise(r => setTimeout(r, 3500));
-  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not again after reloading the home page');
-  await p.goto(base + '/faq', { waitUntil: 'load' });
-  await p.goto(base + '/', { waitUntil: 'load' });
-  await new Promise(r => setTimeout(r, 3500));
-  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not again when returning home');
+  await wait(6000);
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'not again within 24 hours');
+  await p.evaluate(() => localStorage.setItem('m17-open-house-seen', String(Date.now() - 24 * 3600e3 - 1000)));
+  await p.reload({ waitUntil: 'load' });
+  await ohOpen(p);
   await p.close();
 });
 
-test('open house popup: only on the home page, and not when the visit starts on another page', { skip: ohSkip }, async () => {
-  const p = await page('/pricing', 1280, { popup: true });
-  assert.equal(await p.$('dialog.oh'), null, 'no invitation markup off the home page');
+test('open house popup: never shows once the event has ended (January 23, 1 PM Eastern)', { skip: ohSkip }, async () => {
+  assert.equal(new Date(ohEnds).toISOString(), '2027-01-23T18:00:00.000Z');
+  const p = await newPage({ popup: true });
+  await p.evaluateOnNewDocument(end => { Date.now = () => end; }, ohEnds);
   await p.goto(base + '/', { waitUntil: 'load' });
-  await new Promise(r => setTimeout(r, 3500));
-  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'visit began on /pricing, so the home page stays quiet');
+  await wait(6000);
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false);
   await p.close();
 });
 
-test('open house popup: "Maybe later" and the backdrop close it; "Learn more & RSVP" goes to the open house page', { skip: ohSkip }, async () => {
+test('open house popup: the close button and the backdrop close it; "Learn More" goes to the open house page', { skip: ohSkip }, async () => {
   let p = await page('/', 390, { popup: true });
   await ohOpen(p);
-  await p.click('.oh-later');
-  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'Maybe later closes it');
+  await p.click('.oh-close');
+  assert.equal(await p.$eval('dialog.oh', d => d.open), false, 'close button closes it');
   await p.close();
 
   p = await page('/', 1280, { popup: true });
@@ -262,7 +265,7 @@ test('open house popup: "Maybe later" and the backdrop close it; "Learn more & R
 test('open house popup: does not interrupt a visitor who has the chat open', { skip: ohSkip }, async () => {
   const p = await page('/', 1280, { popup: true });
   await p.click('[data-chat-open]');
-  await new Promise(r => setTimeout(r, 3500));
+  await wait(6000);
   assert.equal(await p.$eval('dialog.oh', d => d.open), false);
   await p.close();
 });

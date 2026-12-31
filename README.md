@@ -50,7 +50,7 @@ What it knows is `/chat-knowledge.json`, generated at build time from `src/data/
 | Plan Your Visit | `/visit` | Directions, drive times, airports, hotels |
 | Vendors | `/vendors` | Five caterers + recommended-vendor slots |
 | Celebrations | `/events` | Non-wedding events |
-| Bridal Open House | `/bridal-open-house` | Switches to a thank-you version automatically after Dec 20, 2026 |
+| Bridal Open House | `/bridal-open-house` | January 23, 2027 event (`openHouse` in `site.ts`). Switches to a thank-you version at the first deploy after the event; the home page popup stops by itself |
 | Journal | `/journal` | Two GEO articles: venue cost guide and riverside ceremony guide |
 | llms.txt | `/llms.txt` | Generated from site data, so it never goes stale |
 

@@ -40,7 +40,7 @@ export const GET: APIRoute = () => {
     '## Enhancements',
     ...enhancements.map(e => `- ${e.name}: ${e.detail}`),
     '',
-    ...(new Date() < openHouse.endsAt ? ['## Upcoming event', `- ${openHouse.name}: ${openHouse.date}, ${openHouse.time}. Engaged couples, walk-ins welcome. ${site.url}/bridal-open-house`, ''] : []),
+    ...(new Date() < openHouse.endsAt ? ['## Upcoming event', `- ${openHouse.name}: ${openHouse.date}, ${openHouse.time}. Explore the venue, see the progress and meet the team. ${site.url}/bridal-open-house`, ''] : []),
     '## Frequently asked questions',
     ...faqs.filter(f => !f.fill).flatMap(f => [`### ${f.q}`, f.a, '']),
     '## Pages',
