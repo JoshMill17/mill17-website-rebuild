@@ -21,7 +21,7 @@ function seasonFor(month: string) {
 
 export const GET: APIRoute = () => {
   const a = site.address;
-  const upcomingOpenHouse = new Date() < openHouse.endsAt;
+  const upcomingOpenHouse = new Date() < openHouse.expiresAt;
   const facts = [
     `VENUE: ${site.name} ("${site.shortName}"). ${site.description}`,
     `ADDRESS: ${a.street}, ${a.city}, ${a.region} ${a.postalCode}. Downtown Plainwell on the Kalamazoo River, just off US-131 between Kalamazoo and Grand Rapids.`,

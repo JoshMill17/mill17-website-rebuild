@@ -13,6 +13,8 @@
 //
 // Nothing is stored: no conversation, IP address or personal detail is logged or kept.
 
+import { openHouseOver } from '../../src/data/open-house.js';
+
 export const DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const MAX_TURNS = 8;          // messages of history sent to the model
 const MAX_CHARS = 600;        // per message
@@ -45,6 +47,11 @@ export function cleanMessages(body) {
   while (msgs[0].role !== 'user') msgs.shift();
   return msgs;
 }
+
+/** Once the open house is over, forget it, even if the site hasn't been rebuilt since. */
+export const dropEndedEvent = (k, over = openHouseOver()) => over
+  ? { ...k, facts: k.facts.filter(f => !f.startsWith('EVENT:')), pages: k.pages.filter(p => p.path !== '/bridal-open-house') }
+  : k;
 
 async function loadKnowledge(request, env) {
   if (knowledgeCache) return knowledgeCache;
@@ -174,7 +181,7 @@ export async function onRequestPost({ request, env }) {
   if (rateLimited(ip)) return text('You have sent a lot of questions in a short time. Please try again in a few minutes, or call (269) 359-0286.', 429);
 
   let k;
-  try { k = await loadKnowledge(request, env); } catch { return text('The assistant is unavailable right now. Please call (269) 359-0286.', 503); }
+  try { k = dropEndedEvent(await loadKnowledge(request, env)); } catch { return text('The assistant is unavailable right now. Please call (269) 359-0286.', 503); }
   const question = msgs[msgs.length - 1].content;
 
   if (env.AI && env.CHAT_AI !== 'off') {

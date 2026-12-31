@@ -15,6 +15,7 @@ export const images = {
   ceremony: img('mill17-riverside-ceremony.jpg', 'Riverside wedding ceremony with white chairs and a floral arch on the bank of the Kalamazoo River', 'photo', 1400, 492),
   hallChandeliers: img('mill17-grand-hall-chandeliers.jpg', 'Rendering of the empty Mill 17 Grand Hall with timber columns, brick walls and crystal chandeliers', 'rendering', 1223, 688),
   hallReception: img('mill17-grand-hall-reception.jpg', 'Rendering of the Grand Hall set for a wedding reception with round tables and cross-back chairs', 'rendering', 1400, 788),
+  hallInterior: img('mill17-grand-hall-interior-rendering.jpg', 'Rendering of the empty Grand Hall with brick walls, arched windows, timber columns, string lights and chandeliers', 'rendering', 1638, 2048),
   hallEmpty: img('mill17-grand-hall-empty.jpg', 'Rendering of the Grand Hall floor with string lights and tall factory windows', 'rendering', 941, 941),
   table: img('mill17-table-setting.jpg', 'Rendering of a candlelit round reception table with white florals in the Grand Hall', 'rendering', 1400, 547),
   indoorCeremony: img('mill17-indoor-ceremony.jpg', 'Rendering of an indoor ceremony aisle in the Grand Hall with floral arch and wooden chairs', 'rendering', 941, 941),

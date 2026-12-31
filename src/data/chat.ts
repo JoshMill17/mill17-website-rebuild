@@ -15,7 +15,7 @@ export const chatPages: [string, string, string][] = [
   ['/gallery', 'Gallery', 'photos and renderings'],
   ['/contact', 'Contact', 'send an inquiry (HoneyBook form), phone, email and office hours'],
   // Only until the open house ends (checked at build time).
-  ...(new Date() < openHouse.endsAt
+  ...(new Date() < openHouse.expiresAt
     ? [['/bridal-open-house', 'Bridal Open House', `${openHouse.name}, ${openHouse.date}, ${openHouse.time}`] as [string, string, string]]
     : []),
   ['/journal', 'Journal', 'planning articles'],

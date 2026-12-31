@@ -128,22 +128,6 @@ export const enhancements = [
   { name: 'Late-Night Gourmet Pizza Station', detail: 'Keep the energy going with locally sourced gourmet pizzas.', image: 'pizza' },
 ];
 
-export const openHouse = {
-  name: 'Bridal Open House',
-  date: 'Saturday, January 23, 2027',
-  time: '10 AM – 1 PM',
-  start: '2027-01-23T10:00:00-05:00',
-  end: '2027-01-23T13:00:00-05:00',
-  // The popup stops at this moment in the browser; the rest of the site switches to the post-event
-  // version at the next build after it.
-  endsAt: new Date('2027-01-23T13:00:00-05:00'),
-  facebookUrl: 'https://www.facebook.com/events/1593495859496439/',
-  // Entry is in person at the event only: a Facebook response is not an entry.
-  giveaway: 'Attend our Bridal Open House and enter our wedding giveaway in person for a chance to celebrate your special day at Mill 17.',
-  giveawayTerms: 'Official giveaway rules and eligibility requirements apply.',
-  parking: 'Parking and entrance information will be shared prior to the event.', // replace when confirmed
-  // Also promote the event in the announcement bar (every page) and the home page banner section?
-  siteWidePromo: false,
-};
+export { openHouse } from './open-house.js'; // the Bridal Open House has its own file, shared with functions/
 
 export const fmtUSD = (n: number) => '$' + n.toLocaleString('en-US');

@@ -32,7 +32,7 @@ for (const [eng, type] of [['chromium', chromium], ['webkit', webkit]]) {
   // --- first visit on a phone: open house invitation (home page only) and the cookie banner
   {
     const fresh = async () => { const c = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: eng === 'chromium', hasTouch: true }); return [c, await c.newPage()]; };
-    if (Date.now() < Date.parse('2027-01-23T13:00:00-05:00')) {
+    if (Date.now() < Date.parse('2027-01-24T00:00:00-05:00')) {
       let [pc, pp] = await fresh();
       await pp.addInitScript(() => { try { localStorage.setItem('m17-consent', 'denied'); } catch {} }); // keep the 20 s auto-accept out of it
       await pp.goto(base + '/', { waitUntil: 'load' });

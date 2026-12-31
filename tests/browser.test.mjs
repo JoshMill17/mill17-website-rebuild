@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { onRequestPost } from '../functions/api/chat.js';
+import { openHouse } from '../src/data/open-house.js';
 
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && existsSync(p));
@@ -206,7 +207,7 @@ test('chat on a phone: the launcher sits above the Call / Tour bar and the chat 
 
 // ---------- Bridal Open House invitation (popup, at most once every 24 hours) ----------
 // Only meaningful until the event ends; after that the build leaves the popup out and these skip.
-const ohEnds = Date.parse(readFileSync(new URL('../src/data/site.ts', import.meta.url), 'utf8').match(/endsAt: new Date\('([^']+)'\)/)[1]);
+const ohEnds = openHouse.expiresAt.getTime();
 const ohSkip = !CHROME ? 'Chrome not found' : Date.now() >= ohEnds ? 'open house is over' : false;
 const ohOpen = p => p.waitForSelector('dialog.oh[open]', { timeout: 8000 });
 
@@ -231,13 +232,30 @@ test('open house popup: appears about 5 s after the home page loads, Escape clos
   await p.close();
 });
 
-test('open house popup: never shows once the event has ended (January 23, 1 PM Eastern)', { skip: ohSkip }, async () => {
-  assert.equal(new Date(ohEnds).toISOString(), '2027-01-23T18:00:00.000Z');
+test('open house popup: never shows once the event has ended (January 24, 12:00 AM Eastern)', { skip: ohSkip }, async () => {
+  assert.equal(new Date(ohEnds).toISOString(), '2027-01-24T05:00:00.000Z');
   const p = await newPage({ popup: true });
   await p.evaluateOnNewDocument(end => { Date.now = () => end; }, ohEnds);
   await p.goto(base + '/', { waitUntil: 'load' });
   await wait(6000);
   assert.equal(await p.$eval('dialog.oh', d => d.open), false);
+  await p.close();
+});
+
+test('open house popup: still shows a minute before it ends', { skip: ohSkip }, async () => {
+  const p = await newPage({ popup: true });
+  await p.evaluateOnNewDocument(t => { Date.now = () => t; }, ohEnds - 60000);
+  await p.goto(base + '/', { waitUntil: 'load' });
+  await ohOpen(p);
+  await p.close();
+});
+
+test('open house page: a copy opened after the end switches itself to the post-event page', { skip: ohSkip }, async () => {
+  const p = await newPage();
+  await p.evaluateOnNewDocument(t => { Date.now = () => t; }, ohEnds);
+  await p.goto(base + '/bridal-open-house', { waitUntil: 'load' });
+  await p.waitForFunction(() => /Thank you for joining us/.test(document.querySelector('h1').textContent), { timeout: 5000 });
+  assert.doesNotMatch(await p.$eval('main', m => m.innerHTML), /facebook|giveaway|parking|January 23/i);
   await p.close();
 });
 

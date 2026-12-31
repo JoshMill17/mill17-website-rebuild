@@ -1,0 +1,36 @@
+---
+// What /bridal-open-house shows once the open house is over (served there by
+// functions/bridal-open-house.js; never linked or listed at its own address).
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import { site, openHouse } from '../data/site';
+import { images } from '../data/images';
+import { breadcrumbSchema } from '../data/schema';
+---
+<Base
+  title="Bridal Open House | Mill 17 Wedding & Events"
+  description={`Our ${openHouse.month} Bridal Open House in Plainwell, MI, has concluded. Missed it? Schedule a private tour and see Mill 17 for yourself.`}
+  canonicalPath="/bridal-open-house"
+  schema={[breadcrumbSchema([{ name: 'Bridal Open House', path: '/bridal-open-house' }])]}
+>
+  <section class="hero dark">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Bridal Open House</p>
+        <h1>Thank you for joining us!</h1>
+        <p class="intro first">Our {openHouse.month} Bridal Open House has concluded. Thank you to everyone who joined us to explore Mill 17 Wedding &amp; Events.</p>
+        <p class="intro">Missed the open house? We'd still love to meet you! Schedule a private tour and discover what makes Mill 17 such a special place to celebrate your wedding.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Schedule a Private Tour</a>
+          <a class="btn btn-secondary" href="/pricing">See Pricing</a>
+        </div>
+      </div>
+      <Figure image={images.indoorCeremony} ratio="4/5" eager />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: clamp(64px, 9vw, 120px) 0; }
+  .first { margin-top: var(--s3); }
+</style>

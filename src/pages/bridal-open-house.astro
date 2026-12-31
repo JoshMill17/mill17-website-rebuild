@@ -4,76 +4,89 @@ import Figure from '../components/Figure.astro';
 import { site, openHouse } from '../data/site';
 import { images } from '../data/images';
 import { breadcrumbSchema, openHouseSchema } from '../data/schema';
-const past = new Date() >= openHouse.endsAt;
+// The event page. After openHouse.expiresAt, functions/bridal-open-house.js serves
+// bridal-open-house-ended.astro at this address instead.
 ---
 <Base
-  title={past ? 'Bridal Open House | Mill 17, Plainwell MI' : 'Bridal Open House 2027 | Mill 17 Wedding & Events'}
-  description={past
-    ? 'Our Bridal Open House has ended. Thank you to every couple who joined us at Mill 17 in Plainwell, Michigan. Missed it? Schedule a private tour any time.'
-    : "Join Mill 17's Bridal Open House in Plainwell, MI, on January 23, 2027, from 10 AM–1 PM. Explore our venue and enter for a chance to win your wedding."}
-  schema={[breadcrumbSchema([{ name: 'Bridal Open House', path: '/bridal-open-house' }]), ...(past ? [] : [openHouseSchema()])]}
+  title="Bridal Open House 2027 | Mill 17 Wedding & Events"
+  description="Join Mill 17's Bridal Open House in Plainwell, MI, on January 23, 2027, from 10 AM–1 PM. Explore our venue and enter for a chance to win your wedding."
+  schema={[breadcrumbSchema([{ name: 'Bridal Open House', path: '/bridal-open-house' }]), openHouseSchema()]}
 >
   <section class="hero dark">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">{past ? 'Thank you for coming' : "You're invited"}</p>
+        <p class="eyebrow">You're invited</p>
         <h1>Bridal Open House</h1>
-        {!past && <p class="when">{openHouse.date}<br /><span class="accent">{openHouse.time}</span></p>}
-        <p class="intro">{past
-          ? "Thank you to every couple who joined us. Missed it? Schedule a private tour any time."
-          : 'Explore our historic wedding venue, see the exciting progress taking place, meet our team, and envision your special day at Mill 17.'}</p>
+        <p class="when">{openHouse.date}<br /><span class="accent">{openHouse.time}</span></p>
+        <p class="intro">Explore our historic wedding venue, see the exciting progress taking place, meet our team, and envision your special day at Mill 17.</p>
         <div class="actions">
-          {past
-            ? <a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Schedule a Tour</a>
-            : <><a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a><a class="link" href="#giveaway">Wedding giveaway</a></>}
+          <a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a><a class="link" href="#giveaway">Wedding giveaway</a>
         </div>
       </div>
-      <Figure image={past ? images.hallChandeliers : images.indoorCeremony} ratio="4/5" eager />
+      <Figure image={images.indoorCeremony} ratio="4/5" eager />
     </div>
   </section>
 
-  {!past && (
-    <>
-      <section id="giveaway" class="section tight linen center anchor">
-        <div class="narrow">
-          <p class="eyebrow">Wedding giveaway</p>
-          <h2>Attend for a chance to win your wedding!</h2>
-          <p class="intro giveaway-text">{openHouse.giveaway}</p>
-          <p class="caption">{openHouse.giveawayTerms}</p>
-        </div>
-      </section>
+  <section id="giveaway" class="section tight linen center anchor">
+    <div class="narrow">
+      <p class="eyebrow">Wedding giveaway</p>
+      <h2>Attend for a chance to win your wedding!</h2>
+      <p class="intro giveaway-text">{openHouse.giveaway}</p>
+      <p class="caption">{openHouse.giveawayTerms}</p>
+    </div>
+  </section>
 
-      <section class="section">
-        <div class="wrap grid g3 what">
-          <div><p class="eyebrow">Explore</p><h2 class="h3">Our historic venue</h2><p>Walk through a restored 1887 paper mill on the Kalamazoo River.</p></div>
-          <div><p class="eyebrow">See</p><h2 class="h3">The latest progress</h2><p>Get a look at the exciting progress taking place at Mill 17.</p></div>
-          <div><p class="eyebrow">Meet</p><h2 class="h3">Our team</h2><p>Ask about dates, pricing and packages for 2027 and 2028.</p></div>
-        </div>
-        <p class="wrap caption note">Please note: Mill 17 is still under construction. This is a chance to explore the space and picture your wedding in the finished venue.</p>
-      </section>
+  <section class="section">
+    <div class="wrap grid g3 what">
+      <div><p class="eyebrow">Explore</p><h2 class="h3">Our historic venue</h2><p>Walk through a restored 1887 paper mill on the Kalamazoo River.</p></div>
+      <div><p class="eyebrow">See</p><h2 class="h3">The latest progress</h2><p>Get a look at the exciting progress taking place at Mill 17.</p></div>
+      <div><p class="eyebrow">Meet</p><h2 class="h3">Our team</h2><p>Ask about dates, pricing and packages for 2027 and 2028.</p></div>
+    </div>
+    <p class="wrap caption note">Please note: Mill 17 is still under construction. This is a chance to explore the space and picture your wedding in the finished venue.</p>
+  </section>
 
-      <section class="section linen center">
-        <div class="narrow">
-          <p class="eyebrow">Plan your visit</p>
-          <h2>{openHouse.date}</h2>
-          <p class="h3 visit-time">{openHouse.time}</p>
-          <p class="intro visit-place">Mill 17 Wedding &amp; Events<br />{site.address.street}, {site.address.city}, {site.address.region}</p>
-          <p>{openHouse.parking}</p>
-          <div class="actions"><a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a><a class="link" href={site.mapsUrl} rel="noopener" data-track="directions_click">Get directions</a></div>
-        </div>
-      </section>
-    </>
-  )}
+  <section class="section linen center">
+    <div class="narrow">
+      <p class="eyebrow">Plan your visit</p>
+      <h2>{openHouse.date}</h2>
+      <p class="h3 visit-time">{openHouse.time}</p>
+      <p class="intro visit-place">Mill 17 Wedding &amp; Events<br />{site.address.street}, {site.address.city}, {site.address.region}</p>
+      <p>{openHouse.parking}</p>
+      <div class="actions"><a class="btn btn-primary" href={openHouse.facebookUrl} rel="noopener" data-track="facebook_event_click">View Facebook Event</a><a class="link" href={site.mapsUrl} rel="noopener" data-track="directions_click">Get directions</a></div>
+    </div>
+  </section>
 
   <section class="section center">
     <div class="narrow">
-      <p class="eyebrow">{past ? 'Still deciding?' : "Can't make it?"}</p>
+      <p class="eyebrow">Can't make it?</p>
       <h2>We'd still love to meet you</h2>
       <p class="intro" style="margin:24px auto 0;max-width:560px">Schedule a private tour, or see every price for 2027 and 2028.</p>
       <div class="actions"><a class="btn btn-primary" href={site.tourUrl} rel="noopener" data-track="tour_click">Schedule a private tour</a><a class="link" href="/pricing">See pricing</a></div>
     </div>
   </section>
 </Base>
+
+<script is:inline define:vars={{ ends: openHouse.expiresAt.getTime() }}>
+  // Backup for the switch on Cloudflare: if this page is opened, or left open, past the end of the event
+  // (a saved copy, a tab restored later), show the post-event page here.
+  (function () {
+    var done = false;
+    function check() {
+      if (done || Date.now() < ends) return;
+      done = true;
+      fetch('/bridal-open-house-ended').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        if (doc.getElementById('giveaway')) return; // still the event page: this device's clock is ahead
+        doc.querySelectorAll('style').forEach(function (s) { document.head.appendChild(s); });
+        doc.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) { document.head.appendChild(l); });
+        document.getElementById('main').innerHTML = doc.getElementById('main').innerHTML;
+        document.title = doc.title;
+      }).catch(function () { done = false; });
+    }
+    check();
+    setInterval(check, 30000);
+  })();
+</script>
 
 <style>
   .hero { padding: clamp(64px, 9vw, 120px) 0; }

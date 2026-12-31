@@ -13,6 +13,7 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   // /contact/thanks is only reached after a HoneyBook submission (and is noindex), so it stays out of the sitemap.
-  integrations: [sitemap({ filter: page => !/\/contact\/thanks$/.test(page) })],
+  // So does the post-event open house page, which is only served at /bridal-open-house.
+  integrations: [sitemap({ filter: page => !/\/(contact\/thanks|bridal-open-house-ended)$/.test(page) })],
   devToolbar: { enabled: false },
 });

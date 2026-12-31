@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { onRequest } from '../functions/bridal-open-house.js';
+import { dropEndedEvent } from '../functions/api/chat.js';
 
 const dist = new URL('../dist/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 assert.ok(existsSync(join(dist, 'index.html')), 'dist/ is missing: run `npm run build` first');
@@ -14,7 +16,8 @@ const pages = walk(dist).filter(f => f.endsWith('.html')).map(file => {
   const path = rel === 'index.html' ? '/' : '/' + rel.replace(/\.html$/, '');
   return { file, path, html: readFileSync(file, 'utf8') };
 });
-const content = pages.filter(p => p.path !== '/404');
+// The post-event open house page is served at /bridal-open-house, so it has its own tests below.
+const content = pages.filter(p => !['/404', '/bridal-open-house-ended'].includes(p.path));
 const attr = (html, re) => (html.match(re) || [])[1];
 
 test('every page has a title, a description and exactly one H1', () => {
@@ -111,11 +114,42 @@ test('/contact/thanks exists, is noindex, counts the lead and is not in the site
 
 test('open house page: January 2027 details, the Facebook event, and nothing left from the December event', () => {
   const html = pages.find(p => p.path === '/bridal-open-house').html;
-  if (!html.includes('id="giveaway"')) return; // after the event the page switches to its thank-you version
   for (const text of ['Saturday, January 23, 2027', '10 AM – 1 PM', '140 W. Allegan St.', 'https://www.facebook.com/events/1593495859496439/', 'enter our wedding giveaway in person', 'Official giveaway rules and eligibility requirements apply', 'Parking and entrance information will be shared', 'under construction', 'Schedule a private tour']) {
     assert.ok(html.includes(text), `open house page is missing: ${text}`);
   }
   assert.doesNotMatch(html, /December 20|Dec 20|\$500|RSVP|hsforms|catering partners/i, 'December open house content is still on the page');
+});
+
+test('post-event open house page: no event details, and it stands in for /bridal-open-house', () => {
+  const { html } = pages.find(p => p.path === '/bridal-open-house-ended');
+  const main = attr(html, /<main[^>]*>([\s\S]*)<\/main>/);
+  for (const text of ['Thank you for joining us!', 'has concluded', 'Schedule a Private Tour', 'See Pricing', 'href="/pricing"']) assert.ok(main.includes(text), `missing: ${text}`);
+  assert.doesNotMatch(main, /facebook|giveaway|parking|January 23|10 AM/i);
+  assert.doesNotMatch(html, /"@type":"Event"/);
+  assert.match(html, /<link rel="canonical" href="[^"]+\/bridal-open-house"/);
+  const sitemap = walk(dist).filter(f => /sitemap-\d+\.xml$/.test(f)).map(f => readFileSync(f, 'utf8')).join('');
+  assert.doesNotMatch(sitemap, /open-house-ended/);
+});
+
+test('/bridal-open-house switches to the post-event page at January 24, 12:00 AM Eastern, without a build', async () => {
+  const real = Date.now;
+  const ask = async t => {
+    Date.now = () => Date.parse(t);
+    try {
+      let asked = null;
+      await onRequest({ request: new Request('https://x.test/bridal-open-house'), next: async () => new Response('event'), env: { ASSETS: { fetch: async u => { asked = new URL(u).pathname; return new Response('ended'); } } } });
+      return asked;
+    } finally { Date.now = real; }
+  };
+  assert.equal(await ask('2027-01-23T23:59:59-05:00'), null);
+  assert.equal(await ask('2027-01-24T00:00:00-05:00'), '/bridal-open-house-ended');
+});
+
+test('the chat forgets the open house once it is over', () => {
+  const k = JSON.parse(readFileSync(join(dist, 'chat-knowledge.json'), 'utf8'));
+  const after = JSON.stringify(dropEndedEvent(k, true));
+  assert.doesNotMatch(after, /Open House/);
+  assert.equal(dropEndedEvent(k, false), k);
 });
 
 test('open house invitation is only on the home page', () => {

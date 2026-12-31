@@ -7,15 +7,15 @@ import Figure from './Figure.astro';
 import { openHouse } from '../data/site';
 import { images } from '../data/images';
 const path = Astro.url.pathname.replace(/\.html$/, '');
-const active = new Date() < openHouse.endsAt && (path === '/' || path === '/index');
+const active = new Date() < openHouse.expiresAt && (path === '/' || path === '/index');
 ---
 {active && (
-  <dialog class="oh" data-oh data-ends={openHouse.endsAt.toISOString()} aria-labelledby="oh-title" aria-describedby="oh-desc">
+  <dialog class="oh" data-oh data-ends={openHouse.expiresAt.toISOString()} aria-labelledby="oh-title" aria-describedby="oh-desc">
     <div class="oh-inner" tabindex="-1" autofocus>
       <button type="button" class="oh-close" data-oh-close aria-label="Close invitation">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
       </button>
-      <Figure image={images.exteriorVideoStill} class="oh-fig" position="62% center" sizes="(max-width: 700px) 100vw, 720px" />
+      <Figure image={images.hallInterior} class="oh-fig" position="center 36%" sizes="(max-width: 700px) 100vw, 720px" />
       <div class="oh-body">
         <h2 id="oh-title">{openHouse.name}</h2>
         <p class="oh-sub">You're invited!</p>

@@ -50,7 +50,7 @@ What it knows is `/chat-knowledge.json`, generated at build time from `src/data/
 | Plan Your Visit | `/visit` | Directions, drive times, airports, hotels |
 | Vendors | `/vendors` | Five caterers + recommended-vendor slots |
 | Celebrations | `/events` | Non-wedding events |
-| Bridal Open House | `/bridal-open-house` | January 23, 2027 event (`openHouse` in `site.ts`). Switches to a thank-you version at the first deploy after the event; the home page popup stops by itself |
+| Bridal Open House | `/bridal-open-house` | January 23, 2027 event. On January 24, 12:00 AM Eastern, the page switches to its post-event version and the home page popup stops, with no deploy. To run another open house, update `src/data/open-house.js` |
 | Journal | `/journal` | Two GEO articles: venue cost guide and riverside ceremony guide |
 | llms.txt | `/llms.txt` | Generated from site data, so it never goes stale |
 
